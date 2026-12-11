@@ -348,7 +348,7 @@ function drawSub(){
     head('どのチェックリストを開く？');
     var prog=L.progress(S),g3=el('div','places');
     L.AREAS.forEach(function(a){var q=prog.per[a],b=btn('',function(){sub='';drawAll();openCheck(a)},(q.done===q.all?'full':'')+(a===ps.value?' mine':''));
-      b.appendChild(document.createTextNode(a));b.appendChild(el('small','',q.done+'/'+q.all));g3.appendChild(b)});
+      b.appendChild(document.createTextNode(a));b.appendChild(el('small','',(L.AREA_NOTE&&L.AREA_NOTE[a]?L.AREA_NOTE[a]+' ':'')+q.done+'/'+q.all));g3.appendChild(b)});
     P.appendChild(g3);
   }
 }

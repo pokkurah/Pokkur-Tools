@@ -61,13 +61,18 @@ var BoardLogic = (function () {
     '診察室4': room('4', 'PC/Mac電源、換気扇オフ（獣医に聞く）', ['サクションの動作確認']),
     '診察室5': room('5', 'PC電源、換気扇オフ（18時VTに聞く）')
   };
+  /* 午前も午後もチェックする項目（2026-12-11 院長依頼）。「（午前・午後）」を書いた行も同じ扱い */
+  var BOTH = ['明日以降作る薬チェック', '本日・明日以降のタスクツリー確認', 'イラスト待ちツリーの確認（ココナラ）', 'ボトルの水捨てる',
+    'モノリス集荷依頼', 'アイデックスの集荷依頼', '処置待ちツリー確認', 'スピッツ管立てのチェック', '顕微鏡電源オフ・画面オフ', 'LINEのチェック'];
+  /* 場所の添え書き（画面に表示するだけ） */
+  var AREA_NOTE = { '検査台': '午後のみ', '入院舎': '午後のみ' };
   function isHead(t) { return String(t).charAt(0) === '■'; }
   var MAX_ALERTS = 30, MAX_TEXT = 120, H = 3600e3;
 
   /* 日付は朝4時で切り替わる（日本時間） */
   function today(now) { return new Date(now + 9 * H - 4 * H).toISOString().slice(0, 10); }
   function dow(date) { return new Date(date + 'T00:00:00Z').getUTCDay(); }
-  function newDay(now) { return { date: today(now), steps: {}, exam: null, ff: null, checks: {} }; }
+  function newDay(now) { return { date: today(now), steps: {}, exam: null, ff: null, checks: {}, am: {} }; }
   function blank(now) { return { v: 1, alerts: [], tagp: { red: {}, yellow: {} }, tpl: {}, tplEdited: {}, day: newDay(now) }; }
   function str(x, n) { return String(x == null ? '' : x).replace(/[\r\n\t]+/g, ' ').trim().slice(0, n); }
   function rid() { return Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-5); }
@@ -79,7 +84,8 @@ var BoardLogic = (function () {
   /* チェック項目のきまり：「（水曜）」＝その曜日だけ数える／「月1・週1・月末」＝任意（％に数えない） */
   function rule(text) {
     var m = /（([日月火水木金土])曜）/.exec(text);
-    return { head: isHead(text), day: m ? '日月火水木金土'.indexOf(m[1]) : null, opt: /月1|週1|月末/.test(text) };
+    return { head: isHead(text), day: m ? '日月火水木金土'.indexOf(m[1]) : null, opt: /月1|週1|月末/.test(text),
+      both: !isHead(text) && (BOTH.indexOf(String(text)) >= 0 || /（午前・午後）/.test(text)) };
   }
   function counted(text, date) { var r = rule(text); return !r.head && !r.opt && (r.day === null || r.day === dow(date)); }
 
@@ -107,6 +113,7 @@ var BoardLogic = (function () {
     if (!s.tagp) { s.tagp = { red: {}, yellow: {} }; if (s.red > 0) s.tagp.red['?'] = s.red; if (s.yellow > 0) s.tagp.yellow['?'] = s.yellow; }
     /* 朝4時：段取り・チェックをリセットし、表示もすべて消す（札は残す） */
     if (!s.day || s.day.date !== today(now)) { s.day = newDay(now); s.alerts = []; }
+    if (!s.day.am) s.day.am = {};   /* 午前のチェック（午前・午後の両方ある項目だけ） */
     /* 17時（電話OFF）に「留守電設定中」を自動で点ける。1日1回だけ（消したらその日は出ない） */
     var h = new Date(now + 9 * H).getUTCHours();
     if ((h >= 17 || h < 4) && !s.day.phoneAuto) {
@@ -119,7 +126,7 @@ var BoardLogic = (function () {
     return s;
   }
 
-  /* 進み具合：その日に数える項目だけ。「対象外」(2) にした項目は分母から外す */
+  /* 進み具合：その日に数える項目だけ。「対象外」(2) にした項目は分母から外す。午前・午後の項目は午前と午後を別々に数える */
   function progress(s) {
     var per = {}, done = 0, all = 0;
     AREAS.forEach(function (a) {
@@ -127,8 +134,8 @@ var BoardLogic = (function () {
       (s.tpl[a] || []).forEach(function (t) {
         if (!counted(t, s.day.date)) return;
         var c = s.day.checks[ckey(a, t)];
-        if (c === 2) return;
-        n++; if (c) d++;
+        if (c !== 2) { n++; if (c) d++; }
+        if (rule(t).both && s.day.am) { var m = s.day.am[ckey(a, t)]; if (m !== 2) { n++; if (m) d++; } }
       });
       per[a] = { done: d, all: n }; done += d; all += n;
     });
@@ -192,9 +199,14 @@ var BoardLogic = (function () {
       case 'check':
         if (AREAS.indexOf(p.area) < 0) return '場所が不明です';
         if (isHead(p.text) || (s.tpl[p.area] || []).indexOf(p.text) < 0) return 'チェック項目が見つかりません（項目が編集された可能性）';
-        if (p.on === 'na') s.day.checks[ckey(p.area, p.text)] = 2;
-        else if (yes(p.on)) s.day.checks[ckey(p.area, p.text)] = 1;
-        else delete s.day.checks[ckey(p.area, p.text)];
+        /* slot：なし／pm＝午後（従来どおり）、am＝午前、both＝両方（対象外・戻す用）。午前は午前・午後の項目だけ */
+        var slot = p.slot === 'am' || p.slot === 'both' ? p.slot : 'pm';
+        if (slot !== 'pm' && !rule(p.text).both) return 'この項目は午前のチェックがありません';
+        if (!s.day.am) s.day.am = {};
+        var v = p.on === 'na' ? 2 : yes(p.on) ? 1 : 0, k = ckey(p.area, p.text);
+        (slot === 'both' ? [s.day.am, s.day.checks] : [slot === 'am' ? s.day.am : s.day.checks]).forEach(function (o) {
+          if (v) o[k] = v; else delete o[k];
+        });
         return null;
       case 'setTpl':
         if (AREAS.indexOf(p.area) < 0) return '場所が不明です';
@@ -207,6 +219,6 @@ var BoardLogic = (function () {
     return '操作が不明です';
   }
 
-  return { AREAS: AREAS, STEPS: STEPS, TYPES: TYPES, TOGGLES: TOGGLES, VETS: VETS, PLACES: PLACES, today: today, normalize: normalize,
+  return { AREAS: AREAS, STEPS: STEPS, TYPES: TYPES, TOGGLES: TOGGLES, AREA_NOTE: AREA_NOTE, VETS: VETS, PLACES: PLACES, today: today, normalize: normalize,
     apply: apply, commit: commit, progress: progress, ckey: ckey, isHead: isHead, rule: rule, counted: counted };
 })();

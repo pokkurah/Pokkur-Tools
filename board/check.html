@@ -37,6 +37,15 @@ button.pri{background:#1f8670;border-color:#1f8670;color:#fff}
 .it.on .b{background:#1f8670;border-color:#1f8670}
 .it.off{color:#b0bbbf;background:#f7f9f9;cursor:default}.it.off .b{border-style:dashed;border-color:#cfd8db}
 .it.wait{opacity:.5}
+.it.two{cursor:default}.it.two:hover{background:#fff}
+.it .sl{display:flex;gap:6px;flex-shrink:0}
+.it .sl button{display:flex;align-items:center;gap:5px;padding:5px 9px;font-size:13px;font-weight:700}
+.it .sl button i{width:20px;height:20px;border:2px solid #9aa6aa;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;font-style:normal;color:#fff;font-size:13px}
+.it .sl button.on{color:#9aa6aa}.it .sl button.on i{background:#1f8670;border-color:#1f8670}
+.it .sl button.x{color:#b0bbbf;border-style:dashed}
+.it.two.on .tx{text-decoration:line-through}
+.nav button em{display:block;font-size:10px;font-style:normal;color:#ffd27a}.nav button.cur em{color:#b06a00}
+.me .note{font-size:13px;font-weight:700;color:#b06a00;background:#fff4e0;border-radius:10px;padding:1px 8px;white-space:nowrap}
 .done{margin:16px;padding:18px;background:#1f8670;color:#fff;border-radius:12px;text-align:center;font-size:20px;font-weight:800}
 .foot{display:flex;gap:8px;padding:12px;flex-wrap:wrap}
 .foot .sp{flex:1}
@@ -50,7 +59,7 @@ textarea{width:100%;font:inherit;font-size:15px;line-height:1.6;padding:8px;bord
 <div class="mock hide" id="mockbar">試験モード（このPC内だけのデータ）</div>
 <div class="hd"><div class="tot">全体<div class="bar"><i id="totBar"></i></div><span id="totTxt"></span></div>
 <div class="nav" id="nav"></div></div>
-<div class="me"><span id="ttl"></span><span id="meTxt"></span><div class="bar"><i id="meBar"></i></div></div>
+<div class="me"><span id="ttl"></span><span class="note hide" id="note"></span><span id="meTxt"></span><div class="bar"><i id="meBar"></i></div></div>
 <div id="list"></div>
 <div class="done hide" id="done">✓ ここは完了です</div>
 <div class="ed hide" id="ed"><p>1行に1項目。保存すると全PCの項目が変わります。<br>「■」で始めた行は見出し。「（水曜）」のように曜日を入れるとその曜日だけ数えます。「月1」「週1」「月末」を含む行は任意（％に数えない）。</p>
@@ -86,11 +95,13 @@ function act(p){return BOARD.act(KEY,p).then(function(r){if(!r.ok){err('でき�
 function draw(){
   if(!S)return;
   $('ttl').textContent=area;document.title=area+' チェックリスト';
+  var note=L.AREA_NOTE&&L.AREA_NOTE[area];$('note').textContent=note||'';$('note').classList.toggle('hide',!note);
+  var amOk=!!S.day.am;   /* 午前のチェックを受け付けるサーバーか（古い版のままなら午前の欄を出さない） */
   var P=L.progress(S),me=P.per[area];
   /* すべての場所のボタン：どこがどれだけ済んだか＋押すとその一覧へ */
   var N=$('nav');N.innerHTML='';
   L.AREAS.forEach(function(a){var q=P.per[a],b=el('button',(a===area?'cur':'')+(q.done===q.all?' full':''));b.type='button';
-    b.appendChild(document.createTextNode(a));b.appendChild(el('small','',(q.done===q.all?'✓ ':'')+q.done+'/'+q.all));
+    b.appendChild(document.createTextNode(a));if(L.AREA_NOTE&&L.AREA_NOTE[a])b.appendChild(el('em','',L.AREA_NOTE[a]));b.appendChild(el('small','',(q.done===q.all?'✓ ':'')+q.done+'/'+q.all));
     var i=el('i');i.style.width=(q.all?q.done*100/q.all:100)+'%';b.appendChild(i);
     b.addEventListener('click',function(){go(a)});N.appendChild(b)});
   $('totBar').style.width=P.pct+'%';$('totTxt').textContent=P.done+'/'+P.all+'（'+P.pct+'%）';
@@ -103,6 +114,27 @@ function draw(){
     function send(v){if(pend[k]!=null)return;pend[k]=v;myLast=Date.now();draw();act({action:'check',area:area,text:t,on:v===2?'na':v===1}).then(function(ok){delete pend[k];if(ok)myLast=Date.now();draw()})}
     if(!rl.opt&&!cnt){r.className='it off';tx.appendChild(el('span','tag','今日は対象外'));Lst.appendChild(r);return}
     if(rl.opt)tx.appendChild(el('span','tag','任意'));
+    if(rl.both&&amOk){
+      /* 午前・午後の両方ある項目：午前と午後を別々に押す。「今日は対象外」は両方まとめて */
+      var ka=k+'|am',m=pend[ka]!=null?pend[ka]:(S.day.am[k]||0);
+      function send2(slot,pk,v){if(pend[pk]!=null)return;pend[pk]=v;if(slot==='both')pend[ka]=v;myLast=Date.now();draw();
+        act({action:'check',area:area,text:t,slot:slot,on:v===2?'na':v===1}).then(function(ok){delete pend[pk];if(slot==='both')delete pend[ka];if(ok)myLast=Date.now();draw()})}
+      r.className='it two';r.removeChild(b);
+      if(m===2&&c===2){
+        r.className='it off';tx.appendChild(el('span','tag','対象外'));
+        var u2=el('button','na','戻す');u2.addEventListener('click',function(){send2('both',k,0)});r.appendChild(u2);
+      }else{
+        if(m===1&&c===1)r.classList.add('on');
+        var sl=el('span','sl');
+        [['am',ka,m,'午前'],['pm',k,c,'午後']].forEach(function(x){
+          var bt=el('button',x[2]===1?'on':x[2]===2?'x':''),ic=el('i','',x[2]===1?'✓':'');bt.type='button';bt.appendChild(ic);bt.appendChild(document.createTextNode(x[3]+(x[2]===2?' 対象外':'')));
+          bt.addEventListener('click',function(){send2(x[0],x[1],x[2]?0:1)});sl.appendChild(bt)});
+        r.appendChild(sl);
+        if(!rl.opt&&!m&&!c){var n2=el('button','na','今日は対象外');n2.addEventListener('click',function(){send2('both',k,2)});r.appendChild(n2)}
+      }
+      if(pend[k]!=null||pend[ka]!=null)r.classList.add('wait');
+      Lst.appendChild(r);return;
+    }
     if(c===2){
       r.className='it off';tx.appendChild(el('span','tag','対象外'));
       var u=el('button','na','戻す');u.addEventListener('click',function(e){e.stopPropagation();send(0)});r.appendChild(u);

@@ -35,6 +35,7 @@ textarea.t{min-height:70px}
 .seg button.on{background:var(--mint);border-color:var(--mint);color:#fff}
 .seg button.on.r{background:var(--red);border-color:var(--red)}
 .seg button.big{background:var(--mint);color:#fff;border-color:transparent;font-size:16px}.seg button.ghost{border-color:var(--mint);color:var(--mint-d)}
+.seg button:disabled{opacity:.4}
 .seg .lb{font-size:13px;color:var(--sub);font-weight:700;min-width:76px}
 .prow{margin-bottom:8px}
 .big{background:var(--mint);color:#fff;border:0;border-radius:12px;padding:13px 18px;font-size:16px;font-weight:700}
@@ -65,7 +66,7 @@ textarea.t{min-height:70px}
 .tooth.sel .tb{box-shadow:0 0 0 3px var(--blue)}
 .legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--sub);margin-top:6px}
 .legend span:before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-2px;border:1.5px solid}
-.legend .l1:before{background:var(--red-l);border-color:var(--red)}.legend .l2:before{background:var(--org-l);border-color:var(--org)}
+.legend .l1:before{background:#ef6f6c;border-color:#8e1b1b}.legend .l2:before{background:var(--org-l);border-color:var(--org)}
 .legend .l3:before{background:var(--yel-l);border-color:var(--yel)}.legend .l4:before{background:#e4e8ea;border-color:var(--gray)}
 .sch{display:block;width:100%;height:auto;overflow:visible}
 .sch path{fill:#fff;stroke:#3c474c;stroke-width:1.1;stroke-linejoin:round}
@@ -73,16 +74,16 @@ textarea.t{min-height:70px}
 .tooth.deep .sch .cr{fill:var(--org-l);stroke:var(--org)}.tooth.deep .sch .rt{stroke:var(--org)}
 .tooth.watch .sch .cr{fill:var(--yel-l);stroke:var(--yel)}.tooth.watch .sch .rt{stroke:var(--yel)}
 .tooth.miss .sch path{fill:none;stroke:var(--gray);stroke-dasharray:2.5 2}
-.tooth.ext .sch .cr,.tooth.ext .sch .rt{fill:var(--red-l);stroke:var(--red)}
+.tooth.ext .sch .cr,.tooth.ext .sch .rt{fill:#ef6f6c;stroke:#8e1b1b}
 .tooth:not(.ext) .sch.rem .cr{fill:none!important;stroke:var(--gray)!important;stroke-dasharray:2.5 2}
 .tooth:not(.ext) .sch.rem .rt{fill:#f4efe6;stroke:#3c474c!important;stroke-dasharray:none!important}
-.sch .xx{fill:none!important;stroke:var(--red)!important;stroke-width:2.4;stroke-dasharray:none!important}
+.sch .xx{fill:none!important;stroke:#7a0c0c!important;stroke-width:2.4;stroke-dasharray:none!important}
 .sch.xroot .rt{fill:#bcd6f5!important}
 .sch .apx{fill:rgba(198,40,40,.25);stroke:var(--red);stroke-width:1}
 .sch .bone{stroke:var(--blue);stroke-width:1.2;stroke-dasharray:3 2}
 .tooth .num{font-size:7.5pt;font-weight:700;text-align:center;line-height:1.3;white-space:nowrap;letter-spacing:-.3px}
 .tooth .num span{font-size:6pt;display:block;line-height:1}.tooth .num em{color:var(--red);font-style:normal;font-size:6pt}
-.tooth.miss .num{color:var(--gray)}.tooth.ext .num{color:var(--red)}
+.tooth.miss .num{color:var(--gray)}.tooth.ext .num{color:var(--red);font-weight:800}
 .sheet:not(.owner) .tooth .num,.scr .tooth .num{height:24px;overflow:hidden}
 .scr .chart{max-width:1000px;margin:0 auto}.scr.slim .chart{max-width:820px}.scr.slim{padding:6px 12px}
 .scr .tooth .num{font-size:12px}.scr .tooth .num span{font-size:9px}.scr .arch{align-items:flex-start;gap:1px}.scr .arch.low{align-items:flex-end}
@@ -356,14 +357,14 @@ function chartTabHTML(){var h='';
       '<span class="lb" style="margin-left:10px;min-width:0">ポケット未測定 '+unmeasured().length+'本</span><button class="'+(R.g.pdDone?'on':'')+'" data-act="gtog" data-k="pdDone">✔ 検査完了（未入力の歯は基準内）</button></div></div>';
   }
   var cur=V.probe&&V.tab=='exam'&&V.sel?V.sel+':'+V.pi:null;
-  h+='<div class="card scr'+(V.probe&&V.tab=='exam'?' slim':'')+'">'+chartHTML({sel:V.sel,cur:cur,schema:true,tap:true})+'</div>';
+  h+='<div class="card scr'+(V.probe&&V.tab=='exam'?' slim':'')+'"><div class="seg" style="justify-content:flex-end;margin-bottom:2px"><span class="note">まちがえたら → </span><button data-act="undo" style="min-height:38px"'+((V.undo||[]).length?'':' disabled')+'>↩ 元に戻す'+((V.undo||[]).length?'（'+V.undo.length+'）':'')+'</button></div>'+chartHTML({sel:V.sel,cur:cur,schema:true,tap:true})+'</div>';
   if(V.tab=='exam'&&V.probe)h+=probeHTML();else h+=panelHTML();
   if(V.tab=='tx')h+=globalTxHTML();
   if(V.tab=='exam'&&!V.probe)h+=mouthHTML();
   return h;}
 function panelHTML(){var id=V.sel;
   if(!id)return '<div class="card"><p class="note" style="margin:0;font-size:14px">'+{exam:'異常のある歯をタップ → 下に出るボタンを押す',xray:'X線で異常のある歯をタップ → 所見を押す',tx:'処置した歯をタップ → 抜歯・フラップ・縫合を押す'}[V.tab]+'</p></div>';
-  var t=T(id),sp=R.species,h='<div id="panel"><h3>'+id+' <small>'+tname(id)+'</small><span class="sp"></span><button class="iconbtn" data-act="clear">この歯を消す</button><button class="iconbtn" data-act="desel">閉じる</button></h3>';
+  var t=T(id),sp=R.species,h='<div id="panel"><h3>'+id+' <small>'+tname(id)+'</small><span class="sp"></span><span class="note" style="font-weight:500">同じボタンをもう一度押すと取り消し</span><button class="iconbtn" data-act="clear">この歯の入力を全部消す</button><button class="iconbtn" data-act="desel">閉じる</button></h3>';
   if(V.tab=='exam'){
     h+='<div class="seg prow">'+onoff('欠損','miss',t)+onoff('残存乳歯','decid',t)+onoff('出血','bop',t,'r')+(sp=='cat'?onoff('吸収病巣','tr',t):'')+
        '<button class="'+(t.fx==1?'on':'')+'" data-act="lvl" data-k="fx" data-v="1">破折（露髄なし）</button><button class="'+(t.fx==2?'on r':'')+'" data-act="lvl" data-k="fx" data-v="2">破折（露髄あり）</button></div>';
@@ -376,7 +377,7 @@ function panelHTML(){var id=V.sel;
        '<span class="lb" style="min-width:0;margin-left:10px">程度</span>'+['','25%未満','25〜50%','50%超'].map(function(x,i){return i?'<button class="'+(t.xlv==i?'on':'')+'" data-act="lvl" data-k="xlv" data-v="'+i+'">'+x+'</button>':'';}).join('')+'</div>';
     h+='<div class="seg">'+onoff('歯根吸収（溶けている）','xroot',t)+onoff('根尖病巣','xapex',t)+onoff('残根','xrem',t)+onoff('埋伏歯','ximp',t)+onoff('歯根の欠損','xmiss',t)+'</div>';
   }else{
-    h+='<div class="seg prow"><span class="lb">抜歯</span>'+['','単純','分割','外科'].map(function(x,i){return i?'<button class="'+(t.ext==i?'on r':'')+'" data-act="lvl" data-k="ext" data-v="'+i+'">'+x+'</button>':'';}).join('')+
+    h+='<div class="seg prow"><span class="lb">抜歯</span><button class="'+(t.ext?'':'on')+'" data-act="lvl" data-k="ext" data-v="0">抜歯なし</button>'+['','単純','分割','外科'].map(function(x,i){return i?'<button class="'+(t.ext==i?'on r':'')+'" data-act="lvl" data-k="ext" data-v="'+i+'">'+x+'</button>':'';}).join('')+
        onoff('フラップ作成','flap',t)+onoff('歯槽骨整形','osteo',t)+onoff('縫合','suture',t)+'</div>';
     if(t.ext)h+='<div class="seg prow"><span class="lb">抜歯の理由</span>'+REASONS.map(function(x){return '<button class="'+(t.reason===x?'on':'')+'" data-act="reason" data-v="'+x+'">'+x+'</button>';}).join('')+'</div>';
     h+='<div class="seg">'+onoff('ルートプレーニング','rp',t)+onoff('経過観察（飼い主に伝える）','watch',t)+'</div>';
@@ -610,6 +611,7 @@ window.addEventListener('resize',function(){if(V.tab=='out')fitPreview();});
 
 /* ===== 操作 ===== */
 document.addEventListener('click',function(ev){var b=ev.target.closest('[data-act]');if(!b)return;var a=b.dataset.act,v=b.dataset.v,k=b.dataset.k,t;
+  var snap=R?JSON.stringify({t:R.teeth,d:R.g.pdDone}):null,rid=R&&R.id;V.noSnap=false;
   if(a=='home'){pushNow();PH={};loadRemote();R=null;V={tab:'home',sel:null,probe:false,pi:0};}
   else if(a=='new'){R=newRec();save();V.tab='case';}
   else if(a=='ropen'){setSync('読み込み中…');pull(b.dataset.id).then(function(ok){if(!ok){toast('読み込めませんでした');return;}R=loadAll().find(function(x){return x.id===b.dataset.id;});REMOTE=REMOTE.filter(function(x){return x.id!==b.dataset.id;});V.tab=(window.matchMedia&&matchMedia('(pointer:fine)').matches)?'photo':'exam';V.sel=null;V.probe=false;loadPH().then(render);},function(){toast('読み込めませんでした（通信）');});return;}
@@ -633,6 +635,7 @@ document.addEventListener('click',function(ev){var b=ev.target.closest('[data-ac
   else if(a=='clear'){if(!confirm(V.sel+' の入力をすべて消しますか？'))return;delete R.teeth[V.sel];}
   else if(a=='tog'){t=TT(V.sel);t[k]=!t[k];if(k=='miss'&&t.miss){delete t.pd;delete t.pdok;}clean(V.sel);}
   else if(a=='lvl'){t=TT(V.sel);v=+v;t[k]=(t[k]==v)?0:v;if(k=='ext'&&!t.ext)delete t.reason;clean(V.sel);}
+  else if(a=='undo'){if(V.undoId!==R.id)V.undo=[];var u=(V.undo||[]).pop();if(!u){toast('これ以上は戻せません');return;}var o=JSON.parse(u);R.teeth=o.t;R.g.pdDone=o.d;V.noSnap=true;if(V.sel&&V.probe&&T(V.sel).miss)V.probe=false;toast('1つ戻しました');}
   else if(a=='reason'){t=TT(V.sel);t.reason=t.reason===v?'':v;clean(V.sel);}
   else if(a=='gtog'){R.g[k]=!R.g[k];}
   else if(a=='start'){R.g.start=v;if(V.probe){V.sel=nextProbe(probeList()[0],0);V.pi=0;}}
@@ -655,6 +658,8 @@ document.addEventListener('click',function(ev){var b=ev.target.closest('[data-ac
     V.sel=last;goNext();}
   else if(a=='print'){document.getElementById('print').innerHTML=(v=='owner'?ownerSheets():staffSheets()).join('');document.title=(v=='owner'?'歯科報告書_':'歯科記録_')+(R.karte||'')+'_'+(R.name||'')+'_'+R.date;save();window.print();return;}
   else if(a=='karte'){var tx=karteText();(navigator.clipboard?navigator.clipboard.writeText(tx):Promise.reject()).then(function(){toast('カルテ文をコピーしました');},function(){prompt('コピーしてください',tx);});return;}
+  if(snap&&R&&R.id===rid&&!V.noSnap&&JSON.stringify({t:R.teeth,d:R.g.pdDone})!==snap){if(!V.undo||V.undoId!==R.id)V.undo=[];V.undoId=R.id;V.undo.push(snap);if(V.undo.length>50)V.undo.shift();}
+  if(!R||R.id!==rid)V.undo=[];
   save();render();
 });
 document.addEventListener('input',function(ev){var e=ev.target;if(!R)return;

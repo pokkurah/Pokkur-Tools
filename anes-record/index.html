@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script src="../gate.js"></script>
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="麻酔記録">
 <meta name="theme-color" content="#ffffff">
@@ -13,6 +13,9 @@
 :root{--mint:#2fa88e;--mint-d:#1f8670;--mint-l:#e6f5f1;--ink:#1f2a2e;--sub:#6b7a80;--line:#e3e8ea;--bg:#f5f7f8;
   --warn:#c0392b;--warn-l:#fdecea;--amber:#9a6200;--amber-l:#fdf3e1}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+/* 2回タップで画面が拡大しないようにする（iPhone/iPad Safari は maximum-scale を無視するため touch-action で止める。院長指定 2026-12-14） */
+html,body,*{touch-action:manipulation}
+input[type=number],input[type=tel],input[type=time],input[type=search]{font-size:16px}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;font-size:15px}
 main{max-width:640px;margin:0 auto;padding:10px 12px 120px}
 h1{font-size:18px;margin:6px 0 2px;color:var(--mint-d)} h2{font-size:15px;margin:0 0 8px}
@@ -229,8 +232,8 @@ var DEF_ITEMS={
  rp:["hr","rr","spo2","etco2","temp","agent","etag","o2","air","fio2","fluid","reflex","jaw","mm"],   /* 犬猫から血圧・心電図を除く（院長指定 2026-11-16） */
  am:["hr","rr","temp","reflex"]
 };
-var EVENTS=["前投薬投与","麻酔導入","挿管","吸入開始","手術開始","手術終了","吸入終了","抜管","覚醒（伏臥位）","人工呼吸開始","人工呼吸終了","体位変換","低血圧対応","不整脈","嘔吐・逆流","呼吸停止","その他"];
-var EV_ONCE=["前投薬投与","麻酔導入","挿管","吸入開始","手術開始","手術終了","吸入終了","抜管","覚醒（伏臥位）"];
+var EVENTS=["前投薬投与","麻酔導入","挿管","吸入開始","手術開始","手術終了","吸入終了","拮抗","抜管","覚醒（伏臥位）","人工呼吸開始","人工呼吸終了","体位変換","低血圧対応","不整脈","嘔吐・逆流","呼吸停止","その他"];
+var EV_ONCE=["前投薬投与","麻酔導入","挿管","吸入開始","手術開始","手術終了","吸入終了","拮抗","抜管","覚醒（伏臥位）"];
 /* 術中に追加で投与する薬（緊急薬とは別枠。院長指定 2026-11-25）。量はタップ後にmLで入れる（濃度・用量の計算はしない） */
 var INTRA_DEFAULT=[{name:"デクスメデトミジン（100倍希釈）",route:"IV"}];
 var EM_DEFAULT=["アドレナリン","アトロピン","グリコピロレート","エフェドリン","ドパミン","ドブタミン","静注用キシロカイン","ドプラム"];

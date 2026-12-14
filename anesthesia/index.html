@@ -564,10 +564,21 @@ function mixCalc(items,w,V,R){
     if(d==null){ res.rows.push({r:r,p:p,d:null}); return; }
     var mgh=rateMgH(d,r.u,w);
     if(!p||p.conc==null||mgh==null){ res.blocked=true; res.rows.push({r:r,p:p,d:d,blocked:true}); return; }
-    var ml=mgh*V/R/p.conc, f=ml<0.01?100:ml<0.1?10:1;
-    res.rows.push({r:r,p:p,d:d,mgh:mgh,ml:ml,f:f,put:ml*f}); res.total+=ml*f;
+    var ml=mgh*V/R/p.conc, man=it.dil!=null&&canDil(r), f=man?it.dil:ml<0.01?100:ml<0.1?10:1;
+    res.rows.push({r:r,p:p,d:d,mgh:mgh,ml:ml,f:f,put:ml*f,man:man,tiny:ml*f<0.1}); res.total+=ml*f;
   });
   res.over=res.total>V; res.dil=V-res.total; return res;
+}
+/* ケタミンCRIは原液〜100倍液から選べる（院長指定 2026-12-14）。null＝自動（0.1 mL未満で10倍、0.01 mL未満で100倍） */
+var CRI_DIL_ING=["ケタミン塩酸塩"], CRI_DIL_OPT=[[null,"自動"],[1,"原液"],[2,"2倍"],[5,"5倍"],[10,"10倍"],[100,"100倍"]];
+function canDil(r){ return !!r&&CRI_DIL_ING.indexOf(r.ing)>=0; }
+/* f倍液の作り方。シリンジに入れる量 need mL が足りて、原液が0.1 mL以上になる量で作る */
+function dilRecipe(f,need){
+  var src=f===100?"10倍液":"原液", k=f===100?10:f, B=null, o=[1,2,3,5,10,20,50];
+  for(var i=0;i<o.length;i++) if(o[i]>=need&&o[i]/k>=0.1-1e-9){ B=o[i]; break; }
+  if(B==null) B=Math.ceil(need);
+  var a=Math.round(B/k*100)/100, t=src+fnum(a)+" mL＋生食"+fnum(Math.round((B-a)*100)/100)+" mL＝"+fnum(B)+" mL";
+  return f===100?"10倍液（原液0.1 mL＋生食0.9 mL）を作り、"+t:t;
 }
 /* リドカインCRIは開始前にボーラス（院長指定 2026-11-23）。初期値は緊急薬のリドカイン静注量 */
 function lidoBolusRow(){ return rowsFor(function(r){return r.ing==="リドカイン塩酸塩"&&r.cat==="緊急"&&!isRate(r.u);})[0]||null; }
@@ -619,6 +630,12 @@ function renderMix(w){
     card.appendChild(h("div",{class:"range",text:rangeText(r)}));
     var rc=rangeCheck(tnum(it.dose),r); if(rc) card.appendChild(rc);
     if(r.note) card.appendChild(h("div",{class:"note",text:"メモ："+r.note}));
+    if(canDil(r)){
+      card.appendChild(h("label",{class:"f",text:"希釈（シリンジに入れる前）"}));
+      card.appendChild(h("div",{class:"seg"},CRI_DIL_OPT.map(function(o){
+        return h("button",{class:(it.dil==null?null:it.dil)===o[0]?"on":"",text:o[1],onclick:function(){it.dil=o[0];renderMain();}});})));
+      if(it.dil==null) card.appendChild(h("div",{class:"note",text:"自動：原液が0.1 mL未満なら10倍、0.01 mL未満なら100倍に薄めます"}));
+    }
     if(r.ing==="リドカイン塩酸塩"){
       var br=lidoBolusRow(); if(it.bolus==null) it.bolus=br&&br.d!=null?String(br.d):"";
       var bx=h("div",{style:"margin-top:8px;padding:10px;border:2px solid var(--warn);border-radius:10px;background:#fff8ec"},
@@ -636,19 +653,20 @@ function renderMix(w){
   var rv=rateCard(c2,M,w), R=rv.R, V=rv.V, m=mixCalc(M.items,w,V,R);
   if(m.rows.some(function(x){return x.d==null;})) c2.appendChild(h("div",{class:"alert amber",text:"投与速度が空欄の薬があります"}));
   else if(m.blocked) c2.appendChild(h("div",{class:"res blocked"},h("div",{class:"big",text:"計算できません"}),h("div",{class:"sub",text:"濃度が未登録の薬があります"})));
-  else if(m.over) c2.appendChild(h("div",{class:"alert red",text:"⚠ 薬の合計が "+fml(m.total)+" mL になり、"+fnum(V)+" mL に入りきりません。流速を 1 mL/kg/h に上げるか、薬を分けて別のシリンジにしてください"}));
+  else if(m.over) c2.appendChild(h("div",{class:"alert red",text:"⚠ 薬の合計が "+fml(m.total)+" mL になり、"+fnum(V)+" mL に入りきりません。"+(m.rows.some(function(x){return x.man&&x.f>1;})?"希釈倍率を下げるか、":"")+"流速を 1 mL/kg/h に上げるか、薬を分けて別のシリンジにしてください"}));
   else{
     var box=h("div",{class:"res"},h("div",{class:"big"},fnum(R),h("small",null,"mL/h で流す")));
     var pre=m.rows.filter(function(x){return x.f>1;});
     var ol=h("ol",null);
-    pre.forEach(function(x){ ol.appendChild(h("li",null,dispName(x.p,x.r)+" を先に",h("b",null,x.f+"倍液"),"にする（原液0.1 mL＋生食0.9 mL"+(x.f===100?"、それをさらに同じように10倍":"")+"）")); });
+    pre.forEach(function(x){ ol.appendChild(h("li",null,dispName(x.p,x.r)+" を先に",h("b",null,x.f+"倍液"),"にする（"+dilRecipe(x.f,x.put)+"）")); });
     m.rows.forEach(function(x){ ol.appendChild(h("li",null,"シリンジに "+dispName(x.p,x.r)+" ",x.f>1?x.f+"倍液 ":"原液 ",h("span",{class:"key"},fml(x.put)+" mL")," を入れる")); });
     ol.appendChild(h("li",null,"生食 を足して、シリンジの目盛り ",h("span",{class:"key"},fnum(V)+" mL")," に合わせる（生食は約 "+fnum(Math.round(m.dil*100)/100)+" mL）"));
     ol.appendChild(h("li",null,"よく混ぜてから、シリンジポンプを ",h("span",{class:"key"},fnum(R)+" mL/h")," に設定"));
     box.appendChild(h("div",{class:"steps",style:"border-color:var(--mint)"},pre.length?h("b",{class:"t",text:"⚠ 少量の薬は先に薄めます"}):null,ol));
+    m.rows.filter(function(x){return x.man&&x.tiny;}).forEach(function(x){ c2.appendChild(h("div",{class:"alert amber",text:dispName(x.p,x.r)+" が "+fml(x.put)+" mL と少量で、正確に測りにくい量です。希釈倍率を上げてください"})); });
     box.appendChild(h("div",{class:"note",text:"1剤だけ速度を変えたいときは、シリンジを作り直します（流速を変えると全部の薬が同じ割合で変わります）"}));
     c2.appendChild(box);
-    c2.appendChild(h("button",{class:"btn ghost",style:"margin-top:10px",text:"＋ 印刷シート・カルテに追加",onclick:function(){S.criList.push({mix:M.items.map(function(it){return {key:it.key,dose:it.dose,bolus:it.bolus};}),V:M.V,Rk:M.Rk});toast("追加しました");renderMain();}}));
+    c2.appendChild(h("button",{class:"btn ghost",style:"margin-top:10px",text:"＋ 印刷シート・カルテに追加",onclick:function(){S.criList.push({mix:M.items.map(function(it){return {key:it.key,dose:it.dose,bolus:it.bolus,dil:it.dil};}),V:M.V,Rk:M.Rk});toast("追加しました");renderMain();}}));
   }
   out.push(c2);
   return out;

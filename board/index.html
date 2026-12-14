@@ -57,6 +57,7 @@ body.inpip #panel{border:0;border-radius:0}
 #bar .out16{background:#ff6d00;color:#fff;border-color:#fff;font-weight:800;font-size:13px;animation:o16 .8s infinite}
 @keyframes o16{50%{background:#fff;color:#ff6d00;border-color:#ff6d00}}
 #bar .x{margin-left:auto;background:rgba(255,255,255,.85)}
+#bar .xx{background:rgba(255,255,255,.85)}
 .pipOnly{display:none!important}
 body.inpip .pipOnly{display:inline-block!important}
 #panel.clipped::after{content:"▼ 押すと全部表示";position:fixed;right:0;bottom:0;background:#ff6d00;color:#fff;font-size:10px;font-weight:700;padding:0 5px;border-radius:5px 0 0 0;pointer-events:none}
@@ -83,6 +84,17 @@ body.inpip .pipOnly{display:inline-block!important}
 .places button small{display:block;font-size:10px;color:#6b7a80}
 .places button.full{background:#e1f5ee}.places button.mine{border:2px solid #1f8670;font-weight:700}
 .err{padding:5px 8px;color:#c62828;font-size:12px;background:#fff3f3}
+/* 縦長（画面の端に細長く置く）。帯を1列に並べ、操作欄は右に出す */
+#bar .dir{font-weight:800;color:#1f8670}
+#panel.vert{display:flex;flex-wrap:wrap;align-items:stretch;width:max-content;max-width:100%}
+body.inpip #panel.vert{width:auto}
+#panel.vert .mock,#panel.vert .err{flex-basis:100%}
+#panel.vert #bar{flex-direction:column;flex-wrap:nowrap;align-items:stretch;width:104px;flex:0 0 104px;padding:4px}
+#panel.vert #bar button,#panel.vert #bar .cd2,#panel.vert #bar .warn{white-space:normal;text-align:center}
+#panel.vert #bar .brk{flex-basis:auto;height:1px;background:#b9c4c8;margin:2px 0}
+#panel.vert #bar .x{margin-left:0}
+#panel.vert #sub{flex:1 1 0;min-width:0;border-top:0;border-left:1px solid #cfd8db}
+body:not(.inpip) #panel.vert #sub{flex:0 0 330px}
 </style></head><body>
 <div class="wrap">
 <div class="top"><h1>院内ボード</h1><span class="sp"></span>
@@ -106,6 +118,8 @@ body.inpip .pipOnly{display:inline-block!important}
 <li><b>17時以降</b>：外来・ホテル・MTG は押すと完了（もう一度で戻す）。入院は検査・FFを選べる。チェックはチェックリストが開く。「余裕✎」は余裕チェックの記入画面が開く</li>
 <li>15:55〜16:05 に「16:00退勤」が点滅し、15:55 と 16:00 にアラームと通知が出ます。押すと全PCから消えます</li>
 <li>表示は毎朝4時にすべて消えます（札は残ります）。留守電は17時に自動で点きます</li>
+<li><b>⇕ 縦／⇔ 横</b>：帯を横長（画面の上や下に）と縦長（画面の左右の端に）で切り替えます。このPCに保存されます</li>
+<li>通知（ポップアップ）は、そのPCで閉じる（✕か、押す）まで消えません。ほかのPCで解決されても残ります</li>
 </ul></details>
 <details class="set" style="display:block"><summary style="cursor:pointer">タスクバーに置く（さっと出す・しまう）</summary>
 <ol style="margin:6px 0 0;padding-left:20px;line-height:1.7">
@@ -173,7 +187,7 @@ $('keybox').addEventListener('submit',function(e){
 });
 if(!KEY)showKey();
 
-/* 音・通知（エマだけ画面に残す。ほかは数秒で消える。解決されたら全PCで閉じる） */
+/* 音・通知：出た通知は、このPCで閉じる（✕か、押す）まで画面に残す。他のPCで解決されても、時間がたっても消さない */
 var ac=null;
 function unlockAudio(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume()}
 document.addEventListener('click',function(){unlockAudio();setTimeout(drawBar,300)});
@@ -188,7 +202,7 @@ function alarm(){
 var n16=null;
 function note16(msg){
   if(!('Notification' in window)||Notification.permission!=='granted')return;
-  try{if(n16)n16.close();n16=new Notification('🕓 '+msg,{body:'押すと全PCの表示が消えます',tag:'pbd-out16',requireInteraction:true,renotify:true});
+  try{if(n16)n16.close();n16=new Notification('🕓 '+msg,{body:'押すと全PCの点滅が消えます（この通知はこのPCで閉じるまで残ります）',tag:'pbd-out16',requireInteraction:true,renotify:true});
     n16.onclick=function(){act({action:'ack',name:'out16'});n16.close();n16=null}}catch(e){}
 }
 function updNoti(){$('notiBtn').classList.toggle('hide',!('Notification' in window)||Notification.permission!=='default')}
@@ -196,8 +210,8 @@ $('notiBtn').addEventListener('click',function(){Notification.requestPermission(
 function title(a){return a.type==='delay'?a.frame+' '+a.min+'分押し':L.TYPES[a.type]}
 function notify(a){
   if(!('Notification' in window)||Notification.permission!=='granted')return;
-  try{var n=new Notification(ICON[a.type]+' '+title(a),{body:a.text||'院内ボード',tag:'pbd-'+a.id,requireInteraction:a.type==='emer',silent:a.type==='quiet'});
-    n.onclick=function(){window.focus();n.close()};notes[a.id]=n}catch(e){}
+  try{var n=new Notification(ICON[a.type]+' '+title(a),{body:(a.text||'院内ボード')+'\n（このPCで閉じるまで消えません）',tag:'pbd-'+a.id,requireInteraction:true,silent:a.type==='quiet'});
+    n.onclick=function(){window.focus();n.close()};n.onclose=function(){if(notes[a.id]===n)delete notes[a.id]};notes[a.id]=n}catch(e){}
 }
 
 /* データ */
@@ -213,7 +227,6 @@ function load(){
 function take(s){
   var ids={},fresh=[];
   s.alerts.forEach(function(a){ids[a.id]=1;if(seen&&!seen[a.id]&&!mine[a.id]&&!a.auto)fresh.push(a)});
-  if(seen)Object.keys(notes).forEach(function(id){if(!ids[id]){try{notes[id].close()}catch(e){}delete notes[id]}});
   if(fresh.length){beep(fresh.some(function(a){return a.type==='emer'}));fresh.forEach(notify)}
   seen=ids;S=s;drawAll();
 }
@@ -246,7 +259,7 @@ function drawBar(){
     var k16=S.day.date+(m16<0?'a':'b');
     if(rang16!==k16){rang16=k16;note16(m16<0?'まもなく 16:00 退勤です':'16:00 退勤の時間です')}
     if(snd16!==k16&&alarm())snd16=k16;   /* 音がまだ出せないPCは、出せるようになった時点で鳴らす */
-  }else if(n16){try{n16.close()}catch(e){}n16=null}
+  }   /* 退勤の通知も、このPCで閉じるまで残す（時間が過ぎても・他のPCが押しても消さない） */
   /* 札（場所つき） */
   var any=false;
   [['red','r','赤'],['yellow','y','黄']].forEach(function(c){
@@ -263,7 +276,8 @@ function drawBar(){
   B.appendChild(btn('押'+(dl.length?' '+dl.map(function(a){return a.frame+a.min}).join(' '):''),function(){openSub('delay')},'t dl'+(dl.length?' on':'')+(sub==='delay'?' sel':''),'診察の押し'));
   var nt=S.alerts.filter(function(a){return a.type==='note'});
   B.appendChild(btn('📝'+(nt.length||''),function(){openSub('note')},'t nt'+(nt.length?' on':'')+(sub==='note'?' sel':''),'申し送り'));
-  B.appendChild(btn('✕',function(){if(pip){byUser=true;pip.close()}},'x pipOnly','小窓を隠す'));
+  B.appendChild(btn(vert?'⇔ 横':'⇕ 縦',function(){setDir(!vert)},'dir'+(vert?'':' x'),vert?'横長の帯に切り替える':'縦長（画面の端に細長く）に切り替える'));
+  B.appendChild(btn('✕',function(){if(pip){byUser=true;pip.close()}},'xx pipOnly','小窓を隠す'));
   /* 17時以降：残り時間と段取り */
   if(isEve()){
     B.appendChild(el('span','brk'));
@@ -364,11 +378,23 @@ function openCheck(a){
 }
 
 /* 最前面（Document Picture-in-Picture）。高さは中身に合わせる（Chromeの決まりで、押したときだけ変えられる） */
-var MINI={w:600,h:38};
-function need(){return $('panel').scrollHeight}
+var MINI={w:600,h:38},VW=104,SUBW=330;
+/* 帯の向き（横長／縦長）。このPCに保存し、帯の「⇕ 縦／⇔ 横」1つで切り替える */
+var vert=localStorage.getItem(LS+'dir')==='v';
+function applyDir(){$('panel').classList.toggle('vert',vert)}
+applyDir();
+function setDir(v){vert=v;localStorage.setItem(LS+'dir',v?'v':'h');applyDir();drawAll()}
+function wantW(){return vert?VW+(sub&&S?SUBW:0):null}
+/* 指定の幅にしたときの高さを測る（幅を先に変えないと高さが決まらないため） */
+function need(w){var P=$('panel');if(!w)return P.scrollHeight;var o=P.style.width;P.style.width=w+'px';var h=P.scrollHeight;P.style.width=o;return h}
 function fit(){
   if(!pip)return;
-  try{var chrome=pip.outerHeight-pip.innerHeight,h=need();if(Math.abs(pip.innerHeight-h)>2)pip.resizeTo(pip.outerWidth,h+chrome)}catch(e){}
+  try{
+    var cw=pip.outerWidth-pip.innerWidth,ch=pip.outerHeight-pip.innerHeight,w=wantW();
+    if(w==null)w=pip.innerWidth<MINI.w-150?MINI.w:pip.innerWidth;   /* 縦長から横長に戻したときは既定の幅へ */
+    var h=need(w);
+    if(Math.abs(pip.innerHeight-h)>2||Math.abs(pip.innerWidth-w)>2)pip.resizeTo(w+cw,h+ch);
+  }catch(e){}
   clip();
 }
 function clip(){if(pip){try{$('panel').classList.toggle('clipped',need()>pip.innerHeight+3)}catch(e){}}else $('panel').classList.remove('clipped')}
@@ -379,7 +405,8 @@ $('pipBtn').addEventListener('click',function(){
   if(!('documentPictureInPicture' in window)){showErr('このブラウザでは最前面表示が使えません。ChromeかEdgeを最新版にしてください。');return}
   if('Notification' in window&&Notification.permission==='default')Notification.requestPermission().then(updNoti);
   sub='';fvet='';drawAll();
-  documentPictureInPicture.requestWindow({width:MINI.w,height:isEve()?MINI.h+30:MINI.h,disallowReturnToOpener:true}).then(function(w){
+  var w0=vert?VW:MINI.w,h0=vert?Math.max(120,need(VW)):isEve()?MINI.h+30:MINI.h;
+  documentPictureInPicture.requestWindow({width:w0,height:h0,disallowReturnToOpener:true}).then(function(w){
     pip=w;host=w;w.document.title='院内ボード';w.document.body.classList.add('inpip');
     var st=w.document.createElement('style');st.textContent=$('bstyle').textContent;
     w.document.head.appendChild(st);w.document.body.appendChild($('panel'));

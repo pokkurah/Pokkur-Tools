@@ -150,6 +150,11 @@ textarea.t{min-height:70px}
 .th .pp button{border:1.5px solid var(--line);background:#fff;border-radius:8px;font-size:15px;font-weight:700;padding:8px 0}
 .th .pp button.a.on{background:var(--blue);border-color:var(--blue);color:#fff}.th .pp button.b.on{background:var(--org);border-color:var(--org);color:#fff}
 .th .bt{align-items:center}
+.th .pp button.q.on{background:#444;border-color:#444;color:#fff}
+.quad{display:grid;grid-template-columns:1fr 1fr;gap:10px}.quad>div{border:1px solid var(--line);border-radius:10px;padding:6px;min-height:80px}
+.quad .qh{font-weight:800;background:#444;color:#fff;border-radius:7px;padding:4px 10px;margin-bottom:6px;text-align:center}.quad .qh small{font-weight:400;opacity:.8}
+.quad .qg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}.quad .cell img,.quad .cell .noimg{height:130px}
+.pc.x{background:#444}
 .pc{display:inline-block;color:#fff;border-radius:4px;padding:0 6px;font-size:9pt}.pc.a{background:var(--blue)}.pc.b{background:var(--org)}
 .tag{font-size:11px;border-radius:5px;padding:1px 5px;color:#fff;background:var(--sub)}.tag.a{background:var(--blue)}.tag.b{background:var(--org)}.tag.x{background:#444}
 #sync{font-size:11px;color:var(--sub);white-space:nowrap}
@@ -475,9 +480,9 @@ function staffPages(){var box=document.getElementById('meas');box.innerHTML=staf
     else if(used+hgt>cap){pages.push([]);used=0;}
     pages[pages.length-1].push(tr.dataset.id);used+=hgt;});
   box.innerHTML='';return pages.map(function(ids,i){return staffSheet(ids,{first:i==0,last:i==pages.length-1});});}
-function outHTML(){var w=warnList(),ph=(R.photos||[]).filter(function(p){return !p.off;}),un=ph.filter(function(p){return !p.ph;}).length,lost=ph.filter(function(p){return !PH[p.id];}).length;
+function outHTML(){var w=warnList(),ph=(R.photos||[]).filter(function(p){return !p.off;}),un=ph.filter(function(p){return !phDone(p);}).length,lost=ph.filter(function(p){return !PH[p.id];}).length;
   if(!ph.length)w.push('写真・レントゲンがまだ入っていません（検査室PCの「写真」タブで入れます。写真なしでも保存はできます）');
-  if(un)w.push('処置前・処置後を分けていない写真：'+un+'枚（「写真」タブ）');
+  if(un)w.push('分けていない写真：'+un+'枚（口腔内写真は処置前・処置後、レントゲンは左右・上下。「写真」タブ）');
   if(lost)w.push('この端末にない写真：'+lost+'枚（写真を入れたPCで保存してください）');
   return (w.length?'<div class="card" style="background:var(--org-l);border-color:var(--org)"><h2 style="color:var(--org)">出力の前に確認</h2><ul style="margin:0;padding-left:1.2em">'+w.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul></div>':'')+'<div class="card"><h2>飼い主向け報告書に入れる文（直せます）</h2>'+
    '<label class="f">獣医師からのコメント</label><textarea class="t" data-gin="comment">'+esc(R.g.comment)+'</textarea>'+
@@ -516,16 +521,28 @@ function addFiles(files){var list=Array.prototype.filter.call(files,function(f){
 function sortPh(r){r.photos.sort(function(a,b){return ((a.o==null?a.t:a.o)-(b.o==null?b.t:b.o))||(a.name<b.name?-1:1);});}
 function phLabel(p){return (p.kind=='x'?'レントゲン':'口腔内')+(p.ph=='a'?' 処置前':p.ph=='b'?' 処置後':'');}
 function activePhotos(){return (R.photos||[]).filter(function(p){return !p.off&&PH[p.id];});}
-/* 報告書の写真の行：左＝処置前、右＝処置後（口腔内写真→レントゲンの順。術前・術後を付けていない写真はその後ろに2枚ずつ） */
-function photoRows(){var a=activePhotos(),rows=[];['p','x'].forEach(function(k){var kn=k=='x'?'レントゲン':'口腔内写真',g=a.filter(function(p){return (p.kind=='x')==(k=='x');});
-  var pre=g.filter(function(p){return p.ph=='a';}),post=g.filter(function(p){return p.ph=='b';}),oth=g.filter(function(p){return !p.ph;}),i;
-  for(i=0;i<Math.max(pre.length,post.length);i++)rows.push([pre[i]?{p:pre[i],c:'a',cap:kn+' '+(i+1)}:null,post[i]?{p:post[i],c:'b',cap:kn+' '+(i+1)}:null]);
-  for(i=0;i<oth.length;i+=2)rows.push([{p:oth[i],cap:kn+' '+(i+1)},oth[i+1]?{p:oth[i+1],cap:kn+' '+(i+2)}:null]);});return rows;}
-function photoHTML(){var ph=R.photos||[],act=ph.filter(function(p){return !p.off;}),un=act.filter(function(p){return !p.ph;}).length,offs=ph.filter(function(p){return p.off;});
+/* レントゲンの部位：p.lr（r=右／l=左）と p.ud（u=上顎／d=下顎）。両方そろうと 1右上・2左上・3左下・4右下 */
+function xq(p){return p.lr&&p.ud?(p.ud=='u'?(p.lr=='r'?1:2):(p.lr=='l'?3:4)):0;}
+var XQ=[1,2,4,3];/* 並べる順：右上→左上→右下→左下（歯列図と同じ見え方） */
+function phDone(p){return p.kind=='x'?!!xq(p):!!p.ph;}
+/* 報告書の写真の行（1行2枚）
+   口腔内写真：左＝処置前、右＝処置後。処置前・処置後を付けていない写真はその後ろに2枚ずつ
+   レントゲン：処置前・処置後は分けず、右上→左上→右下→左下の順に詰めて並べる（部位未指定は最後） */
+function photoRows(){var a=activePhotos(),rows=[],i;
+  var g=a.filter(function(p){return p.kind!='x';}),kn='口腔内写真';
+  var pre=g.filter(function(p){return p.ph=='a';}),post=g.filter(function(p){return p.ph=='b';}),oth=g.filter(function(p){return !p.ph;});
+  for(i=0;i<Math.max(pre.length,post.length);i++)rows.push([pre[i]?{p:pre[i],c:'a',lab:'処置前',cap:kn+' '+(i+1)}:null,post[i]?{p:post[i],c:'b',lab:'処置後',cap:kn+' '+(i+1)}:null]);
+  for(i=0;i<oth.length;i+=2)rows.push([{p:oth[i],cap:kn+' '+(i+1)},oth[i+1]?{p:oth[i+1],cap:kn+' '+(i+2)}:null]);
+  var x=a.filter(function(p){return p.kind=='x';}),seq=[];
+  XQ.forEach(function(q){x.filter(function(p){return xq(p)==q;}).forEach(function(p,j){seq.push({p:p,c:'x',lab:QN[q],cap:'レントゲン '+(j+1)});});});
+  x.filter(function(p){return !xq(p);}).forEach(function(p,j){seq.push({p:p,cap:'レントゲン（部位なし） '+(j+1)});});
+  for(i=0;i<seq.length;i+=2)rows.push([seq[i],seq[i+1]||null]);
+  return rows;}
+function photoHTML(){var ph=R.photos||[],act=ph.filter(function(p){return !p.off;}),un=act.filter(function(p){return !phDone(p);}).length,offs=ph.filter(function(p){return p.off;});
   var s1=act.length>0,s2=s1&&un==0,s3=!!(R.arc&&R.arc.n);
   function st(done,now,t,sub){return '<div class="'+(done?'done':now?'now':'')+'">'+(done?'✓ ':'')+t+'<small>'+sub+'</small></div>';}
   var h='<div class="card"><div class="stepbar">'+st(s1,!s1,'① 画像を入れる',s1?act.length+'枚 入っています（追加もできます）':'下の枠にまとめてドロップ')+
-    st(s2,s1&&!s2,'② 処置前・処置後に分ける',s2?'全部分けました':s1?'あと '+un+'枚（写真の下のボタンを押す）':'写真ごとにボタンを押す')+
+    st(s2,s1&&!s2,'② 分ける（口腔内＝処置前・処置後／レントゲン＝左右・上下）',s2?'全部分けました':s1?'あと '+un+'枚（写真の下のボタンを押す）':'写真ごとにボタンを押す')+
     st(s3,s2&&!s3,'③ 出力タブで保存して印刷',s3?'保存済み（直したら保存し直す）':'「出力」→ ① 保存 → ② 印刷')+'</div></div>';
   h+='<div class="card"><div id="drop">ここに写真・レントゲン画像をまとめてドロップ<br><span class="note">順番はそろえなくて大丈夫です。何回でも追加できます（レントゲンと一眼レフの写真を別々に入れてもOK）。白黒の画像は自動で「レントゲン」に入ります</span><br>'+
    '<label class="ghost" style="display:inline-block;margin-top:10px;cursor:pointer">ファイルを選ぶ<input type="file" id="pick" accept="image/*" multiple style="display:none"></label></div></div>';
@@ -536,11 +553,22 @@ function photoHTML(){var ph=R.photos||[],act=ph.filter(function(p){return !p.off
      '<div class="pp"><button class="a" data-act="phph" data-v="a" data-id="'+p.id+'">処置前</button><button class="b" data-act="phph" data-v="b" data-id="'+p.id+'">処置後</button></div>'+
      '<div class="bt"><span class="note" style="flex:1">'+tm(p)+'</span><button data-act="phoff" data-id="'+p.id+'">載せない</button><button data-act="phkind" data-id="'+p.id+'">'+(p.kind=='x'?'→口腔内へ':'→レントゲンへ')+'</button></div>'+
      '<button class="lk" data-act="phpost" data-id="'+p.id+'">ここから後ろを全部「処置後」に（前は処置前）</button></div>';}
+  function xth(p){function b(k,v,t){return '<button class="q'+(p[k]==v?' on':'')+'" data-act="ph'+k+'" data-v="'+v+'" data-id="'+p.id+'">'+t+'</button>';}
+    return '<div class="th">'+pic(p)+'<div class="pp">'+b('lr','r','右')+b('lr','l','左')+b('ud','u','上顎')+b('ud','d','下顎')+'</div>'+
+     '<div class="bt"><span class="note" style="flex:1">'+tm(p)+'</span><button data-act="phoff" data-id="'+p.id+'">載せない</button><button data-act="phkind" data-id="'+p.id+'">→口腔内へ</button></div></div>';}
+  function xcell(p,i,n){return '<div class="cell">'+pic(p)+'<div class="cb"><span class="tag x">'+(i+1)+'</span><b></b>'+
+     (i>0?'<button data-act="phmv" data-v="-1" data-id="'+p.id+'">↑</button>':'')+(i<n-1?'<button data-act="phmv" data-v="1" data-id="'+p.id+'">↓</button>':'')+
+     '<button data-act="phun" data-id="'+p.id+'">分け直す</button><button data-act="phoff" data-id="'+p.id+'">載せない</button></div></div>';}
   function cell(p,i,c,n){if(!p)return '<div class="cell none">（なし）</div>';
     return '<div class="cell">'+pic(p)+'<div class="cb"><span class="tag '+c+'">'+(c=='a'?'処置前':'処置後')+' '+(i+1)+'</span><b></b>'+
      (i>0?'<button data-act="phmv" data-v="-1" data-id="'+p.id+'">↑</button>':'')+(i<n-1?'<button data-act="phmv" data-v="1" data-id="'+p.id+'">↓</button>':'')+
      '<button data-act="phun" data-id="'+p.id+'">分け直す</button><button data-act="phoff" data-id="'+p.id+'">載せない</button></div></div>';}
   ['p','x'].forEach(function(k){var kn=k=='x'?'レントゲン':'口腔内写真',g=act.filter(function(p){return (p.kind=='x')==(k=='x');});if(!g.length)return;
+    if(k=='x'){var xu=g.filter(function(p){return !xq(p);});h+='<div class="card"><h2>'+kn+'（'+g.length+'枚）</h2>';
+      if(xu.length)h+='<p style="margin:0 0 6px;font-weight:700;color:var(--org)">まだ分けていない画像 '+xu.length+'枚　<span class="note">「右・左」と「上顎・下顎」を1つずつ押してください（右・左は動物の右・左）。処置前・処置後は分けません</span></p><div class="thumbs" style="margin-bottom:12px">'+xu.map(xth).join('')+'</div>';
+      if(g.length>xu.length){h+='<p class="note" style="margin:0 0 6px">報告書には 右上→左上→右下→左下 の順に、すき間なく詰めて載ります。部位の中の順は ↑↓ で入れ替えます</p><div class="quad">';
+        [1,2,4,3].forEach(function(q){var c=g.filter(function(p){return xq(p)==q;});h+='<div><div class="qh">'+QN[q]+' <small>'+c.length+'枚</small></div><div class="qg">'+c.map(function(p,i){return xcell(p,i,c.length);}).join('')+'</div></div>';});h+='</div>';}
+      h+='</div>';return;}
     var pre=g.filter(function(p){return p.ph=='a';}),post=g.filter(function(p){return p.ph=='b';}),u=g.filter(function(p){return !p.ph;}),i,n=Math.max(pre.length,post.length);
     h+='<div class="card"><h2>'+kn+'（'+g.length+'枚）</h2>';
     if(u.length)h+='<p style="margin:0 0 6px;font-weight:700;color:var(--org)">まだ分けていない写真 '+u.length+'枚　<span class="note">写真ごとに「処置前」か「処置後」を押してください（写真を押すと大きく見られます）</span></p><div class="thumbs" style="margin-bottom:12px">'+u.map(th).join('')+'</div>';
@@ -550,10 +578,12 @@ function photoHTML(){var ph=R.photos||[],act=ph.filter(function(p){return !p.off
   if(offs.length)h+='<div class="card"><details><summary class="note" style="font-size:14px">報告書に載せない写真（'+offs.length+'枚）</summary><div class="thumbs" style="margin-top:8px">'+offs.map(function(p){return '<div class="th off">'+pic(p)+'<div class="bt"><span class="note" style="flex:1">'+phLabel(p)+'</span><button data-act="phoff" data-id="'+p.id+'">載せる（戻す）</button></div></div>';}).join('')+'</div></details></div>';
   h+='<div class="card"><div class="seg"><span>報告書に載る写真：<b>'+activePhotos().length+'枚</b>（'+photoSheets().length+'ページ）</span><button class="big" data-act="tab" data-v="out">③ 出力へ ▶</button><span style="flex:1"></span><button class="iconbtn" data-act="phclear">写真を全部消す</button></div></div>';
   var z=V.zoom&&ph.find(function(p){return p.id===V.zoom;});
-  if(z&&PH[z.id])h+='<div id="zoom" data-act="zclose"><img src="'+PH[z.id]+'"><div class="zb"><button class="a" data-act="phph" data-v="a" data-id="'+z.id+'">処置前</button><button class="b" data-act="phph" data-v="b" data-id="'+z.id+'">処置後</button><button data-act="zclose">閉じる</button></div></div>';
+  function zq(k,v,t){return '<button class="'+(z[k]==v?'a':'')+'" data-act="ph'+k+'" data-v="'+v+'" data-id="'+z.id+'">'+t+'</button>';}
+  if(z&&PH[z.id])h+='<div id="zoom" data-act="zclose"><img src="'+PH[z.id]+'"><div class="zb">'+(z.kind=='x'?zq('lr','r','右')+zq('lr','l','左')+zq('ud','u','上顎')+zq('ud','d','下顎'):
+    '<button class="a" data-act="phph" data-v="a" data-id="'+z.id+'">処置前</button><button class="b" data-act="phph" data-v="b" data-id="'+z.id+'">処置後</button>')+'<button data-act="zclose">閉じる</button></div></div>';
   return h;}
 function photoSheets(){var rows=photoRows(),out=[],np=Math.ceil(rows.length/3);
-  function fig(x){return x?'<figure><img src="'+PH[x.p.id]+'"/><figcaption>'+(x.c?'<b class="pc '+x.c+'">'+(x.c=='a'?'処置前':'処置後')+'</b> ':'')+x.cap+'</figcaption></figure>':'<figure></figure>';}
+  function fig(x){return x?'<figure><img src="'+PH[x.p.id]+'"/><figcaption>'+(x.lab?'<b class="pc '+x.c+'">'+x.lab+'</b> ':'')+x.cap+'</figcaption></figure>':'<figure></figure>';}
   for(var i=0;i<rows.length;i+=3){var h='<div class="sheet ph"><div class="hd"><div><h1>写真・レントゲン</h1></div><p>'+esc(R.name)+'　'+esc(R.date)+'<br>'+(i/3+1)+' / '+np+'</p></div><div class="pgrid">';
     rows.slice(i,i+3).forEach(function(r){h+=fig(r[0])+fig(r[1]);});out.push(h+'</div></div>');}
   return out;}
@@ -617,10 +647,10 @@ document.addEventListener('click',function(ev){var b=ev.target.closest('[data-ac
   else if(a=='ropen'){setSync('読み込み中…');pull(b.dataset.id).then(function(ok){if(!ok){toast('読み込めませんでした');return;}R=loadAll().find(function(x){return x.id===b.dataset.id;});REMOTE=REMOTE.filter(function(x){return x.id!==b.dataset.id;});V.tab=(window.matchMedia&&matchMedia('(pointer:fine)').matches)?'photo':'exam';V.sel=null;V.probe=false;loadPH().then(render);},function(){toast('読み込めませんでした（通信）');});return;}
   else if(a=='zoom'){V.zoom=b.dataset.id;render();return;}
   else if(a=='zclose'){V.zoom=null;render();return;}
-  else if(a=='phoff'||a=='phkind'||a=='phpost'||a=='phph'||a=='phun'||a=='phmv'){var pp=(R.photos||[]).find(function(x){return x.id===b.dataset.id;});if(pp){var sk=function(x){return !x.off&&(x.kind=='x')==(pp.kind=='x');};
-      if(a=='phoff')pp.off=!pp.off;else if(a=='phkind')pp.kind=pp.kind=='x'?'p':'x';else if(a=='phph'){pp.ph=v;V.zoom=null;}else if(a=='phun')delete pp.ph;
+  else if(a=='phoff'||a=='phkind'||a=='phpost'||a=='phph'||a=='phun'||a=='phmv'||a=='phlr'||a=='phud'){var pp=(R.photos||[]).find(function(x){return x.id===b.dataset.id;});if(pp){var sk=function(x){return !x.off&&(x.kind=='x')==(pp.kind=='x');};
+      if(a=='phoff')pp.off=!pp.off;else if(a=='phkind')pp.kind=pp.kind=='x'?'p':'x';else if(a=='phph'){pp.ph=v;V.zoom=null;}else if(a=='phlr'||a=='phud'){pp[a.slice(2)]=v;if(xq(pp))V.zoom=null;}else if(a=='phun'){delete pp.ph;delete pp.lr;delete pp.ud;}
       else if(a=='phpost'){var same=R.photos.filter(sk),ix=same.indexOf(pp);same.forEach(function(x,i){if(!x.ph)x.ph=i<ix?'a':'b';});}
-      else{R.photos.forEach(function(x,i){x.o=i;});var col=R.photos.filter(function(x){return sk(x)&&x.ph===pp.ph;}),ci=col.indexOf(pp),cj=ci+(+v);if(cj>=0&&cj<col.length){var tmp=col[cj].o;col[cj].o=pp.o;pp.o=tmp;sortPh(R);}}}}
+      else{R.photos.forEach(function(x,i){x.o=i;});var col=R.photos.filter(function(x){return sk(x)&&(pp.kind=='x'?xq(x)==xq(pp):x.ph===pp.ph);}),ci=col.indexOf(pp),cj=ci+(+v);if(cj>=0&&cj<col.length){var tmp=col[cj].o;col[cj].o=pp.o;pp.o=tmp;sortPh(R);}}}}
   else if(a=='phclear'){if(!confirm('取り込んだ写真をすべて消します。よろしいですか？'))return;var rid=R.id;(R.photos||[]).forEach(function(x){idbDo('readwrite',function(s){return s.delete(rid+':'+x.id);});});R.photos=[];PH={};}
   else if(a=='archive'){doArchive();return;}
   else if(a=='dlpdf'){dlPdf(v);return;}

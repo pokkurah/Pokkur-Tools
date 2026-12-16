@@ -99,10 +99,10 @@ button.p.ghost{background:#fff;color:var(--g);border:2.5px solid var(--g)}
     <select id="sVet"><option>伊村<option>蒲原<option>榮藤<option>伊村（晶）<option>柿本</select>
     <p></p><button class="p" id="sIssue">発行する</button>
     <div id="sOut" hidden>
-      <p class="note" style="margin:16px 0 6px"><b>発行しました。</b>① 院内のiPadでサイン：この端末をそのまま渡します。</p>
-      <button class="p" id="sHere">この端末でサインしてもらう</button>
-      <p class="note" style="margin:14px 0 6px">② LINEで送る：コピーして、飼い主さんとのチャットに貼ります。</p>
-      <button class="p ghost" id="sCopy">LINE用の文とリンクをコピー</button>
+      <p class="note" style="margin:16px 0 6px"><b>発行しました。</b>LINEで送る：コピーして、飼い主さんとのチャットに貼ります。</p>
+      <button class="p" id="sCopy">LINE用の文とリンクをコピー</button>
+      <p class="note" style="margin:14px 0 6px">来院時にまだサインがないとき：この端末をそのまま渡します。</p>
+      <button class="p ghost" id="sHere">この端末でサインしてもらう</button>
       <p class="url" id="sUrl"></p>
     </div>
   </section>
@@ -126,7 +126,7 @@ button.p.ghost{background:#fff;color:var(--g);border:2.5px solid var(--g)}
 
   <section id="vDone" hidden>
     <h1>ありがとうございました</h1>
-    <p>同意書を受け付けました。<br>この画面は閉じて大丈夫です。</p>
+    <p id="doneMsg">同意書を受け付けました。<br>この画面は閉じて大丈夫です。</p>
     <div id="out">
       <div class="note">【試作のみ表示】できあがった同意書（PDF・A4）</div>
       <div id="outImg" style="margin:8px 0"></div>
@@ -312,7 +312,7 @@ function staffInit(){
     var url=location.href.split("#")[0]+"#d="+b64e(D);
     $("sUrl").textContent=url;$("sOut").hidden=false;$("sOut").scrollIntoView({behavior:"smooth"});
     $("sCopy").onclick=function(){
-      var msg="ポックル動物病院です。\n"+D.name+"ちゃんの「"+F.title+"」です。\n内容をご確認のうえ、ご署名をお願いいたします。\nご不明な点は当日スタッフにおたずねください。\n"+url;
+      var msg="ポックル動物病院です。\n"+D.name+"ちゃんの「"+F.title+"」です。\n内容をご確認のうえ、ご署名をお願いいたします。\nご来院までにお願いいたします。ご不明な点はこのトークでおたずねください。\n"+url;
       (navigator.clipboard?navigator.clipboard.writeText(msg):Promise.reject()).then(function(){$("sCopy").textContent="コピーしました ✓"},function(){window.prompt("コピーしてください",msg)})};
     $("sHere").onclick=function(){D.here=1;ownerInit(D)};
   };
@@ -469,6 +469,8 @@ function finish(R){
   $("outImg").textContent="";jpgs.forEach(function(j){var img=new Image();img.src=j;img.alt="同意書";img.style.marginBottom="8px";$("outImg").appendChild(img)});
   var url=URL.createObjectURL(new Blob([pdf],{type:"application/pdf"}));var a=$("outPdf");a.href=url;a.target="_blank";
   a.download=(OD.karte?OD.karte+"_":"")+OD.name+"_"+FORMS[OD.type].title+"_"+OD.date+".pdf";
+  // LINEから開いた場合：試験モード（サーバーなし）では病院に届かないので、そう表示する
+  if(!OD.here&&!API)$("doneMsg").innerHTML="ご署名ありがとうございました。<br><b>【試験中】この同意書はまだ病院に届きません。</b>";
   window.__lastPdf=pdf;window.__pages=pages.length;show("vDone");
 }
 

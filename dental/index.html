@@ -210,6 +210,15 @@ var REASONS=['重度の歯周病','歯の破折','吸収病巣','残存乳歯','
 var PTS=['頬側 近心','頬側 中央','頬側 遠心','内側 近心','内側 中央','内側 遠心'];
 function tid(q,n){return String(q*100+n);}
 function teethOf(sp){var a=[];[1,2,3,4].forEach(function(q){SP[sp].q[q].forEach(function(n){a.push(tid(q,n));});});return a;}
+/* 6点連続入力の順（院長 2026-12-16）：区画ごとに 頬側を1番から奥へ一列 → 1番に戻って 口蓋側／舌側を一列。
+   右側から：右上→右下 →（レントゲン・ひっくり返す）→ 左上→左下。V.pi 0〜2＝頬側、3〜5＝内側 */
+function steps(){var o=(R.g.start=='L')?[2,3,1,4]:[1,4,2,3],a=[];o.forEach(function(q){var ids=SP[R.species].q[q].map(function(n){return tid(q,n);});[0,3].forEach(function(s){ids.forEach(function(id){a.push({id:id,s:s});});});});return a;}
+function stepIx(id,pi){var L=steps(),s=pi<3?0:3;for(var i=0;i<L.length;i++)if(L[i].id===id&&L[i].s===s)return i;return -1;}
+function stepFrom(i,dir){var L=steps();while(i>=0&&i<L.length){if(!T(L[i].id).miss)return L[i];i+=(dir<0?-1:1);}return null;}
+function sideOf(id){var q=qOf(id);return (q==1||q==4)?'R':'L';}
+function sideName(id,s){return s?(qOf(id)<=2?'口蓋側':'舌側'):'頬側';}
+function setStep(st){V.sel=st.id;V.pi=st.s;}
+function firstStep(){var st=stepFrom(0,1);if(st)setStep(st);V.flip=false;}
 function probeList(){var o=(R.g.start=='L')?[2,3,1,4]:[1,4,2,3],a=[];o.forEach(function(q){SP[R.species].q[q].forEach(function(n){a.push(tid(q,n));});});return a;}
 function unmeasured(){if(R.g.pdDone)return [];return teethOf(R.species).filter(function(id){var t=T(id);return !t.miss&&!t.pd&&!t.pdok;});}
 function qOf(id){return Math.floor(id/100);}function nOf(id){return id%100;}
@@ -353,7 +362,7 @@ function lvl(lb,k,t,from,to,pre){var h='<div class="seg prow"><span class="lb">'
 function chartTabHTML(){var h='';
   if(V.tab=='exam'){
     h+='<div class="card" style="padding:8px 12px"><div class="seg"><button class="'+(V.probe?'':'on')+'" data-act="probe" data-v="0">歯をタップして入力</button><button class="'+(V.probe?'on':'')+'" data-act="probe" data-v="1">歯周ポケット 6点 連続入力</button></div>'+
-      '<div class="seg" style="margin-top:6px"><span class="lb">開始</span><button class="'+(R.g.start!='L'?'on':'')+'" data-act="start" data-v="R">右上 101 から</button><button class="'+(R.g.start=='L'?'on':'')+'" data-act="start" data-v="L">左上 201 から</button>'+
+      '<div class="seg" style="margin-top:6px"><span class="lb">開始</span><button class="'+(R.g.start!='L'?'on':'')+'" data-act="start" data-v="R">右側から（左を下に寝かせる）101〜</button><button class="'+(R.g.start=='L'?'on':'')+'" data-act="start" data-v="L">左側から（右を下に寝かせる）201〜</button>'+
       '<span class="lb" style="margin-left:10px;min-width:0">ポケット未測定 '+unmeasured().length+'本</span><button class="'+(R.g.pdDone?'on':'')+'" data-act="gtog" data-k="pdDone">✔ 検査完了（未入力の歯は基準内）</button></div></div>';
   }
   var cur=V.probe&&V.tab=='exam'&&V.sel?V.sel+':'+V.pi:null;
@@ -391,24 +400,22 @@ function glv(lb,k){var h='<div class="seg prow"><span class="lb">'+lb+'</span>';
 function mouthHTML(){return '<div class="card" style="margin-top:10px"><h2>口全体の所見（院内記録用）</h2>'+glv('歯石','calc')+glv('歯肉炎','ging')+
   (R.species=='cat'?'<div class="seg prow"><button class="'+(R.g.stoma?'on':'')+'" data-act="gtog" data-k="stoma">口内炎あり</button></div>':'')+
   '<label class="f">そのほか（腫瘤・不正咬合など）</label><input class="t" data-gin="oral" value="'+esc(R.g.oral)+'"></div>';}
-function probeHTML(){var list=probeList();if(!V.sel)V.sel=nextProbe(list[0],0)||list[0];
+function probeHTML(){if(!V.sel)firstStep();
   var id=V.sel,t=T(id),up=qOf(id)<=2,inner=up?'口蓋側':'舌側';
   function cell(i){var v=t.pd?t.pd[i]:null;return '<div class="c'+(V.pi==i?' cur':'')+(v!=null&&v>=thr()?' d':'')+'" data-act="pi" data-v="'+i+'">'+(v!=null?v:'')+'</div>';}
   var h='<div id="panel"><div class="probe"><div><p class="tname">'+id+'<small>'+tname(id)+(t.miss?'　欠損':'')+'</small></p>'+
+    '<p style="margin:0 0 6px;font-weight:800;color:var(--blue)">いま：'+QN[qOf(id)]+' の '+sideName(id,V.pi<3?0:3)+'（'+tid(qOf(id),1)+' から奥へ）</p>'+
+    (V.flip?'<p style="margin:0 0 8px;padding:8px 10px;border-radius:8px;background:var(--org-l);border:1px solid var(--org);font-weight:700;color:var(--org)">'+(sideOf(id)=='L'?'右':'左')+'側が終わりました。レントゲンを撮ってから、ひっくり返して'+(sideOf(id)=='L'?'左':'右')+'側に進みます</p>':'')+
     '<div class="pcells"><span></span><span class="h">近心（前）</span><span class="h">中央</span><span class="h">遠心（奥）</span>'+
     '<span class="h">頬側</span>'+cell(0)+cell(1)+cell(2)+'<span class="h">'+inner+'</span>'+cell(3)+cell(4)+cell(5)+'</div>'+
-    '<p class="note" style="margin:8px 0 0">数字を押すと次の点へ。6点入ると次の歯へ進みます。'+SP[R.species].label+'は '+thr()+'mm以上で色が付きます。順番：'+probeList().filter(function(x){return nOf(x)==1;}).map(function(x){return QN[qOf(x)];}).join('→')+'（それぞれ1番の切歯から奥へ）</p></div>'+
+    '<p class="note" style="margin:8px 0 0">数字を押すと次の点へ。3点入ると次の歯の同じ面へ進みます。'+SP[R.species].label+'は '+thr()+'mm以上で色が付きます。順番：'+(R.g.start=='L'?[2,3,1,4]:[1,4,2,3]).map(function(q,k){var i=tid(q,1);return (k==2?'（ひっくり返す）→ ':'')+QN[q]+' 頬側→'+QN[q]+' '+sideName(i,3);}).join(' → ')+'（どれも1番の切歯から奥へ）</p></div>'+
     '<div class="keys">';
   [1,2,3,10,4,5,6,11,7,8,9,12].forEach(function(n){h+='<button data-act="key" data-v="'+n+'"'+(n>=10?' class="s" style="font-size:22px"':'')+'>'+n+'</button>';});
-  h+='<button data-act="key" data-v="0">0</button><button class="s" data-act="pback" style="font-size:13px">⌫ 1つ戻す</button><button class="ok" data-act="pok">この歯は正常 ▶</button>'+
-     '<button class="s" data-act="pprev">◀ 前の歯</button><button class="s" data-act="pnext">次の歯 ▶</button><button class="s" data-act="pmiss">欠損 ▶</button><button class="s" data-act="pjaw" style="font-size:12px">残りの'+QN[qOf(id)]+'は正常</button>'+
+  h+='<button data-act="key" data-v="0">0</button><button class="s" data-act="pback" style="font-size:13px">⌫ 1つ戻す</button><button class="ok" data-act="pok">この面は正常 ▶</button>'+
+     '<button class="s" data-act="pprev">◀ 前の歯</button><button class="s" data-act="pnext">次の歯 ▶</button><button class="s" data-act="pmiss">欠損 ▶</button><button class="s" data-act="pjaw" style="font-size:12px">残りの'+QN[qOf(id)]+' '+sideName(id,V.pi<3?0:3)+'は正常</button>'+
      '</div></div></div>';
   return h;}
-function nextProbe(id,dir){/* dir=0：id自身から、1：次、-1：前。欠損歯はとばす */
-  var list=probeList(),i=list.indexOf(id);if(dir)i+=dir;
-  while(i>=0&&i<list.length){if(!T(list[i]).miss)return list[i];i+=(dir<0?-1:1);}
-  return null;}
-function goNext(){var n=nextProbe(V.sel,1);if(n){V.sel=n;V.pi=0;}else{V.probe=false;V.sel=null;toast('歯周ポケットの入力が終わりました');}}
+function goNext(){var i=stepIx(V.sel,V.pi),n=stepFrom(i+1,1);if(n){V.flip=sideOf(n.id)!=sideOf(V.sel);setStep(n);}else{V.flip=false;V.probe=false;V.sel=null;toast('歯周ポケットの入力が終わりました');}}
 function toast(s){var d=document.createElement('div');d.textContent=s;d.setAttribute('style','position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#1f2a2e;color:#fff;padding:10px 18px;border-radius:20px;z-index:99;font-size:14px');document.body.appendChild(d);setTimeout(function(){d.remove();},2200);}
 
 /* ===== 集計・文章 ===== */
@@ -638,24 +645,24 @@ document.addEventListener('click',function(ev){var b=ev.target.closest('[data-ac
   else if(a=='undo'){if(V.undoId!==R.id)V.undo=[];var u=(V.undo||[]).pop();if(!u){toast('これ以上は戻せません');return;}var o=JSON.parse(u);R.teeth=o.t;R.g.pdDone=o.d;V.noSnap=true;if(V.sel&&V.probe&&T(V.sel).miss)V.probe=false;toast('1つ戻しました');}
   else if(a=='reason'){t=TT(V.sel);t.reason=t.reason===v?'':v;clean(V.sel);}
   else if(a=='gtog'){R.g[k]=!R.g[k];}
-  else if(a=='start'){R.g.start=v;if(V.probe){V.sel=nextProbe(probeList()[0],0);V.pi=0;}}
+  else if(a=='start'){R.g.start=v;if(V.probe)firstStep();}
   else if(a=='glvl'){v=+v;R.g[k]=(R.g[k]===v)?null:v;}
-  else if(a=='probe'){V.probe=v=='1';V.pi=0;if(V.probe&&!V.sel)V.sel=nextProbe(probeList()[0],0);}
+  else if(a=='probe'){V.probe=v=='1';V.pi=0;V.flip=false;if(V.probe&&!V.sel)firstStep();}
   else if(a=='probeHere'){V.probe=true;V.pi=0;}
   else if(a=='pi'){V.pi=+v;}
-  else if(a=='key'){t=TT(V.sel);if(t.miss){toast('欠損の歯です');return;}if(!t.pd)t.pd=[null,null,null,null,null,null];delete t.pdok;t.pd[V.pi]=+v;if(V.pi<5)V.pi++;else goNext();}
+  else if(a=='key'){t=TT(V.sel);if(t.miss){toast('欠損の歯です');return;}if(!t.pd)t.pd=[null,null,null,null,null,null];delete t.pdok;t.pd[V.pi]=+v;V.flip=false;if(V.pi%3<2)V.pi++;else goNext();}
   else if(a=='pback'){t=TT(V.sel);var cur=t.pd?t.pd[V.pi]:null;
     if(cur!=null){t.pd[V.pi]=null;}
-    else if(V.pi>0){V.pi--;if(t.pd)t.pd[V.pi]=null;}
-    else{clean(V.sel);var pv=nextProbe(V.sel,-1);if(pv){V.sel=pv;t=TT(pv);if(t.pdok){delete t.pdok;V.pi=0;}else if(t.pd){V.pi=5;t.pd[5]=null;}else V.pi=0;}}
+    else if(V.pi%3>0){V.pi--;if(t.pd)t.pd[V.pi]=null;}
+    else{clean(V.sel);V.flip=false;var pv=stepFrom(stepIx(V.sel,V.pi)-1,-1);if(pv){setStep(pv);t=TT(pv.id);if(t.pd&&t.pd[pv.s+2]!=null){V.pi=pv.s+2;t.pd[V.pi]=null;}else if(t.pdok&&!t.pd)delete t.pdok;}}
     if(t.pd&&t.pd.every(function(x){return x==null;}))delete t.pd;clean(V.sel);}
-  else if(a=='pok'){t=TT(V.sel);delete t.pd;t.pdok=true;goNext();}
-  else if(a=='pmiss'){t=TT(V.sel);delete t.pd;delete t.pdok;t.miss=true;goNext();}
-  else if(a=='pnext'){var n=nextProbe(V.sel,1);if(n){V.sel=n;V.pi=0;}}
-  else if(a=='pprev'){var p=nextProbe(V.sel,-1);if(p){V.sel=p;V.pi=0;}}
-  else if(a=='pjaw'){var q0=qOf(V.sel),list=probeList(),i=list.indexOf(V.sel),last=null;
-    for(;i<list.length&&qOf(list[i])==q0;i++){var x=TT(list[i]);if(!x.miss&&!x.pd)x.pdok=true;clean(list[i]);last=list[i];}
-    V.sel=last;goNext();}
+  else if(a=='pok'){t=TT(V.sel);if(t.pd){var s0=V.pi<3?0:3;t.pd[s0]=t.pd[s0+1]=t.pd[s0+2]=null;if(t.pd.every(function(x){return x==null;})){delete t.pd;t.pdok=true;}}else t.pdok=true;V.flip=false;goNext();}
+  else if(a=='pmiss'){t=TT(V.sel);delete t.pd;delete t.pdok;t.miss=true;V.flip=false;goNext();}
+  else if(a=='pnext'){var n=stepFrom(stepIx(V.sel,V.pi)+1,1);if(n){V.flip=false;setStep(n);}}
+  else if(a=='pprev'){var p=stepFrom(stepIx(V.sel,V.pi)-1,-1);if(p){V.flip=false;setStep(p);}}
+  else if(a=='pjaw'){var L=steps(),j=stepIx(V.sel,V.pi),q0=qOf(V.sel),s0=L[j].s,last=j;
+    for(;j<L.length&&qOf(L[j].id)==q0&&L[j].s==s0;j++){var x=TT(L[j].id);if(!x.miss&&!x.pd)x.pdok=true;clean(L[j].id);last=j;}
+    setStep(L[last]);goNext();}
   else if(a=='print'){document.getElementById('print').innerHTML=(v=='owner'?ownerSheets():staffSheets()).join('');document.title=(v=='owner'?'歯科報告書_':'歯科記録_')+(R.karte||'')+'_'+(R.name||'')+'_'+R.date;save();window.print();return;}
   else if(a=='karte'){var tx=karteText();(navigator.clipboard?navigator.clipboard.writeText(tx):Promise.reject()).then(function(){toast('カルテ文をコピーしました');},function(){prompt('コピーしてください',tx);});return;}
   if(snap&&R&&R.id===rid&&!V.noSnap&&JSON.stringify({t:R.teeth,d:R.g.pdDone})!==snap){if(!V.undo||V.undoId!==R.id)V.undo=[];V.undoId=R.id;V.undo.push(snap);if(V.undo.length>50)V.undo.shift();}

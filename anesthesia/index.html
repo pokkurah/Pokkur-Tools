@@ -290,6 +290,8 @@ function volBox(mg,p,extra,force){
   if(extra) box.appendChild(extra);
   return box;
 }
+/* プリセットで最小量を下げてよいと指示された薬（it.lo）は、その値までは注意を出さない */
+function rangeCheckIt(d,r,it){ if(it&&it.lo!=null&&d!=null&&d>=it.lo-1e-9&&(r.max==null||d<=r.max+1e-9)&&r.min!=null&&d<r.min) return null; return rangeCheck(d,r); }
 function rangeCheck(d,r){
   if(d==null) return null;
   if((r.max!=null && d>r.max*5) || (r.min!=null && d<r.min/5))
@@ -472,9 +474,10 @@ var PRESETS=[
    {ing:"セファゾリンナトリウム",cat:"その他",d:20,u:"mg/kg"}],
   indAlt:[{ing:"プロポフォール",d:5},{ing:"アルファキサロン",d:3}],
   cri:null, fl:{fluid:"乳酸リンゲル",rate:5},
+  lo:{"デクスメデトミジン塩酸塩":2.5},   /* 猫SPAYはデクス2.5 μg/kgまで注意を出さない（院長指定 2026-12-18） */
   bupiMl:"0.2",
   prep:[{ing:"デクスメデトミジン塩酸塩",f:100,ml:1,why:"痛みなどで起きてきたときに使用"}]},
- {name:"猫CAST",sp:"猫",proc:"去勢手術",ready:true,like:"猫SPAY",fl:null}   /* 猫SPAYから維持（輸液）を外しただけ（院長指定 2026-12-18） */
+ {name:"猫CAST",sp:"猫",proc:"去勢手術",ready:true,like:"猫SPAY",fl:null,lo:null}   /* 猫SPAYから維持（輸液）を外しただけ（院長指定 2026-12-18） */
 ];
 PRESETS.forEach(function(P){ if(!P.like) return; var b=PRESETS.filter(function(x){return x.name===P.like;})[0];
   for(var k in b) if(!(k in P)) P[k]=b[k]; });
@@ -487,7 +490,7 @@ function applyPreset(P){
   S.rev.dexMl=null; S.pre=[]; var miss=[];
   P.items.forEach(function(x){ var r=psRow(x);
     if(!r||r.u!==x.u){ miss.push(x.ing); return; }
-    S.pre.push({id:rid(r),ds:String(x.d),ps:x.ind?"ind":1}); });
+    var it={id:rid(r),ds:String(x.d),ps:x.ind?"ind":1}; if(P.lo&&P.lo[x.ing]!=null) it.lo=P.lo[x.ing]; S.pre.push(it); });
   S.la={lido:{ml:"",pct:null},bupi:{ml:P.bupiMl||"",pct:null}};
   if(P.fl){ var ivr=rowsFor(function(r){return r.cat==="輸液"&&r.u==="mL/kg/h";})[0];
     if(ivr){ S.fl.route="iv"; S.fl.fluid=P.fl.fluid; S.fl.rate=String(P.fl.rate); S.fl.rk=rid(ivr); S.prt.fl=true; } else miss.push("輸液"); }
@@ -532,7 +535,7 @@ function psLines(){
     var r=rowById(it.id); if(!r) return; var p=product(r), d=tnum(it.ds), mg=d==null?null:bolusMg(d,r.u,w), v=mg==null?null:vol(mg,p,it.f);
     rows.push({kind:"pre",idx:idx,it:it,r:r,cat:r.cat==="その他"?(/コキシブ|メロキシカム|トラマドール/.test(r.ing)?"鎮痛":/セファゾリン|シリン|エンロ|ST合剤/.test(r.ing)?"抗生剤":"その他"):r.cat==="導入"?"導入":"前投薬",
       name:dispName(p,r),conc:p&&p.conc!=null?fnum(p.conc)+" mg/mL":"濃度未登録",dose:it.ds,u:r.u,
-      mg:mg==null?"—":fmg(mg),ml:v==null?"—":v.blocked||v.tiny?"計算不可":v.f>1?fml(v.dml)+" mL（"+v.f+"倍液）":fml(v.ml)+" mL",route:r.route,rng:rangeCheck(d,r)});
+      mg:mg==null?"—":fmg(mg),ml:v==null?"—":v.blocked||v.tiny?"計算不可":v.f>1?fml(v.dml)+" mL（"+v.f+"倍液）":fml(v.ml)+" mL",route:r.route,rng:rangeCheckIt(d,r,it)});
   });
   rowsFor(function(r){return r.cat==="局所麻酔";}).forEach(function(r){
     var key=r.ing==="リドカイン塩酸塩"?"lido":"bupi", st=S.la[key], ml=tnum(st&&st.ml); if(ml==null) return;
@@ -671,7 +674,7 @@ function renderPre(){
     card.appendChild(h("div",{class:"din"},numInput(it.ds,"pre"+idx,function(v){it.ds=v;}),h("span",{text:r.u})));
     card.appendChild(h("div",{class:"range",text:rangeText(r)}));
     var d=tnum(it.ds);
-    var rc=rangeCheck(d,r); if(rc) card.appendChild(rc);
+    var rc=rangeCheckIt(d,r,it); if(rc) card.appendChild(rc);
     var mg=d==null?null:bolusMg(d,r.u,w);
     if(mg!=null){
       var v0=vol(mg,p,it.f);

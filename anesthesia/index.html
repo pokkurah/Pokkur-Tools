@@ -474,10 +474,10 @@ var PRESETS=[
    {ing:"セファゾリンナトリウム",cat:"その他",d:20,u:"mg/kg"}],
   indAlt:[{ing:"プロポフォール",d:5},{ing:"アルファキサロン",d:3}],
   cri:null, fl:{fluid:"乳酸リンゲル",rate:5},
-  lo:{"デクスメデトミジン塩酸塩":2.5},   /* 猫SPAYはデクス2.5 μg/kgまで注意を出さない（院長指定 2026-12-18） */
+  lo:{"デクスメデトミジン塩酸塩":2.5},   /* 猫SPAY・猫CASTはデクス2.5 μg/kgまで注意を出さない（院長指定 2026-12-18） */
   bupiMl:"0.2",
   prep:[{ing:"デクスメデトミジン塩酸塩",f:100,ml:1,why:"痛みなどで起きてきたときに使用"}]},
- {name:"猫CAST",sp:"猫",proc:"去勢手術",ready:true,like:"猫SPAY",fl:null,lo:null}   /* 猫SPAYから維持（輸液）を外しただけ（院長指定 2026-12-18） */
+ {name:"猫CAST",sp:"猫",proc:"去勢手術",ready:true,like:"猫SPAY",fl:null}   /* 猫SPAYから維持（輸液）を外しただけ（院長指定 2026-12-18） */
 ];
 PRESETS.forEach(function(P){ if(!P.like) return; var b=PRESETS.filter(function(x){return x.name===P.like;})[0];
   for(var k in b) if(!(k in P)) P[k]=b[k]; });

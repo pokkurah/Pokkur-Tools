@@ -545,7 +545,7 @@ function psLines(){
   S.pre.forEach(function(it,idx){
     var r=rowById(it.id); if(!r) return; var p=product(r), d=tnum(it.ds), mg=d==null?null:bolusMg(d,r.u,w), v=mg==null?null:vol(mg,p,it.f);
     rows.push({kind:"pre",idx:idx,it:it,r:r,cat:r.cat==="その他"?(/コキシブ|メロキシカム|トラマドール/.test(r.ing)?"鎮痛":/セファゾリン|シリン|エンロ|ST合剤/.test(r.ing)?"抗生剤":"その他"):r.cat==="導入"?"導入":"前投薬",
-      name:dispName(p,r),conc:p&&p.conc!=null?fnum(p.conc)+" mg/mL":"濃度未登録",dose:it.ds,u:r.u,
+      name:dispName(p,r)+(it.ps==="add"?"（追加）":""),conc:p&&p.conc!=null?fnum(p.conc)+" mg/mL":"濃度未登録",dose:it.ds,u:r.u,
       mg:mg==null?"—":fmg(mg),ml:v==null?"—":v.blocked||v.tiny?"計算不可":v.f>1?fml(v.dml)+" mL（"+v.f+"倍液）":fml(v.ml)+" mL",route:r.route,rng:rangeCheckIt(d,r,it),nomix:PS_NOMIX.indexOf(r.ing)>=0});
   });
   rowsFor(function(r){return r.cat==="局所麻酔";}).forEach(function(r){
@@ -554,6 +554,8 @@ function psLines(){
     rows.push({kind:"la",key:key,r:r,cat:"局所麻酔",note:S.ps&&key==="bupi"?"個体により都度変更":"",name:dispName(p,r),conc:fnum(conc)+" mg/mL",dose:st.ml,u:"mL",mg:fmg(ml*conc),ml:fml(ml)+" mL",
       route:"局所（上限 "+fnum(r.cap)+" mg/kg＝"+fml(r.cap*w/conc)+" mL）",over:ml*conc>r.cap*w});
   });
+  var ORD=["前投薬","導入","鎮痛","抗生剤","その他","局所麻酔"];
+  rows=rows.map(function(x,i){return {x:x,i:i};}).sort(function(a,b){return (ORD.indexOf(a.x.cat)-ORD.indexOf(b.x.cat))||a.i-b.i;}).map(function(o){return o.x;});
   return rows;
 }
 function psText(){
@@ -617,6 +619,7 @@ function renderPs(){
       h("div",{class:"din",style:"flex:0 0 150px"},inp,h("span",{text:x.u})),
       h("div",{class:"grow",style:"text-align:right;font-size:18px"},x.kind==="la"?"":x.mg+" ＝ ",h("b",{style:"color:var(--mint-d)",text:x.kind==="la"?x.mg:x.ml}))));
     if(x.rng) line.appendChild(x.rng);
+    if(x.it&&x.it.ps==="add") line.firstChild.appendChild(h("button",{class:"x",text:"✕","aria-label":"外す",onclick:function(){S.pre.splice(x.idx,1);renderMain();}}));
     if(x.over) line.appendChild(h("div",{class:"alert red",text:"⚠ 上限を超えています"}));
     tbl.appendChild(line);
   });
@@ -641,6 +644,16 @@ function renderPs(){
     h("button",{class:"btn",text:"次へ：患者情報・予約保存・指示用紙 →",onclick:function(){S.tab="rec";render();window.scrollTo(0,0);}})));
   tbl.appendChild(h("div",{class:"note",style:"margin-top:6px",text:"「症例・印刷」で患者情報を入れて予約保存 → 当日呼び出して体重を入れ直し → 指示用紙（A5）を印刷 → 麻酔記録を始める、の流れです。"}));
   out.push(tbl);
+  /* プリセット以外の薬を今回だけ足す（院長指定 2026-12-18 夕） */
+  var addRows=rowsFor(function(r){return r.cat==="前投与"||r.cat==="導入"||r.cat==="その他";}), addKeys=[];
+  addRows.forEach(function(r){ var k=r.ing+"|"+r.cat;
+    if(addKeys.indexOf(k)<0&&!S.pre.some(function(it){var rr=rowById(it.id);return rr&&rr.ing===r.ing&&rr.cat===r.cat;})) addKeys.push(k); });
+  if(addKeys.length) out.push(h("div",{class:"card"},h("h2",{text:"＋ 薬を追加（今回だけ）"}),
+    h("div",{class:"note",style:"margin-bottom:6px",text:"タップすると上の一覧に入ります。初期の用量は用量表の標準量なので、指示の量に直してください。外すときは一覧の ✕"}),
+    h("div",{class:"pick"},addKeys.map(function(k){
+      var ing=k.split("|")[0], cat=k.split("|")[1], r=addRows.filter(function(x){return x.ing===ing&&x.cat===cat;})[0], p=product(r);
+      return h("button",{onclick:function(){ S.pre.push({id:rid(r),ds:String(r.d),ps:"add"}); renderMain(); }},"＋ "+dispName(p,r),h("small",null,cat+"／"+r.route));
+    }))));
   out.push(copyBox(psText(),"コピー用（一覧）","A5の麻酔シート・カルテ転記用まとめは「症例・印刷」タブにもあります"));
   return out;
 }

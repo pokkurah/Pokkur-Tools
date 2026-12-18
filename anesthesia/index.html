@@ -354,11 +354,11 @@ function karteText(){
   if(tnum(S.rev.dexMl)!=null&&dexP&&dexP.conc) dexMg=tnum(S.rev.dexMl)*dexP.conc;
   else S.pre.forEach(function(it){ var r=rowById(it.id); if(r&&r.ing==="デクスメデトミジン塩酸塩"&&tnum(it.ds)!=null) dexMg=bolusMg(tnum(it.ds),r.u,w); });
   if(rr&&dexMg!=null){ var rp=product(rr), rmg=rr.d*dexMg; rev.push("・"+dispName(rp,rr)+"（デクス"+fmg(dexMg)+"の"+fnum(rr.d)+"倍）"+fmg(rmg)+" = "+vt(vol(rmg,rp))+" "+rr.route); }
+  var pc=psCri(); if(pc) cri.unshift("・"+pc.name+" "+fnum(pc.rk)+"mL/kg/h → "+(pc.rate==null?"—":fnum(pc.rate)+"mL/h")+"（"+pc.how+"）");
   var head="【麻酔】"+(P.date?P.date.replace(/-/g,"/")+" ":"")+ptLine()+(P.proc?" "+P.proc:"")+(P.asa?" ASA "+P.asa+(P.asaE?"E":""):"");
   var out=[head];
   function sec(t,a){ if(a.length){ out.push("■"+t); out.push.apply(out,a); } }
   sec("前投薬",an); sec("導入薬",ind); sec("CRI（麻酔）",cri); sec("CRI（強心剤）",ino); sec("輸液",fl); sec("局所麻酔",la); sec("拮抗薬",rev);
-  var pc=psCri(); if(pc){ out.push("■維持・CRI（プリセット）","・"+pc.name+" "+fnum(pc.rk)+"mL/kg/hr → "+(pc.rate==null?"—":fnum(pc.rate)+"mL/hr")+"（"+pc.how+"）"); }
   var pr=psPrep(); if(pr.length){ out.push("■追加で準備"); pr.forEach(function(x){ out.push("・"+x.name+"（"+x.conc+"）："+x.txt+(x.why?"。"+x.why:"")); }); }
   if(out.length===1) out.push("（麻酔薬なし）");
   if(ot.length){ out.push("","――――――――――","【その他の薬】"); out.push.apply(out,ot); }
@@ -372,6 +372,7 @@ function buildHandoff(){
   var plan=[], em=[], cri=[];
   S.pre.forEach(function(it){ var r=rowById(it.id); if(!r) return; var p=product(r), d=tnum(it.ds); if(d==null) return;
     var mg=bolusMg(d,r.u,w); plan.push({sec:r.cat==="その他"?"その他":r.cat==="導入"?"導入":"前投薬",name:dispName(p,r),dose:fnum(d)+r.u,mg:mg==null?"":fmg(mg),ml:mg==null?"":vt(vol(mg,p,it.f)),route:r.route}); });
+  psPrep().forEach(function(x){ plan.push({sec:"予備",name:x.name,dose:x.why||"",mg:x.conc||"",ml:"",route:""}); });
   rowsFor(function(r){return r.cat==="緊急"&&!isIno(r);}).forEach(function(r){ var p=product(r), mg=r.d!=null?bolusMg(r.d,r.u,w):null;
     em.push({name:dispName(p,r),dose:r.d!=null?fnum(r.d)+r.u:"",mg:mg==null?"":fmg(mg),ml:mg==null?"":vt(vol(mg,p,null,EM_DIL)),route:r.route}); });
   var kt=karteText().split("\n"), on=false;
@@ -449,7 +450,7 @@ function renderNote(){
    用量は院長の指示どおり。未記入のプリセットは ready:false（推測で埋めない）。
    入れた薬は「前投与・導入」「局所麻酔」タブと同じ中身なので、どちらで直しても同じになる */
 var PRESETS=[
- {name:"犬SPAY",sp:"犬",proc:"避妊手術",ready:true,
+ {name:"犬SPAY・CAST",sp:"犬",procs:["避妊手術","去勢手術"],ready:true,   /* 犬CASTも同じ内容（院長指定 2026-12-18） */
   items:[
    {ing:"デクスメデトミジン塩酸塩",cat:"前投与",route:"IM",d:2.5,u:"μg/kg"},
    {ing:"ブトルファノール酒石酸塩",cat:"前投与",route:"IM",d:0.2,u:"mg/kg"},
@@ -461,11 +462,11 @@ var PRESETS=[
   cri:{ing:"ケタミン塩酸塩",f:5,rk:5},   /* 5倍希釈液を 5 mL/kg/hr。今は体重を掛けるだけ（院長指定 2026-12-18） */
   bupiMl:"0.2",   /* 準備する量は一旦0.2 mLで統一（上限2 mg/kg） */
   prep:[{ing:"デクスメデトミジン塩酸塩",f:100,ml:1,why:"痛みなどで起きてきたときに使用"}]},
- {name:"犬CAST",sp:"犬",proc:"去勢手術",ready:false},
  {name:"猫SPAY",sp:"猫",proc:"避妊手術",ready:false},
  {name:"猫CAST",sp:"猫",proc:"去勢手術",ready:false}
 ];
-function presetBy(n){ for(var i=0;i<PRESETS.length;i++) if(PRESETS[i].name===n) return PRESETS[i]; return null; }
+var PRESET_ALIAS={"犬SPAY":"犬SPAY・CAST","犬CAST":"犬SPAY・CAST"};
+function presetBy(n){ n=PRESET_ALIAS[n]||n; for(var i=0;i<PRESETS.length;i++) if(PRESETS[i].name===n) return PRESETS[i]; return null; }
 function psRow(x){ return rowsFor(function(r){return r.ing===x.ing&&(!x.cat||r.cat===x.cat)&&(!x.route||r.route===x.route);})[0]
   ||rowsFor(function(r){return r.ing===x.ing&&(!x.cat||r.cat===x.cat);})[0]||null; }
 function applyPreset(P){
@@ -475,7 +476,7 @@ function applyPreset(P){
     if(!r||r.u!==x.u){ miss.push(x.ing); return; }
     S.pre.push({id:rid(r),ds:String(x.d),ps:x.ind?"ind":1}); });
   S.la={lido:{ml:"",pct:null},bupi:{ml:P.bupiMl||"",pct:null}};
-  S.pt.proc=P.proc; S.ps={name:P.name,ind:P.indAlt?P.indAlt[0].ing:null,miss:miss,criRk:P.cri?String(P.cri.rk):""};
+  if(!P.procs||P.procs.indexOf(S.pt.proc)<0) S.pt.proc=P.procs?P.procs[0]:P.proc; S.ps={name:P.name,ind:P.indAlt?P.indAlt[0].ing:null,miss:miss,criRk:P.cri?String(P.cri.rk):""};
   saveLast(); render();
   if(!kg()) setTimeout(function(){ var w=document.querySelector('[data-k="wt"]'); if(w) w.focus(); },50);
 }
@@ -522,7 +523,7 @@ function psLines(){
 }
 function psText(){
   var w=kg(), P=presetBy(S.ps&&S.ps.name); if(!P||w==null) return "";
-  var out=["【"+P.name+"】"+(S.pt.date?S.pt.date.replace(/-/g,"/")+" ":"")+ptLine()+(S.pt.name?" "+S.pt.name:"")];
+  var out=["【"+P.sp+" "+(S.pt.proc||P.name)+"】"+(S.pt.date?S.pt.date.replace(/-/g,"/")+" ":"")+ptLine()+(S.pt.name?" "+S.pt.name:"")];
   var last="";
   psLines().forEach(function(x){ if(x.cat!==last){ out.push("■"+x.cat); last=x.cat; }
     out.push("・"+x.name+" "+(x.kind==="la"?"":fnum(tnum(x.dose))+x.u+" → ")+x.mg+" = "+x.ml+" "+x.route); });
@@ -536,7 +537,7 @@ function psPrint(){
   var tr=psLines().map(function(x){ return "<tr><td>"+e(x.cat)+"</td><td>"+e(x.name)+"<br><small>"+e(x.conc)+"</small></td><td>"+(x.kind==="la"?"—":e(fnum(tnum(x.dose))+" "+x.u))+"</td><td class=n>"+e(x.mg)+"</td><td class=n><b>"+e(x.ml)+"</b></td><td>"+e(x.route)+"</td></tr>"; }).join("");
   var cr=psCri(); if(cr) tr+="<tr><td>維持・CRI</td><td>"+e(cr.name)+"<br><small>"+e(cr.how)+"</small></td><td>"+e(fnum(cr.rk)+" mL/kg/hr")+"</td><td class=n>—</td><td class=n><b>"+e(cr.rate==null?"—":fnum(cr.rate)+" mL/hr")+"</b></td><td>IV</td></tr>";
   psPrep().forEach(function(x){ tr+="<tr><td>追加で準備</td><td>"+e(x.name)+"<br><small>"+e(x.conc)+"</small></td><td colspan=4>"+e(x.txt)+(x.why?"。"+e(x.why):"")+"</td></tr>"; });
-  var head=e(P.name)+"　"+e(ptLine())+(S.pt.name?"　"+e(S.pt.name):"")+(S.pt.no?"　No."+e(S.pt.no):"")+"　"+e((S.pt.date||today()).replace(/-/g,"/"));
+  var head=e(S.pt.proc||P.name)+"　"+e(ptLine())+(S.pt.name?"　"+e(S.pt.name):"")+(S.pt.no?"　No."+e(S.pt.no):"")+"　"+e((S.pt.date||today()).replace(/-/g,"/"));
   var old=document.getElementById("printFrame"); if(old) old.remove();
   var f=document.createElement("iframe"); f.id="printFrame";
   f.setAttribute("style","position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden");
@@ -548,11 +549,13 @@ function psPrint(){
 function renderPs(){
   var out=[], w=kg(), cur=S.ps&&presetBy(S.ps.name);
   out.push(h("div",{class:"card"},h("h2",{text:"手術プリセットを選ぶ"}),h("div",{class:"pick"},PRESETS.map(function(P){
-    return h("button",{class:cur===P?"on":"",disabled:!P.ready,onclick:function(){ if(P.ready) applyPreset(P); }},(cur===P?"✓ ":"")+P.name,h("small",null,P.ready?P.sp+"・"+P.proc:"内容待ち（まだ使えません）"));
+    return h("button",{class:cur===P?"on":"",disabled:!P.ready,onclick:function(){ if(P.ready) applyPreset(P); }},(cur===P?"✓ ":"")+P.name,h("small",null,P.ready?P.sp+"・"+(P.procs?P.procs.join("／"):P.proc):"内容待ち（まだ使えません）"));
   })),h("div",{class:"note",text:"選ぶと動物種・術式・薬がまとめて入ります。体重を入れると全部の量が出ます。用量はこの画面か各タブで直せます。"})));
   if(!cur) return out;
   if(w===null){ out.push(needPatient()); return out; }
   if(S.ps.miss&&S.ps.miss.length) out.push(h("div",{class:"alert red",text:"⚠ 用量表に見つからない薬があり、一覧に入っていません："+S.ps.miss.join("、")}));
+  if(cur.procs) out.push(h("div",{class:"card"},h("label",{class:"f",text:"術式"}),h("div",{class:"seg"},cur.procs.map(function(pr){
+    return h("button",{class:S.pt.proc===pr?"on":"",text:pr,onclick:function(){S.pt.proc=pr;renderMain();}});}))));
   if(cur.indAlt){
     out.push(h("div",{class:"card"},h("label",{class:"f",text:"導入薬"}),h("div",{class:"seg"},cur.indAlt.map(function(a){
       var rr=psRow({ing:a.ing,cat:"導入"}), pp=rr?product(rr):null;
@@ -582,7 +585,9 @@ function renderPs(){
   var pr=psPrep();
   if(pr.length){ tbl.appendChild(h("div",{style:"margin-top:10px;font-weight:800;color:var(--mint-d)",text:"追加で準備"}));
     pr.forEach(function(x){ tbl.appendChild(h("div",{style:"border-top:1px solid var(--line);padding:6px 0"},h("b",{text:x.name}),h("small",{style:"color:var(--sub)",text:"　"+(x.conc||"")}),h("div",{text:x.txt}),x.why?h("div",{class:"note",text:x.why}):null)); }); }
-  tbl.appendChild(h("div",{style:"margin-top:12px;display:flex;gap:8px"},h("button",{class:"btn",text:"一覧を印刷",onclick:psPrint})));
+  tbl.appendChild(h("div",{style:"margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"},h("button",{class:"btn ghost",text:"一覧を印刷",onclick:psPrint}),
+    h("button",{class:"btn",text:"次へ：患者情報・予約保存・指示用紙 →",onclick:function(){S.tab="rec";render();window.scrollTo(0,0);}})));
+  tbl.appendChild(h("div",{class:"note",style:"margin-top:6px",text:"「症例・印刷」で患者情報を入れて予約保存 → 当日呼び出して体重を入れ直し → 指示用紙（A5）を印刷 → 麻酔記録を始める、の流れです。"}));
   out.push(tbl);
   out.push(copyBox(psText(),"コピー用（一覧）","A5の麻酔シート・カルテ転記用まとめは「症例・印刷」タブにもあります"));
   return out;
@@ -1051,6 +1056,8 @@ function sheetData(){
     var how=x.blocked?"濃度未登録":x.over?"原液のまま "+fml(x.undil)+" mL/h":x.pre10?"10倍液 "+fml(x.drugMl*10)+" mL＋"+diluent(p)+"で "+fnum(V)+" mL":"原液 "+fml(x.drugMl)+" mL＋"+diluent(p)+"で "+fnum(V)+" mL";
     D.cri.push({name:dispName(p,r),dose:fnum(d)+" "+r.u,how:how,rate:x.over?fml(x.undil)+" mL/h":fnum(R)+" mL/h\n（"+c.Rk+"mL/kg/h）",nv:!verified(r)});
   });
+  var pc=psCri(); if(pc) D.cri.unshift({name:pc.name,dose:fnum(pc.rk)+" mL/kg/h",how:pc.how,rate:pc.rate==null?"—":fnum(pc.rate)+" mL/h",nv:false});
+  D.prep=psPrep();
   if(S.prt.fl){
     var iv=rowsFor(function(r){return r.cat==="輸液"&&r.u==="mL/kg/h";})[0], sc=rowsFor(function(r){return r.cat==="輸液"&&r.u==="mL/kg";})[0];
     var fr=tnum(S.fl.rate), r=S.fl.route==="iv"?iv:sc;
@@ -1192,6 +1199,7 @@ function drawSheet(k){
         if(sed){ row.bg="#ffe2b8"; row.bar="#d9822b"; } return row; }));
     if(D.pre.some(isSed)) note(L,"◆ 色付き＝鎮静・麻酔薬",{s:22});
   }else note(L,"（前投与・導入タブで薬を選ぶと、ここに載ります）");
+  (D.prep||[]).forEach(function(x){ note(L,"予備："+x.name+"（"+x.conc+"）"+x.txt+(x.why?"。"+x.why:""),{s:22,b:true,c:AMB}); });
   if(D.cri.length){ section(L,"CRI（持続投与）");
     table(L,[{t:"薬",w:.27},{t:"速度",w:.18},{t:"シリンジの作り方",w:.37},{t:"流速",w:.18}],
       D.cri.map(function(r){ return [{t:r.name+(r.nv?"※":""),b:true,s:28},{t:r.dose,s:26},{t:r.how,s:26},{t:r.rate,b:true,s:32,c:MINT}]; })); }

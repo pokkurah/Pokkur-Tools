@@ -458,11 +458,11 @@ var PRESETS=[
    {ing:"ブトルファノール酒石酸塩",cat:"前投与",route:"IM",d:0.2,u:"mg/kg"},
    {ing:"ケタミン塩酸塩",cat:"導入",route:"IV",d:1,u:"mg/kg"},
    {ing:"プロポフォール",cat:"導入",route:"IV",d:5,u:"mg/kg",ind:1},
-   {ing:"ロベナコキシブ",cat:"その他",d:2,u:"mg/kg"},
+   {ing:"ロベナコキシブ",cat:"その他",d:2,u:"mg/kg",opt:1},   /* 要る／要らないを選ぶ（院長指定 2026-12-18 夕） */
    {ing:"セファゾリンナトリウム",cat:"その他",d:20,u:"mg/kg"}],
   indAlt:[{ing:"プロポフォール",d:5},{ing:"アルファキサロン",d:3}],   /* 基本はプロポフォール。アルファキサロンの場合もある */
   cri:{ing:"ケタミン塩酸塩",f:5,rk:5},   /* 5倍希釈液を 5 mL/kg/hr。今は体重を掛けるだけ（院長指定 2026-12-18） */
-  bupiMl:"0.2",   /* 準備する量は一旦0.2 mLで統一（上限2 mg/kg） */
+  bupiMl:{"避妊手術":"0.2","去勢手術":"0.1"},   /* SPAY 0.2 mL・CAST 0.1 mL。個体により都度変更（上限2 mg/kg） */
   prep:[{ing:"デクスメデトミジン塩酸塩",f:100,ml:1,why:"痛みなどで起きてきたときに使用"}]},
  {name:"猫SPAY",sp:"猫",proc:"避妊手術",ready:true,   /* 院長指定 2026-12-18。維持は輸液（ラクテック＝乳酸リンゲル）5 mL/kg/hr */
   items:[
@@ -470,14 +470,14 @@ var PRESETS=[
    {ing:"ブトルファノール酒石酸塩",cat:"前投与",route:"IM",d:0.2,u:"mg/kg"},
    {ing:"ケタミン塩酸塩",cat:"導入",route:"IV",d:1,u:"mg/kg"},
    {ing:"プロポフォール",cat:"導入",route:"IV",d:5,u:"mg/kg",ind:1},
-   {ing:"ロベナコキシブ",cat:"その他",d:2,u:"mg/kg"},
+   {ing:"ロベナコキシブ",cat:"その他",d:2,u:"mg/kg",opt:1},   /* 要る／要らないを選ぶ（院長指定 2026-12-18 夕） */
    {ing:"セファゾリンナトリウム",cat:"その他",d:20,u:"mg/kg"}],
   indAlt:[{ing:"プロポフォール",d:5},{ing:"アルファキサロン",d:3}],
-  cri:null, fl:{fluid:"乳酸リンゲル",rate:5},
+  cri:null, fl:{fluid:"乳酸リンゲル",rate:3},   /* 3 mL/kg/hr（院長指定 2026-12-18 夕） */
   lo:{"デクスメデトミジン塩酸塩":2.5},   /* 猫SPAY・猫CASTはデクス2.5 μg/kgまで注意を出さない（院長指定 2026-12-18） */
   bupiMl:"0.2",
   prep:[{ing:"デクスメデトミジン塩酸塩",f:100,ml:1,why:"痛みなどで起きてきたときに使用"}]},
- {name:"猫CAST",sp:"猫",proc:"去勢手術",ready:true,like:"猫SPAY",fl:null}   /* 猫SPAYから維持（輸液）を外しただけ（院長指定 2026-12-18） */
+ {name:"猫CAST",sp:"猫",proc:"去勢手術",ready:true,like:"猫SPAY",fl:null,bupiMl:"0.1"}   /* 猫SPAYから維持（輸液）を外しただけ（院長指定 2026-12-18） */
 ];
 PRESETS.forEach(function(P){ if(!P.like) return; var b=PRESETS.filter(function(x){return x.name===P.like;})[0];
   for(var k in b) if(!(k in P)) P[k]=b[k]; });
@@ -490,14 +490,25 @@ function applyPreset(P){
   S.rev.dexMl=null; S.pre=[]; var miss=[];
   P.items.forEach(function(x){ var r=psRow(x);
     if(!r||r.u!==x.u){ miss.push(x.ing); return; }
-    var it={id:rid(r),ds:String(x.d),ps:x.ind?"ind":1}; if(P.lo&&P.lo[x.ing]!=null) it.lo=P.lo[x.ing]; S.pre.push(it); });
-  S.la={lido:{ml:"",pct:null},bupi:{ml:P.bupiMl||"",pct:null}};
+    var it={id:rid(r),ds:String(x.d),ps:x.ind?"ind":x.opt?"opt":1}; if(P.lo&&P.lo[x.ing]!=null) it.lo=P.lo[x.ing]; S.pre.push(it); });
+  if(!P.procs||P.procs.indexOf(S.pt.proc)<0) S.pt.proc=P.procs?P.procs[0]:P.proc;
+  S.la={lido:{ml:"",pct:null},bupi:{ml:psBupi(P,S.pt.proc),pct:null}};
   if(P.fl){ var ivr=rowsFor(function(r){return r.cat==="輸液"&&r.u==="mL/kg/h";})[0];
     if(ivr){ S.fl.route="iv"; S.fl.fluid=P.fl.fluid; S.fl.rate=String(P.fl.rate); S.fl.rk=rid(ivr); S.prt.fl=true; } else miss.push("輸液"); }
   else S.fl.rk="";   /* 輸液の指示がないプリセットは輸液を載せない */
-  if(!P.procs||P.procs.indexOf(S.pt.proc)<0) S.pt.proc=P.procs?P.procs[0]:P.proc; S.ps={name:P.name,ind:P.indAlt?P.indAlt[0].ing:null,miss:miss,criRk:P.cri?String(P.cri.rk):""};
+  S.ps={name:P.name,ind:P.indAlt?P.indAlt[0].ing:null,miss:miss,criRk:P.cri?String(P.cri.rk):""};
   saveLast(); render();
   if(!kg()) setTimeout(function(){ var w=document.querySelector('[data-k="wt"]'); if(w) w.focus(); },50);
+}
+function psBupi(P,proc){ var b=P.bupiMl; return b==null?"":typeof b==="object"?(b[proc]||""):b; }
+/* 混注不可（院長指定 2026-12-18 夕）：それぞれ別のシリンジで */
+var PS_NOMIX=["ケタミン塩酸塩","アルファキサロン","プロポフォール"];
+/* 選べる薬（オンシオール）の 使う／使わない */
+function psOpt(x,on){
+  var r=psRow(x); if(!r) return;
+  S.pre=S.pre.filter(function(it){ var rr=rowById(it.id); return !(rr&&rr.ing===x.ing); });
+  if(on) S.pre.push({id:rid(r),ds:String(x.d),ps:"opt"});
+  renderMain();
 }
 function psSetInd(ing){
   var P=presetBy(S.ps&&S.ps.name); if(!P||!P.indAlt) return;
@@ -535,12 +546,12 @@ function psLines(){
     var r=rowById(it.id); if(!r) return; var p=product(r), d=tnum(it.ds), mg=d==null?null:bolusMg(d,r.u,w), v=mg==null?null:vol(mg,p,it.f);
     rows.push({kind:"pre",idx:idx,it:it,r:r,cat:r.cat==="その他"?(/コキシブ|メロキシカム|トラマドール/.test(r.ing)?"鎮痛":/セファゾリン|シリン|エンロ|ST合剤/.test(r.ing)?"抗生剤":"その他"):r.cat==="導入"?"導入":"前投薬",
       name:dispName(p,r),conc:p&&p.conc!=null?fnum(p.conc)+" mg/mL":"濃度未登録",dose:it.ds,u:r.u,
-      mg:mg==null?"—":fmg(mg),ml:v==null?"—":v.blocked||v.tiny?"計算不可":v.f>1?fml(v.dml)+" mL（"+v.f+"倍液）":fml(v.ml)+" mL",route:r.route,rng:rangeCheckIt(d,r,it)});
+      mg:mg==null?"—":fmg(mg),ml:v==null?"—":v.blocked||v.tiny?"計算不可":v.f>1?fml(v.dml)+" mL（"+v.f+"倍液）":fml(v.ml)+" mL",route:r.route,rng:rangeCheckIt(d,r,it),nomix:PS_NOMIX.indexOf(r.ing)>=0});
   });
   rowsFor(function(r){return r.cat==="局所麻酔";}).forEach(function(r){
     var key=r.ing==="リドカイン塩酸塩"?"lido":"bupi", st=S.la[key], ml=tnum(st&&st.ml); if(ml==null) return;
     var p=product(r), conc=p&&p.conc!=null?p.conc:null; if(conc==null) return;
-    rows.push({kind:"la",key:key,r:r,cat:"局所麻酔",name:dispName(p,r),conc:fnum(conc)+" mg/mL",dose:st.ml,u:"mL",mg:fmg(ml*conc),ml:fml(ml)+" mL",
+    rows.push({kind:"la",key:key,r:r,cat:"局所麻酔",note:S.ps&&key==="bupi"?"個体により都度変更":"",name:dispName(p,r),conc:fnum(conc)+" mg/mL",dose:st.ml,u:"mL",mg:fmg(ml*conc),ml:fml(ml)+" mL",
       route:"局所（上限 "+fnum(r.cap)+" mg/kg＝"+fml(r.cap*w/conc)+" mL）",over:ml*conc>r.cap*w});
   });
   return rows;
@@ -550,7 +561,7 @@ function psText(){
   var out=["【"+P.sp+" "+(S.pt.proc||P.name)+"】"+(S.pt.date?S.pt.date.replace(/-/g,"/")+" ":"")+ptLine()+(S.pt.name?" "+S.pt.name:"")];
   var last="";
   psLines().forEach(function(x){ if(x.cat!==last){ out.push("■"+x.cat); last=x.cat; }
-    out.push("・"+x.name+" "+(x.kind==="la"?"":fnum(tnum(x.dose))+x.u+" → ")+x.mg+" = "+x.ml+" "+x.route); });
+    out.push("・"+(x.nomix?"【混注不可】":"")+x.name+(x.note?"（"+x.note+"）":"")+" "+(x.kind==="la"?"":fnum(tnum(x.dose))+x.u+" → ")+x.mg+" = "+x.ml+" "+x.route); });
   var fv=psFl(); if(fv) out.push("■維持・輸液","・"+fv.name+" "+fnum(fv.rate)+"mL/kg/h → "+(fv.mlh==null?"—":fnum(fv.mlh)+"mL/h")+" IV");
   var cr=psCri(); if(cr) out.push("■維持・CRI","・"+cr.name+" "+fnum(cr.rk)+"mL/kg/hr → "+(cr.rate==null?"—":fnum(cr.rate)+"mL/hr")+"（"+cr.how+"）");
   var pr=psPrep(); if(pr.length){ out.push("■追加で準備"); pr.forEach(function(x){ out.push("・"+x.name+"（"+x.conc+"）："+x.txt+(x.why?"。"+x.why:"")); }); }
@@ -559,7 +570,7 @@ function psText(){
 function psPrint(){
   var w=kg(), P=presetBy(S.ps&&S.ps.name); if(!P||w==null) return;
   var e=function(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); };
-  var tr=psLines().map(function(x){ return "<tr><td>"+e(x.cat)+"</td><td>"+e(x.name)+"<br><small>"+e(x.conc)+"</small></td><td>"+(x.kind==="la"?"—":e(fnum(tnum(x.dose))+" "+x.u))+"</td><td class=n>"+e(x.mg)+"</td><td class=n><b>"+e(x.ml)+"</b></td><td>"+e(x.route)+"</td></tr>"; }).join("");
+  var tr=psLines().map(function(x){ return "<tr><td>"+e(x.cat)+"</td><td>"+(x.nomix?"<b class=nm>混注不可</b> ":"")+e(x.name)+"<br><small>"+e(x.conc)+(x.note?"・"+e(x.note):"")+"</small></td><td>"+(x.kind==="la"?"—":e(fnum(tnum(x.dose))+" "+x.u))+"</td><td class=n>"+e(x.mg)+"</td><td class=n><b>"+e(x.ml)+"</b></td><td>"+e(x.route)+"</td></tr>"; }).join("");
   var fv=psFl(); if(fv) tr+="<tr><td>維持・輸液</td><td>"+e(fv.name)+"</td><td>"+e(fnum(fv.rate)+" mL/kg/h")+"</td><td class=n>—</td><td class=n><b>"+e(fv.mlh==null?"—":fnum(fv.mlh)+" mL/h")+"</b></td><td>IV</td></tr>";
   var cr=psCri(); if(cr) tr+="<tr><td>維持・CRI</td><td>"+e(cr.name)+"<br><small>"+e(cr.how)+"</small></td><td>"+e(fnum(cr.rk)+" mL/kg/hr")+"</td><td class=n>—</td><td class=n><b>"+e(cr.rate==null?"—":fnum(cr.rate)+" mL/hr")+"</b></td><td>IV</td></tr>";
   psPrep().forEach(function(x){ tr+="<tr><td>追加で準備</td><td>"+e(x.name)+"<br><small>"+e(x.conc)+"</small></td><td colspan=4>"+e(x.txt)+(x.why?"。"+e(x.why):"")+"</td></tr>"; });
@@ -569,7 +580,7 @@ function psPrint(){
   f.setAttribute("style","position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden");
   document.body.appendChild(f);
   var d=f.contentWindow.document; d.open();
-  d.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>'+e(P.name)+'</title><style>@page{size:A4;margin:12mm}body{font-family:"Hiragino Sans","Noto Sans JP",sans-serif;font-size:12pt}h1{font-size:15pt;margin:0 0 6px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #333;padding:5px 6px;vertical-align:top}th{background:#eee;font-size:10pt}td.n{text-align:right;white-space:nowrap}small{color:#555;font-size:9pt}p{font-size:9pt;color:#555}</style></head><body><h1>'+head+'</h1><table><tr><th>区分</th><th>薬（濃度）</th><th>用量</th><th>量</th><th>液量</th><th>経路</th></tr>'+tr+'</table><p>投与前に必ず獣医師が確認してください。</p></body></html>');
+  d.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>'+e(P.name)+'</title><style>@page{size:A4;margin:12mm}body{font-family:"Hiragino Sans","Noto Sans JP",sans-serif;font-size:12pt}h1{font-size:15pt;margin:0 0 6px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #333;padding:5px 6px;vertical-align:top}th{background:#eee;font-size:10pt}td.n{text-align:right;white-space:nowrap}small{color:#555;font-size:9pt}.nm{color:#fff;background:#c0392b;border-radius:3px;padding:0 4px;font-size:9pt}p{font-size:9pt;color:#555}</style></head><body><h1>'+head+'</h1><table><tr><th>区分</th><th>薬（濃度）</th><th>用量</th><th>量</th><th>液量</th><th>経路</th></tr>'+tr+'</table><p>投与前に必ず獣医師が確認してください。</p></body></html>');
   d.close(); setTimeout(function(){ f.contentWindow.focus(); f.contentWindow.print(); },100);
 }
 function renderPs(){
@@ -581,18 +592,26 @@ function renderPs(){
   if(w===null){ out.push(needPatient()); return out; }
   if(S.ps.miss&&S.ps.miss.length) out.push(h("div",{class:"alert red",text:"⚠ 用量表に見つからない薬があり、一覧に入っていません："+S.ps.miss.join("、")}));
   if(cur.procs) out.push(h("div",{class:"card"},h("label",{class:"f",text:"術式"}),h("div",{class:"seg"},cur.procs.map(function(pr){
-    return h("button",{class:S.pt.proc===pr?"on":"",text:pr,onclick:function(){S.pt.proc=pr;renderMain();}});}))));
+    return h("button",{class:S.pt.proc===pr?"on":"",text:pr,onclick:function(){S.pt.proc=pr; S.la.bupi.ml=psBupi(cur,pr); renderMain();}});}))));
   if(cur.indAlt){
     out.push(h("div",{class:"card"},h("label",{class:"f",text:"導入薬"}),h("div",{class:"seg"},cur.indAlt.map(function(a){
       var rr=psRow({ing:a.ing,cat:"導入"}), pp=rr?product(rr):null;
       return h("button",{class:S.ps.ind===a.ing?"on":"",text:(pp?pp.name:a.ing)+" "+fnum(a.d)+" mg/kg",onclick:function(){psSetInd(a.ing);}});}))));
   }
+  cur.items.filter(function(x){return x.opt;}).forEach(function(x){
+    var r=psRow(x), p=r?product(r):null, on=S.pre.some(function(it){var rr=rowById(it.id);return rr&&rr.ing===x.ing;});
+    out.push(h("div",{class:"card"},h("label",{class:"f",text:(p?p.name:x.ing)+"（"+fnum(x.d)+" "+x.u+"）"}),h("div",{class:"seg"},
+      h("button",{class:on?"on":"",text:"使う",onclick:function(){psOpt(x,true);}}),
+      h("button",{class:on?"":"on",text:"使わない",onclick:function(){psOpt(x,false);}}))));
+  });
+  out.push(h("div",{class:"alert red",text:"⚠ ケタミン・アルファキサン・プロポフォールは混注不可。それぞれ別のシリンジで準備してください"}));
   var tbl=h("div",{class:"card"},h("h2",{text:"一覧（"+cur.name+"・"+fnum(w)+" kg）"}));
   var last="";
   psLines().forEach(function(x){
     if(x.cat!==last){ tbl.appendChild(h("div",{style:"margin-top:10px;font-weight:800;color:var(--mint-d)",text:x.cat})); last=x.cat; }
     var line=h("div",{style:"border-top:1px solid var(--line);padding:6px 0"});
-    line.appendChild(h("div",{class:"row"},h("b",{class:"grow",text:x.name}),h("small",{style:"color:var(--sub)",text:x.conc+"・"+x.route})));
+    line.appendChild(h("div",{class:"row"},h("b",{class:"grow"},x.nomix?h("span",{style:"background:var(--warn);color:#fff;border-radius:6px;padding:1px 6px;font-size:12px;margin-right:6px;vertical-align:2px",text:"混注不可"}):null,x.name),h("small",{style:"color:var(--sub)",text:x.conc+"・"+x.route})));
+    if(x.note) line.appendChild(h("div",{style:"color:var(--amber);font-weight:700;font-size:13px",text:"※ "+x.note+"（"+(S.pt.proc||"")+"の初期値 "+(psBupi(presetBy(S.ps.name),S.pt.proc)||"—")+" mL）"}));
     var inp=x.kind==="la"?numInput(x.dose,"psla"+x.key,function(v){S.la[x.key].ml=v;}):numInput(x.dose,"ps"+x.idx,function(v){x.it.ds=v;});
     line.appendChild(h("div",{class:"row",style:"gap:8px;align-items:center"},
       h("div",{class:"din",style:"flex:0 0 150px"},inp,h("span",{text:x.u})),
@@ -1077,7 +1096,7 @@ function sheetData(){
   S.pre.forEach(function(it){
     var r=rowById(it.id); if(!r) return; var p=product(r), d=tnum(it.ds); if(d==null) return;
     var mg=bolusMg(d,r.u,w), v=vol(mg,p,it.f);
-    D.pre.push({name:dispName(p,r),cat:r.cat,ing:r.ing,dose:fnum(d)+" "+r.u,mg:fmg(mg),route:r.route,v:v,nv:!verified(r),note:r.note});
+    D.pre.push({name:(S.ps&&PS_NOMIX.indexOf(r.ing)>=0?"【混注不可】":"")+dispName(p,r),cat:r.cat,ing:r.ing,dose:fnum(d)+" "+r.u,mg:fmg(mg),route:r.route,v:v,nv:!verified(r),note:r.note});
   });
   S.criList.forEach(function(c){
     if(c.mix){ var mR=criR(c.Rk,w), mV=c.V||autoV(mR), m=mixCalc(c.mix,w,mV,mR);

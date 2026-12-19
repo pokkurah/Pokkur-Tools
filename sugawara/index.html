@@ -162,13 +162,28 @@ function paint(){
 }
 paint();
 
-const API="https://keyvalue.immanuel.co/api/KeyVal/",APP="fof0oxs9",KEY={main:"m",sub:"s"};
-let pending=null;const busy={main:false,sub:false};
-async function read(key){
-  const r=await fetch(API+"GetValue/"+APP+"/"+KEY[key]+"?t="+Date.now(),{cache:"no-store"});
-  if(!r.ok)throw new Error("HTTP "+r.status);
-  const n=Math.floor(Number(String(await r.text()).replace(/"/g,"").trim()||0));
-  return n>=0&&n<=A[key].list.length?n:0;
+// 保存先は2か所(片方が落ちても動くように)。値は「メイン-体育室-時刻」
+const K="sgwr20261219k7q2x9";
+const STORES=[
+ {get:()=>fetch("https://textdb.online/"+K,{cache:"no-store"}),
+  set:v=>fetch("https://textdb.online/update/?key="+K+"&value="+v,{cache:"no-store"})},
+ {get:()=>fetch("https://keyvalue.immanuel.co/api/KeyVal/GetValue/fof0oxs9/p?t="+Date.now(),{cache:"no-store"}),
+  set:v=>fetch("https://keyvalue.immanuel.co/api/KeyVal/UpdateValue/fof0oxs9/p/"+v,{method:"POST"})}];
+const cur={main:0,sub:0,t:0};let pending=null,busy=false,fails=0;
+const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),ms))]);
+async function readAll(){
+  const rs=await Promise.allSettled(STORES.map(async st=>{
+    const r=await withTimeout(st.get(),7000);if(!r.ok)throw new Error("HTTP "+r.status);
+    const m=/(\d+)-(\d+)-(\d+)/.exec(await r.text());
+    return m?{main:+m[1],sub:+m[2],t:+m[3]}:{main:0,sub:0,t:0};
+  }));
+  const ok=rs.filter(r=>r.status==="fulfilled").map(r=>r.value);
+  if(!ok.length)throw new Error("read");
+  return ok.reduce((x,y)=>y.t>x.t?y:x);
+}
+function apply(v){
+  if(v.t<cur.t)return;cur.t=v.t;
+  for(const k of ["main","sub"]){const n=v[k]<=A[k].list.length?v[k]:0;cur[k]=n;A[k].idx=n}
 }
 function ask(key,n){
   const a=A[key];if(n===a.idx)return;
@@ -180,31 +195,27 @@ function ask(key,n){
 $("ng").onclick=()=>{$("sheet").classList.remove("on");pending=null};
 $("sheet").onclick=e=>{if(e.target===$("sheet"))$("ng").onclick()};
 $("ok").onclick=async()=>{
-  const p=pending;$("ng").onclick();if(!p)return;
-  const a=A[p.key],old=a.idx;busy[p.key]=true;a.idx=p.n;paint();
-  let err="";
-  for(let i=0;i<2;i++){
-    try{const r=await fetch(API+"UpdateValue/"+APP+"/"+KEY[p.key]+"/"+p.n,{method:"POST"});
-      if(!r.ok)throw new Error("HTTP "+r.status);
-      if(await read(p.key)===p.n){busy[p.key]=false;$("msg").textContent="";return}
-      err="未反映";
-    }catch(e){err=String(e&&e.message||e)}
-  }
-  busy[p.key]=false;a.idx=old;paint();
-  $("msg").textContent="更新を共有できませんでした。電波を確認して、もう一度タップしてください。("+err+")";
+  const p=pending;$("ng").onclick();if(!p||busy)return;
+  busy=true;const old=A[p.key].idx;A[p.key].idx=p.n;paint();
+  try{apply(await readAll())}catch(e){}
+  A[p.key].idx=p.n;paint();
+  const v={main:cur.main,sub:cur.sub,t:Math.max(Date.now(),cur.t+1)};v[p.key]=p.n;
+  const val=v.main+"-"+v.sub+"-"+v.t;
+  const rs=await Promise.allSettled(STORES.map(async st=>{const r=await withTimeout(st.set(val),8000);if(!r.ok)throw new Error("HTTP "+r.status)}));
+  busy=false;
+  if(rs.some(r=>r.status==="fulfilled")){apply(v);$("msg").textContent="";paint();return}
+  A[p.key].idx=old;paint();
+  $("msg").textContent="更新を共有できませんでした。電波を確認して、もう一度タップしてください。("+rs.map(r=>r.reason&&r.reason.message).join(" / ")+")";
 };
-let fails=0;
 async function load(){
-  try{
-    const v=await Promise.all(["main","sub"].map(read));
-    ["main","sub"].forEach((k,i)=>{A[k].ready=true;if(!busy[k])A[k].idx=v[i]});
-    if(fails){fails=0;$("msg").textContent=""}
-    paint();
+  if(busy)return;
+  try{const v=await readAll();if(busy)return;apply(v);for(const k in A)A[k].ready=true;
+    if(fails){fails=0;$("msg").textContent=""}paint();
   }catch(e){for(const k in A)A[k].ready=true;paint();
-    if(++fails>=2)$("msg").textContent="最新の進行状況を取得できませんでした。電波を確認してください(自動で再試行します)。"}
+    if(++fails>=3)$("msg").textContent="最新の進行状況を取得できませんでした。電波を確認してください(自動で再試行します)。"}
 }
 load();
-setInterval(()=>{if(!document.hidden)load()},6000);
+setInterval(()=>{if(!document.hidden)load()},10000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
 </script>
 </body>

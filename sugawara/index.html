@@ -183,7 +183,7 @@ $("sheet").onclick=e=>{if(e.target===$("sheet"))$("ng").onclick()};
 $("ok").onclick=async()=>{
   const p=pending;$("ng").onclick();if(!p)return;
   const a=A[p.key],old=a.idx;a.idx=p.n;paint();
-  try{const r=await fetch(URL,{method:"POST",body:JSON.stringify({a:p.key,idx:p.n})});
+  try{const r=await fetch(URL+"/publish?message="+encodeURIComponent(JSON.stringify({a:p.key,idx:p.n})),{cache:"no-store"});
     if(!r.ok)throw 0;const j=await r.json();stamp[p.key]=Math.max(stamp[p.key],j.time||0);$("msg").textContent=""}
   catch(e){a.idx=old;paint();$("msg").textContent="更新を送れませんでした。電波を確認して、もう一度タップしてください。"}
 };

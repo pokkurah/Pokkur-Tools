@@ -183,9 +183,15 @@ $("sheet").onclick=e=>{if(e.target===$("sheet"))$("ng").onclick()};
 $("ok").onclick=async()=>{
   const p=pending;$("ng").onclick();if(!p)return;
   const a=A[p.key],old=a.idx;a.idx=p.n;paint();
-  try{const r=await fetch(URL+"/publish?message="+encodeURIComponent(JSON.stringify({a:p.key,idx:p.n})),{cache:"no-store"});
-    if(!r.ok)throw 0;const j=await r.json();stamp[p.key]=Math.max(stamp[p.key],j.time||0);$("msg").textContent=""}
-  catch(e){a.idx=old;paint();$("msg").textContent="更新を送れませんでした。電波を確認して、もう一度タップしてください。"}
+  const u=URL+"/publish?message="+encodeURIComponent(JSON.stringify({a:p.key,idx:p.n}));
+  let err="";
+  try{const r=await fetch(u,{cache:"no-store"});if(!r.ok)throw new Error("HTTP "+r.status);
+    try{const j=await r.json();stamp[p.key]=Math.max(stamp[p.key],j.time||0)}catch(x){}
+    $("msg").textContent="";return}
+  catch(e){err=String(e&&e.message||e)}
+  try{await fetch(u,{mode:"no-cors",cache:"no-store"});stamp[p.key]=Math.floor(Date.now()/1000);$("msg").textContent="";return}
+  catch(e){err+=" / "+String(e&&e.message||e)}
+  a.idx=old;paint();$("msg").textContent="更新を送れませんでした。電波を確認して、もう一度タップしてください。("+err+")";
 };
 async function load(){
   try{const r=await fetch(URL+"/json?poll=1&since=12h",{cache:"no-store"});if(!r.ok)throw 0;

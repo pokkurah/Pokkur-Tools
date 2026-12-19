@@ -29,8 +29,8 @@ h1{font-size:16px;margin:0 0 6px}
 <header>
   <h1>菅原カップ 試合進行ボード</h1>
   <div class="stat">
-    <a href="#main"><small>メイン(1〜8コート)</small><b id="stMain">読み込み中…</b></a>
-    <a href="#sub"><small>体育室(9・10コート)</small><b id="stSub">読み込み中…</b></a>
+    <a href="#main"><small>メイン(10:50までは全コート)</small><b id="stMain">読み込み中…</b></a>
+    <a href="#sub"><small>体育室(2B 1から)</small><b id="stSub">読み込み中…</b></a>
   </div>
   <p id="msg"></p>
 </header>
@@ -61,6 +61,7 @@ h2{font-size:14px;margin:4px 0 6px}
 .m{min-width:0;min-height:40px;padding:2px 0;border:1px solid var(--line);border-radius:6px;background:var(--card);text-align:center;cursor:pointer;display:flex;flex-direction:column;justify-content:center;line-height:1.15}
 .m .k{font-size:12px;font-weight:600;white-space:nowrap}
 .m .p{font-size:10px;font-weight:700;white-space:nowrap;letter-spacing:-.5px}
+.w10{gap:2px!important}.w10 .m .k{font-size:10.5px;letter-spacing:-.4px}.w10 .m .p{font-size:8.5px;letter-spacing:-.8px}
 #gSub .m .k{font-size:14px}#gSub .m .p{font-size:12px;letter-spacing:0}
 .m.G{background:var(--girl);border:2px solid var(--girlb)}
 .m.B{background:var(--boy);border:2px solid var(--boyb)}
@@ -73,9 +74,9 @@ h2{font-size:14px;margin:4px 0 6px}
 <section>
   <p class="hint">いま入った(コールされた)試合をタップ → そこまでの色が変わり、全員に共有されます。</p>
   <p class="legend"><span><i style="background:var(--girl);border-color:var(--girlb)"></i>チーム女子</span><span><i style="background:var(--boy);border-color:var(--boyb)"></i>チーム男子</span><span><i style="background:var(--done)"></i>✓ 進行済み</span><span><i style="background:var(--now)"></i>最新</span></p>
-  <h2 id="main">メインアリーナ(1〜8コート)</h2>
+  <h2 id="main">メインアリーナ(10:50までは体育室9・10コートも同じ流れ)</h2>
   <div id="gMain"></div>
-  <h2 id="sub" style="margin-top:18px">体育室(9・10コート)</h2>
+  <h2 id="sub" style="margin-top:18px">体育室(9・10コート・2B 1から別進行)</h2>
   <div id="gSub"></div>
 </section>
 
@@ -125,11 +126,15 @@ const A={main:{label:"メイン",col:1,grid:"gMain",st:"stMain",list:[],idx:0,re
 const $=id=>document.getElementById(id);
 const pretty=c=>c.slice(0,2)+" "+c.slice(2);
 
+const JOINT=4; // 最初の4行(10:50まで)は9・10コートもメインと同じ流れで進む
 for(const key in A){const a=A[key],g=$(a.grid);
-  for(const r of ROWS){
-    const t=document.createElement("div");t.className="time";t.textContent=r[0];g.append(t);
-    const row=document.createElement("div");row.className="row";g.append(row);
-    for(const c of r[a.col].split(" ")){
+  ROWS.forEach((r,ri)=>{
+    let codes;
+    if(key==="main")codes=ri<JOINT?(r[1]+" "+r[2]).split(" "):r[1].split(" ");
+    else{if(ri<JOINT)return;codes=r[2].split(" ")}
+    const t=document.createElement("div");t.className="time";t.textContent=r[0]+(key==="main"&&ri<JOINT?"(1〜10コート)":"");g.append(t);
+    const row=document.createElement("div");row.className="row"+(codes.length>8?" w10":"");row.style.gridTemplateColumns="repeat("+codes.length+",1fr)";g.append(row);
+    for(const c of codes){
       const b=document.createElement("button");
       if(c==="-"){b.className="m blank";b.disabled=true;row.append(b);continue}
       const n=a.list.length+1;
@@ -139,7 +144,7 @@ for(const key in A){const a=A[key],g=$(a.grid);
       b.onclick=()=>ask(key,n);
       row.append(b);a.list.push({code:c,time:r[0],el:b});
     }
-  }
+  });
 }
 
 function paint(){
@@ -163,12 +168,12 @@ function paint(){
 paint();
 
 // 保存先は2か所(片方が落ちても動くように)。値は「メイン-体育室-時刻」
-const K="sgwr20261219k7q2x9";
+const K="sgwr20261219k7q2y3";
 const STORES=[
  {get:()=>fetch("https://textdb.online/"+K,{cache:"no-store"}),
   set:v=>fetch("https://textdb.online/update/?key="+K+"&value="+v,{cache:"no-store"})},
- {get:()=>fetch("https://keyvalue.immanuel.co/api/KeyVal/GetValue/fof0oxs9/p?t="+Date.now(),{cache:"no-store"}),
-  set:v=>fetch("https://keyvalue.immanuel.co/api/KeyVal/UpdateValue/fof0oxs9/p/"+v,{method:"POST"})}];
+ {get:()=>fetch("https://keyvalue.immanuel.co/api/KeyVal/GetValue/fof0oxs9/q?t="+Date.now(),{cache:"no-store"}),
+  set:v=>fetch("https://keyvalue.immanuel.co/api/KeyVal/UpdateValue/fof0oxs9/q/"+v,{method:"POST"})}];
 const cur={main:0,sub:0,t:0};let pending=null,busy=false,fails=0;
 const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),ms))]);
 async function readAll(){

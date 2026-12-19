@@ -164,12 +164,12 @@ paint();
 
 const TOPIC="sgwr-cup-20261219-k7q2m9x4tz";
 const URL="https://ntfy.sh/"+TOPIC;
-const stamp={main:0,sub:0};let pending=null,online=false;
+const stamp={main:0,sub:0};const srv={main:null,sub:null};let pending=null,online=false;
 function apply(raw,t){
   let d;try{d=JSON.parse(raw)}catch(e){return}
   const a=A[d&&d.a];if(!a)return;const n=Math.floor(Number(d.idx));
   if(!(n>=0&&n<=a.list.length)||t<stamp[d.a])return;
-  stamp[d.a]=t;a.idx=n;
+  stamp[d.a]=t;a.idx=n;srv[d.a]=n;
 }
 function ask(key,n){
   const a=A[key];if(n===a.idx)return;
@@ -183,21 +183,24 @@ $("sheet").onclick=e=>{if(e.target===$("sheet"))$("ng").onclick()};
 $("ok").onclick=async()=>{
   const p=pending;$("ng").onclick();if(!p)return;
   const a=A[p.key],old=a.idx;a.idx=p.n;paint();
-  const u=URL+"/publish?message="+encodeURIComponent(JSON.stringify({a:p.key,idx:p.n}));
-  let err="";
-  try{const r=await fetch(u,{cache:"no-store"});if(!r.ok)throw new Error("HTTP "+r.status);
-    try{const j=await r.json();stamp[p.key]=Math.max(stamp[p.key],j.time||0)}catch(x){}
-    $("msg").textContent="";return}
-  catch(e){err=String(e&&e.message||e)}
-  try{await fetch(u,{mode:"no-cors",cache:"no-store"});$("msg").textContent="";return}
-  catch(e){err+=" / "+String(e&&e.message||e)}
-  a.idx=old;paint();$("msg").textContent="更新を送れませんでした。電波を確認して、もう一度タップしてください。("+err+")";
+  const body=JSON.stringify({a:p.key,idx:p.n}),u=URL+"/publish?message="+encodeURIComponent(body);
+  const errs=[];
+  const tries=[()=>fetch(URL,{method:"POST",body}),()=>fetch(u,{cache:"no-store"}),()=>fetch(u,{mode:"no-cors",cache:"no-store"})];
+  for(const t of tries){
+    try{const r=await t();if(r.type!=="opaque"&&!r.ok)throw new Error("HTTP "+r.status)}
+    catch(e){errs.push(String(e&&e.message||e));continue}
+    await new Promise(r=>setTimeout(r,700));await load();
+    if(srv[p.key]===p.n){$("msg").textContent="";return}
+    errs.push("未反映");
+  }
+  a.idx=srv[p.key]==null?old:srv[p.key];paint();
+  $("msg").textContent="更新を共有できませんでした。電波を確認して、もう一度タップしてください。("+errs.join(" / ")+")";
 };
 async function load(){
   try{const r=await fetch(URL+"/json?poll=1&since=12h",{cache:"no-store"});if(!r.ok)throw 0;
     for(const line of (await r.text()).split("\n")){if(!line)continue;
       try{const e=JSON.parse(line);if(e.event==="message")apply(e.message,e.time)}catch(x){}}
-    for(const k in A)A[k].ready=true;online=true;$("msg").textContent="";paint();
+    for(const k in A)A[k].ready=true;online=true;paint();
   }catch(e){for(const k in A)A[k].ready=true;paint();$("msg").textContent="最新の進行状況を取得できませんでした。電波を確認してください(自動で再試行します)。"}
 }
 let es=null;

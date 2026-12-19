@@ -162,14 +162,13 @@ function paint(){
 }
 paint();
 
-const TOPIC="sgwr-cup-20261219-k7q2m9x4tz";
-const URL="https://ntfy.sh/"+TOPIC;
-const stamp={main:0,sub:0};const srv={main:null,sub:null};let pending=null,online=false;
-function apply(raw,t){
-  let d;try{d=JSON.parse(raw)}catch(e){return}
-  const a=A[d&&d.a];if(!a)return;const n=Math.floor(Number(d.idx));
-  if(!(n>=0&&n<=a.list.length)||t<stamp[d.a])return;
-  stamp[d.a]=t;a.idx=n;srv[d.a]=n;
+const API="https://keyvalue.immanuel.co/api/KeyVal/",APP="fof0oxs9",KEY={main:"m",sub:"s"};
+let pending=null;const busy={main:false,sub:false};
+async function read(key){
+  const r=await fetch(API+"GetValue/"+APP+"/"+KEY[key]+"?t="+Date.now(),{cache:"no-store"});
+  if(!r.ok)throw new Error("HTTP "+r.status);
+  const n=Math.floor(Number(String(await r.text()).replace(/"/g,"").trim()||0));
+  return n>=0&&n<=A[key].list.length?n:0;
 }
 function ask(key,n){
   const a=A[key];if(n===a.idx)return;
@@ -182,38 +181,31 @@ $("ng").onclick=()=>{$("sheet").classList.remove("on");pending=null};
 $("sheet").onclick=e=>{if(e.target===$("sheet"))$("ng").onclick()};
 $("ok").onclick=async()=>{
   const p=pending;$("ng").onclick();if(!p)return;
-  const a=A[p.key],old=a.idx;a.idx=p.n;paint();
-  const body=JSON.stringify({a:p.key,idx:p.n}),u=URL+"/publish?message="+encodeURIComponent(body);
-  const errs=[];
-  const tries=[()=>fetch(URL,{method:"POST",body}),()=>fetch(u,{cache:"no-store"}),()=>new Promise(res=>{const f=document.createElement("iframe");f.style.display="none";f.src=u+"&t="+Date.now();document.body.append(f);setTimeout(()=>{f.remove();res({type:"opaque"})},1800)})];
-  for(const t of tries){
-    try{const r=await t();if(r.type!=="opaque"&&!r.ok)throw new Error("HTTP "+r.status)}
-    catch(e){errs.push(String(e&&e.message||e));continue}
-    await new Promise(r=>setTimeout(r,700));await load();
-    if(srv[p.key]===p.n){$("msg").textContent="";return}
-    errs.push("未反映");
+  const a=A[p.key],old=a.idx;busy[p.key]=true;a.idx=p.n;paint();
+  let err="";
+  for(let i=0;i<2;i++){
+    try{const r=await fetch(API+"UpdateValue/"+APP+"/"+KEY[p.key]+"/"+p.n,{method:"POST"});
+      if(!r.ok)throw new Error("HTTP "+r.status);
+      if(await read(p.key)===p.n){busy[p.key]=false;$("msg").textContent="";return}
+      err="未反映";
+    }catch(e){err=String(e&&e.message||e)}
   }
-  a.idx=srv[p.key]==null?old:srv[p.key];paint();
-  const m=$("msg");m.textContent="自動で共有できませんでした。";
-  const l=document.createElement("a");l.href=u;l.target="_blank";l.rel="noopener";l.textContent="ここを押して送信";l.style.cssText="font-weight:700;text-decoration:underline;color:inherit";
-  m.append(l,document.createTextNode("(開いた画面は閉じて、このページに戻ってください)"));
+  busy[p.key]=false;a.idx=old;paint();
+  $("msg").textContent="更新を共有できませんでした。電波を確認して、もう一度タップしてください。("+err+")";
 };
+let fails=0;
 async function load(){
-  try{const r=await fetch(URL+"/json?poll=1&since=12h",{cache:"no-store"});if(!r.ok)throw 0;
-    for(const line of (await r.text()).split("\n")){if(!line)continue;
-      try{const e=JSON.parse(line);if(e.event==="message")apply(e.message,e.time)}catch(x){}}
-    for(const k in A)A[k].ready=true;online=true;paint();
-  }catch(e){for(const k in A)A[k].ready=true;paint();$("msg").textContent="最新の進行状況を取得できませんでした。電波を確認してください(自動で再試行します)。"}
+  try{
+    const v=await Promise.all(["main","sub"].map(read));
+    ["main","sub"].forEach((k,i)=>{A[k].ready=true;if(!busy[k])A[k].idx=v[i]});
+    if(fails){fails=0;$("msg").textContent=""}
+    paint();
+  }catch(e){for(const k in A)A[k].ready=true;paint();
+    if(++fails>=2)$("msg").textContent="最新の進行状況を取得できませんでした。電波を確認してください(自動で再試行します)。"}
 }
-let es=null;
-function live(){
-  if(es)es.close();
-  es=new EventSource(URL+"/sse");
-  es.onmessage=ev=>{try{const e=JSON.parse(ev.data);if(e.event==="message"){apply(e.message,e.time);paint()}}catch(x){}};
-}
-load();live();
-document.addEventListener("visibilitychange",()=>{if(!document.hidden){load();live()}});
-setInterval(()=>{if(!document.hidden)load()},30000);
+load();
+setInterval(()=>{if(!document.hidden)load()},6000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
 </script>
 </body>
 </html>

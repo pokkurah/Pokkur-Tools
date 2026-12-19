@@ -1,0 +1,29 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>t</title></head><body><pre id="o">running
+</pre><script>
+const o=document.getElementById("o"),log=(k,v)=>{o.textContent+=k+": "+v+"\n"};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const N="https://ntfy.sh/",rnd=Math.random().toString(36).slice(2,8);
+async function nt(name,send){const t="sgwrt-"+name+"-"+rnd;let e="";
+  try{const r=await send(N+t);e=r.type+" "+r.status}catch(x){e="ERR "+x.message}
+  await sleep(1500);let got="";try{got=(await (await fetch(N+t+"/raw?poll=1&since=5m")).text()).trim()}catch(x){got="READERR "+x.message}
+  log("ntfy "+name,e+" | stored="+JSON.stringify(got))}
+async function run(k,f){try{log(k,await f())}catch(x){log(k,"ERR "+x.message)}}
+const J={"Content-Type":"application/json","Accept":"application/json"};
+Promise.all([
+ nt("post",u=>fetch(u,{method:"POST",body:"x"})),
+ nt("postxprio",u=>fetch(u,{method:"POST",body:"x",headers:{"X-Priority":"3"}})),
+ nt("put",u=>fetch(u,{method:"PUT",body:"x"})),
+ nt("getq",u=>fetch(u+"/publish?message=x&priority=3")),
+ nt("postnoref",u=>fetch(u,{method:"POST",body:"x",referrerPolicy:"no-referrer"})),
+ nt("json",u=>fetch(N,{method:"POST",body:JSON.stringify({topic:u.slice(N.length),message:"x",priority:3})})),
+ run("jsonblob",async()=>{const r=await fetch("https://jsonblob.com/api/jsonBlob",{method:"POST",headers:J,body:'{"idx":0}'});
+   const loc=r.headers.get("Location")||r.headers.get("x-jsonblob-id")||r.headers.get("x-jsonblob");let s=r.status+" loc="+loc;
+   if(loc){const id=loc.split("/").pop(),u="https://jsonblob.com/api/jsonBlob/"+id;const p=await fetch(u,{method:"PUT",headers:J,body:'{"idx":5}'});s+=" put="+p.status+" get="+await (await fetch(u,{headers:{Accept:"application/json"}})).text()}return s}),
+ run("extendsclass",async()=>{const r=await fetch("https://json.extendsclass.com/bin",{method:"POST",body:'{"idx":0}'});const t=await r.text();let s=r.status+" "+t.slice(0,120);
+   try{const id=JSON.parse(t).id,u="https://json.extendsclass.com/bin/"+id;const p=await fetch(u,{method:"PUT",body:'{"idx":5}'});s+=" put="+p.status+" get="+await (await fetch(u)).text()}catch(x){s+=" E2 "+x.message}return s}),
+ run("immanuel",async()=>{const k=(await (await fetch("https://keyvalue.immanuel.co/api/KeyVal/GetAppKey")).text()).replace(/"/g,"");
+   const p=await fetch("https://keyvalue.immanuel.co/api/KeyVal/UpdateValue/"+k+"/main/5",{method:"POST"});
+   return "key="+k+" upd="+p.status+" get="+await (await fetch("https://keyvalue.immanuel.co/api/KeyVal/GetValue/"+k+"/main")).text()}),
+ run("restful",async()=>{const r=await fetch("https://api.restful-api.dev/objects",{method:"POST",headers:J,body:'{"name":"sgwr","data":{"idx":0}}'});return r.status+" "+(await r.text()).slice(0,150)})
+]).then(()=>log("done","1"));
+</script></body></html>

@@ -185,7 +185,7 @@ $("ok").onclick=async()=>{
   const a=A[p.key],old=a.idx;a.idx=p.n;paint();
   const body=JSON.stringify({a:p.key,idx:p.n}),u=URL+"/publish?message="+encodeURIComponent(body);
   const errs=[];
-  const tries=[()=>fetch(URL,{method:"POST",body}),()=>fetch(u,{cache:"no-store"}),()=>fetch(u,{mode:"no-cors",cache:"no-store"})];
+  const tries=[()=>fetch(URL,{method:"POST",body}),()=>fetch(u,{cache:"no-store"}),()=>new Promise(res=>{const f=document.createElement("iframe");f.style.display="none";f.src=u+"&t="+Date.now();document.body.append(f);setTimeout(()=>{f.remove();res({type:"opaque"})},1800)})];
   for(const t of tries){
     try{const r=await t();if(r.type!=="opaque"&&!r.ok)throw new Error("HTTP "+r.status)}
     catch(e){errs.push(String(e&&e.message||e));continue}
@@ -194,7 +194,9 @@ $("ok").onclick=async()=>{
     errs.push("未反映");
   }
   a.idx=srv[p.key]==null?old:srv[p.key];paint();
-  $("msg").textContent="更新を共有できませんでした。電波を確認して、もう一度タップしてください。("+errs.join(" / ")+")";
+  const m=$("msg");m.textContent="自動で共有できませんでした。";
+  const l=document.createElement("a");l.href=u;l.target="_blank";l.rel="noopener";l.textContent="ここを押して送信";l.style.cssText="font-weight:700;text-decoration:underline;color:inherit";
+  m.append(l,document.createTextNode("(開いた画面は閉じて、このページに戻ってください)"));
 };
 async function load(){
   try{const r=await fetch(URL+"/json?poll=1&since=12h",{cache:"no-store"});if(!r.ok)throw 0;

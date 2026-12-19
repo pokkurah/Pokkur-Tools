@@ -189,7 +189,7 @@ $("ok").onclick=async()=>{
     try{const j=await r.json();stamp[p.key]=Math.max(stamp[p.key],j.time||0)}catch(x){}
     $("msg").textContent="";return}
   catch(e){err=String(e&&e.message||e)}
-  try{await fetch(u,{mode:"no-cors",cache:"no-store"});stamp[p.key]=Math.floor(Date.now()/1000);$("msg").textContent="";return}
+  try{await fetch(u,{mode:"no-cors",cache:"no-store"});$("msg").textContent="";return}
   catch(e){err+=" / "+String(e&&e.message||e)}
   a.idx=old;paint();$("msg").textContent="更新を送れませんでした。電波を確認して、もう一度タップしてください。("+err+")";
 };

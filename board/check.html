@@ -37,6 +37,7 @@ button.pri{background:#1f8670;border-color:#1f8670;color:#fff}
 .it.on .b{background:#1f8670;border-color:#1f8670}
 .it.off{color:#b0bbbf;background:#f7f9f9;cursor:default}.it.off .b{border-style:dashed;border-color:#cfd8db}
 .it.wait{opacity:.5}
+.it .tag.tam{background:#fde4ec;color:#b0305a}.it .tag.tpm{background:#e8eef0;color:#46555b}
 .it.two{cursor:default}.it.two:hover{background:#fff}
 .it .sl{display:flex;gap:6px;flex-shrink:0}
 .it .sl button{display:flex;align-items:center;gap:5px;padding:5px 9px;font-size:13px;font-weight:700}
@@ -109,11 +110,16 @@ function draw(){
   var Lst=$('list');Lst.innerHTML='';
   (S.tpl[area]||[]).forEach(function(t){
     if(L.isHead(t)){Lst.appendChild(el('div','sec',t.slice(1)));return}
-    var k=L.ckey(area,t),rl=L.rule(t),cnt=L.counted(t,S.day.date),c=pend[k]!=null?pend[k]:(S.day.checks[k]||0);
+    var k=L.ckey(area,t),rl=L.rule(t),cnt=L.counted(t,S.day.date),amOne=rl.am&&amOk,c=pend[k]!=null?pend[k]:((amOne?S.day.am:S.day.checks)[k]||0);
     var r=el('div','it'),b=el('span','b'),tx=el('span','tx',t);r.appendChild(b);r.appendChild(tx);
-    function send(v){if(pend[k]!=null)return;pend[k]=v;myLast=Date.now();draw();act({action:'check',area:area,text:t,on:v===2?'na':v===1}).then(function(ok){delete pend[k];if(ok)myLast=Date.now();draw()})}
+    function send(v){if(pend[k]!=null)return;pend[k]=v;myLast=Date.now();draw();act({action:'check',area:area,text:t,slot:amOne?'am':undefined,on:v===2?'na':v===1}).then(function(ok){delete pend[k];if(ok)myLast=Date.now();draw()})}
     if(!rl.opt&&!cnt){r.className='it off';tx.appendChild(el('span','tag','今日は対象外'));Lst.appendChild(r);return}
     if(rl.opt)tx.appendChild(el('span','tag','任意'));
+    /* 午前・午後の表示：午前の項目がある場所だけ */
+    if(amOk&&L.AM_AREAS&&L.AM_AREAS.indexOf(area)>=0){
+      if(rl.am)tx.appendChild(el('span','tag tam','午前のみ'));
+      else if(!rl.both)tx.appendChild(el('span','tag tpm','午後のみ'));
+    }
     if(rl.both&&amOk){
       /* 午前・午後の両方ある項目：午前と午後を別々に押す。「今日は対象外」は両方まとめて */
       var ka=k+'|am',m=pend[ka]!=null?pend[ka]:(S.day.am[k]||0);

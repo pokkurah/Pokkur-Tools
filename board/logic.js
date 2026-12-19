@@ -26,6 +26,9 @@ var BoardLogic = (function () {
   function room(n, pc, extra) {
     return [n + '診察室の' + pc, n + '診察室の台拭き替え、ラックのクリアファイル回収', n + '診察室のゴミ捨て', n + '診察室の電気オフ'].concat(extra || []);
   }
+  var AM_ONLY_UKETSUKE = ['オンライン決済登録の方確認',
+    '外注検査結果確認（第一岸本・アイデックス・CBL・ケーナイン・レンブラント・kondo・どうぶつの細菌検査・富士フイルム・エアデックmini）ラベル検査結果報告から見れます',
+    '玄関の看板close', 'エアコン調節（夏は28℃、冬はつけたまま）', 'Googleとフォームメールで採用エントリーの確認', '受付後ろ ゴミ捨て'];
   var DEFAULT_TPL = {
     '看護師': ['明日以降作る薬チェック', '本日・明日以降のタスクツリー確認', 'イラスト待ちツリーの確認（ココナラ）', 'ボトルの水捨てる',
       'モノリス集荷依頼', 'アイデックスの集荷依頼', '処置待ちツリー確認', 'スピッツ管立てのチェック', '顕微鏡電源オフ・画面オフ', 'LINEのチェック',
@@ -42,11 +45,11 @@ var BoardLogic = (function () {
       '■オペ室・滅菌', 'ホルマリン滅菌機の液交換（月1）', 'ホルマリン滅菌機 拭き掃除', 'オペ室の掃除機の中のごみ捨て', 'オペ室の医療ごみを捨てる',
       'ドレープ・ガウン、コロコロ＋畳み', '滅菌準備・シーリングパック（ガウン・4枚ドレープ・器具・ガーゼなど）', '器具の洗浄チェック',
       '常備SPAY器具、簡易器具（×2）無かったら作る'],
-    '受付': ['音楽用アンプ 電源オフ', 'すぐデリメール確認', 'イプシロン オンライン決済状況確認', 'ネット予約確認（必要であれば電話）', 'カーテンを閉める',
+    '受付': AM_ONLY_UKETSUKE.concat(['音楽用アンプ 電源オフ', 'すぐデリメール確認', 'イプシロン オンライン決済状況確認', 'ネット予約確認（必要であれば電話）', 'カーテンを閉める',
       '同意書などのバインダーセット', '翌日の同意書準備', '呼び出し用ベル 電源オフ', '留守電1・2を確認・変更', 'クーラー 電源オフ', '空気清浄機のオフ',
       '玄関周り閉める（鍵・スリッパ）', 'ステラの控え 日計と照らし合わせ', '月末のステラ控え郵送準備（15日/月末）', '未収金・繰越チェック',
       'フード付箋置き場の確認', 'ディスプレイ電源オフ', '窓開閉確認', '電話件数・診察件数記録',
-      '初診・問診票の取込が完了しているか確認', '初診・問診票のGoogleフォーム回答削除確認'],
+      '初診・問診票の取込が完了しているか確認', '初診・問診票のGoogleフォーム回答削除確認']),
     '検査台': ['血液サンプル類の廃棄', 'CBC（ポチ）電源のオフ', 'ドライケム電源オフ、参照液・希釈液カップ廃棄', 'スポットケム電源オフ',
       'アイデックス画面オフ', 'ベトスキャンオフ', '血ガスと印刷機オフ', 'アントセンス電源オフ・カバー', 'エアコンオフ', 'AP水の洗浄・電源オフ', 'シンク内のチェック'],
     '入院舎': ['■ICU周り', '保育器・ICUの電源オフ', 'ICU 入院点滴残量チェック', '酸素発生器（大小）の電源オフ', 'ICU 入院ホテルの子 水確認',
@@ -63,7 +66,14 @@ var BoardLogic = (function () {
   };
   /* 午前も午後もチェックする項目（2026-12-11 院長依頼）。「（午前・午後）」を書いた行も同じ扱い */
   var BOTH = ['明日以降作る薬チェック', '本日・明日以降のタスクツリー確認', 'イラスト待ちツリーの確認（ココナラ）', 'ボトルの水捨てる',
-    'モノリス集荷依頼', 'アイデックスの集荷依頼', '処置待ちツリー確認', 'スピッツ管立てのチェック', '顕微鏡電源オフ・画面オフ', 'LINEのチェック'];
+    'モノリス集荷依頼', 'アイデックスの集荷依頼', '処置待ちツリー確認', 'スピッツ管立てのチェック', '顕微鏡電源オフ・画面オフ', 'LINEのチェック',
+    /* 受付（2026-12-19 紙のチェックリストの青と手書き） */
+    '音楽用アンプ 電源オフ', 'すぐデリメール確認', 'イプシロン オンライン決済状況確認', 'ネット予約確認（必要であれば電話）', 'カーテンを閉める',
+    '初診・問診票の取込が完了しているか確認', '初診・問診票のGoogleフォーム回答削除確認'];
+  /* 午前だけの項目（受付・2026-12-19 紙のピンク）。「（午前のみ）」を書いた行も同じ扱い */
+  var AM_ONLY = AM_ONLY_UKETSUKE;
+  /* 午前の項目がある場所：ほかの項目に「午後のみ」と表示する */
+  var AM_AREAS = ['看護師', '受付'];
   /* 場所の添え書き（画面に表示するだけ） */
   var AREA_NOTE = { '検査台': '午後のみ', '入院舎': '午後のみ' };
   function isHead(t) { return String(t).charAt(0) === '■'; }
@@ -85,7 +95,8 @@ var BoardLogic = (function () {
   function rule(text) {
     var m = /（([日月火水木金土])曜）/.exec(text);
     return { head: isHead(text), day: m ? '日月火水木金土'.indexOf(m[1]) : null, opt: /月1|週1|月末/.test(text),
-      both: !isHead(text) && (BOTH.indexOf(String(text)) >= 0 || /（午前・午後）/.test(text)) };
+      both: !isHead(text) && (BOTH.indexOf(String(text)) >= 0 || /（午前・午後）/.test(text)),
+      am: !isHead(text) && (AM_ONLY.indexOf(String(text)) >= 0 || /（午前のみ）/.test(text)) };
   }
   function counted(text, date) { var r = rule(text); return !r.head && !r.opt && (r.day === null || r.day === dow(date)); }
 
@@ -109,6 +120,12 @@ var BoardLogic = (function () {
     }
     Object.keys(s.tpl).forEach(function (a) { if (AREAS.indexOf(a) < 0) { delete s.tpl[a]; delete s.tplEdited[a]; } });
     AREAS.forEach(function (a) { if (!s.tpl[a]) s.tpl[a] = DEFAULT_TPL[a].slice(); });
+    /* 受付の午前だけの項目を先頭に足す（2026-12-19・1回だけ。保存済みの項目は残す） */
+    if (!s.mig) s.mig = {};
+    if (!s.mig.uketsukeAm) {
+      s.mig.uketsukeAm = 1;
+      s.tpl['受付'] = AM_ONLY_UKETSUKE.filter(function (t) { return s.tpl['受付'].indexOf(t) < 0; }).concat(s.tpl['受付']);
+    }
     /* 札：以前は数だけだった → 場所なし（?）として引き継ぐ */
     if (!s.tagp) { s.tagp = { red: {}, yellow: {} }; if (s.red > 0) s.tagp.red['?'] = s.red; if (s.yellow > 0) s.tagp.yellow['?'] = s.yellow; }
     /* 朝4時：段取り・チェックをリセットし、表示もすべて消す（札は残す） */
@@ -134,8 +151,10 @@ var BoardLogic = (function () {
       (s.tpl[a] || []).forEach(function (t) {
         if (!counted(t, s.day.date)) return;
         var c = s.day.checks[ckey(a, t)];
+        var r = rule(t);
+        if (r.am) { if (s.day.am) { var x = s.day.am[ckey(a, t)]; if (x !== 2) { n++; if (x) d++; } } return; }
         if (c !== 2) { n++; if (c) d++; }
-        if (rule(t).both && s.day.am) { var m = s.day.am[ckey(a, t)]; if (m !== 2) { n++; if (m) d++; } }
+        if (r.both && s.day.am) { var m = s.day.am[ckey(a, t)]; if (m !== 2) { n++; if (m) d++; } }
       });
       per[a] = { done: d, all: n }; done += d; all += n;
     });
@@ -201,7 +220,9 @@ var BoardLogic = (function () {
         if (isHead(p.text) || (s.tpl[p.area] || []).indexOf(p.text) < 0) return 'チェック項目が見つかりません（項目が編集された可能性）';
         /* slot：なし／pm＝午後（従来どおり）、am＝午前、both＝両方（対象外・戻す用）。午前は午前・午後の項目だけ */
         var slot = p.slot === 'am' || p.slot === 'both' ? p.slot : 'pm';
-        if (slot !== 'pm' && !rule(p.text).both) return 'この項目は午前のチェックがありません';
+        var rl = rule(p.text);
+        if (rl.am && slot !== 'am') return 'この項目は午前だけです';
+        if (slot !== 'pm' && !rl.both && !rl.am) return 'この項目は午前のチェックがありません';
         if (!s.day.am) s.day.am = {};
         var v = p.on === 'na' ? 2 : yes(p.on) ? 1 : 0, k = ckey(p.area, p.text);
         (slot === 'both' ? [s.day.am, s.day.checks] : [slot === 'am' ? s.day.am : s.day.checks]).forEach(function (o) {
@@ -210,7 +231,7 @@ var BoardLogic = (function () {
         return null;
       case 'setTpl':
         if (AREAS.indexOf(p.area) < 0) return '場所が不明です';
-        var items = String(p.items || '').split(/\n/).map(function (x) { return str(x, 60); }).filter(Boolean);
+        var items = String(p.items || '').split(/\n/).map(function (x) { return str(x, 120); }).filter(Boolean);
         var seen = {}; items = items.filter(function (x) { if (seen[x]) return false; seen[x] = 1; return true; }).slice(0, 60);
         s.tpl[p.area] = items;
         s.tplEdited[p.area] = 1;
@@ -219,6 +240,6 @@ var BoardLogic = (function () {
     return '操作が不明です';
   }
 
-  return { AREAS: AREAS, STEPS: STEPS, TYPES: TYPES, TOGGLES: TOGGLES, AREA_NOTE: AREA_NOTE, VETS: VETS, PLACES: PLACES, today: today, normalize: normalize,
+  return { AREAS: AREAS, STEPS: STEPS, TYPES: TYPES, TOGGLES: TOGGLES, AREA_NOTE: AREA_NOTE, AM_AREAS: AM_AREAS, VETS: VETS, PLACES: PLACES, today: today, normalize: normalize,
     apply: apply, commit: commit, progress: progress, ckey: ckey, isHead: isHead, rule: rule, counted: counted };
 })();

@@ -115,28 +115,35 @@ table.am td.u{width:72px;color:var(--sub);font-size:13px}
 .r-pt div{background:#f5f7f8;border-radius:1.5mm;padding:1.5mm 2.5mm}
 .r-pt .k{font-size:7.5pt;color:#6b7a80;font-weight:700;display:block}
 .r-pt .v{font-size:12pt;font-weight:800}
-.r-sum{display:flex;gap:5mm;align-items:stretch;margin-bottom:4mm}
+.r-sum{display:flex;gap:5mm;align-items:stretch;margin-bottom:3mm}
 .r-sum .txt{flex:1.15}
 .r-sum .fig{flex:1;display:flex;align-items:center;justify-content:center}
 .r-sum .fig svg{width:100%;height:auto}
 .sec-t{font-size:10.5pt;font-weight:800;color:#1f8670;margin:0 0 2mm;border-left:1.2mm solid #2fa88e;padding-left:2mm}
 .okbox{background:#e6f5f1;border-radius:2mm;padding:3mm 4mm;font-size:11pt;font-weight:700;color:#1f6f5c}
 .find{list-style:none;margin:0;padding:0}
-.find li{border-left:1.2mm solid #c0392b;background:#fdf3f2;border-radius:0 1.5mm 1.5mm 0;padding:1.8mm 3mm;margin-bottom:1.6mm;font-size:10.5pt}
+.find li{border-left:1.2mm solid #c0392b;background:#fdf3f2;border-radius:0 1.5mm 1.5mm 0;padding:1.5mm 3mm;margin-bottom:1.4mm;font-size:10.5pt}
 .find li.pur{border-left-color:#3C3489;background:#f0eff9}
 .find li.ok{border-left-color:#2fa88e;background:#eef8f5}
 .find li b{display:block;font-size:11pt}
 .find li span{font-size:9pt;color:#44535a}
-table.rt{width:100%;border-collapse:collapse;font-size:9.3pt;margin-bottom:4mm}
+table.rt{width:100%;border-collapse:collapse;font-size:9pt;margin-bottom:3mm;line-height:1.3}
 table.rt th{background:#eef1f2;font-weight:800;font-size:8.3pt;padding:1.2mm 2mm;text-align:left}
-table.rt td{padding:1.1mm 2mm;border-bottom:0.25mm solid #e3e8ea}
+table.rt td{padding:0.8mm 2mm;border-bottom:0.25mm solid #e3e8ea}
 table.rt td.v{text-align:right;font-weight:800;white-space:nowrap}
 table.rt td.ref{color:#6b7a80;font-size:8.3pt;white-space:nowrap}
 table.rt td.j{text-align:center;font-weight:800;white-space:nowrap}
 table.rt td.j.n{color:#1f8670} table.rt td.j.w{color:#a06200} table.rt td.j.b{color:#b0261a}
+table.rt td.pv{color:#6b7a80;font-weight:600}
+table.rt td.ch{text-align:center;font-weight:800;font-size:8.5pt;white-space:nowrap}
+table.rt td.ch.w{color:#b0261a} table.rt td.ch.g{color:#2c6fb7} table.rt td.ch.s{color:#8a979c}
 table.rt td small{color:#8a979c;font-size:7.6pt}
-.rt-wrap{display:flex;gap:4mm}
-.rt-wrap>div{flex:1}
+.pmg{display:grid;grid-template-columns:repeat(4,1fr);gap:1.5mm;margin-bottom:4mm}
+.pmc{background:#eef8f5;border-radius:1.5mm;padding:1.2mm 2mm;display:flex;flex-direction:column;font-size:8.3pt;line-height:1.3}
+.pmc b{font-size:10.5pt;color:#1f8670}
+.pmc small{font-size:7.5pt;color:#6b7a80}
+.pmc.on{background:#fdecea}
+.pmc.on b{color:#b0261a}
 .cbox{border:0.4mm solid #cfd8db;border-radius:2mm;padding:2.5mm 3.5mm;font-size:10.5pt;white-space:pre-wrap;min-height:16mm;margin-bottom:3mm}
 .nx{display:flex;gap:3mm;margin-bottom:3mm}
 .nx div{flex:1;background:#f5f7f8;border-radius:1.5mm;padding:2mm 3mm}
@@ -227,10 +234,13 @@ function lsSet(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){
 function today(){ var d=new Date(); return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2); }
 function blankState(){
   return {pt:{date:today(),no:"",name:"",sp:"dog",bw:"",vet:(lsGet("echo_vet")||"")},
-    v:{}, pm:{}, man:{}, fused:false, mur:{g:"",site:""}, find:"", comment:"", dx:"", stage:"", next:""};
+    v:{}, pm:{}, man:{}, fused:false, mur:{g:"",site:""}, find:"", comment:"", dx:"", stage:"", next:"",
+    prev:blankPrev()};
 }
+function blankPrev(){ return {date:"", v:{}, pm:{}, src:""}; }
 var S = lsGet("echo_draft") || blankState();
 if(!S.v||!S.pm||!S.pt) S=blankState();
+if(!S.prev) S.prev=blankPrev();
 var view="in";
 function persist(){ lsSet("echo_draft", S); }
 
@@ -238,7 +248,8 @@ function persist(){ lsSet("echo_draft", S); }
    計算・判定
    =================================================================== */
 function isNum(x){ return x!==null && x!=="" && x!==undefined && !isNaN(+x); }
-function val(k){
+function val(k, sl){
+  if(sl) return valPrev(k, sl);
   var v=S.v, m=S.man;
   if(k==="bw") return isNum(S.pt.bw)?+S.pt.bw:null;
   if(k==="laao"){ if(!m.laao&&isNum(v.la)&&isNum(v.ao)&&+v.ao>0) return +v.la/+v.ao; return isNum(v.laao)?+v.laao:null; }
@@ -247,6 +258,28 @@ function val(k){
   if(k==="a"&&S.fused) return isNum(v.e)?+v.e:null;
   return isNum(v[k])?+v[k]:null;
 }
+/* 前回の値（自動計算は元の値があれば計算、無ければ記録された値） */
+function valPrev(k, sl){
+  var v=sl.v||{};
+  if(k==="laao"&&isNum(v.la)&&isNum(v.ao)&&+v.ao>0) return +v.la/+v.ao;
+  if(k==="fs"&&isNum(v.lvidd)&&isNum(v.lvids)&&+v.lvidd>0&&!isNum(v.fs)) return (+v.lvidd-+v.lvids)/+v.lvidd*100;
+  if(k==="lviddn"){ if(S.pt.sp==="dog"&&isNum(v.lvidd)&&isNum(v.bw)&&+v.bw>0) return (+v.lvidd/10)/Math.pow(+v.bw,0.294); return isNum(v.lviddn)?+v.lviddn:null; }
+  return isNum(v[k])?+v[k]:null;
+}
+/* 変化の向き：1＝上がると悪化、-1＝下がると悪化、0＝向きなし（猫の壁厚は上がると悪化） */
+var DIR={laao:1,lviddn:1,lvidd:1,lvids:1,fs:0,aov:1,pav:1,trv:1,e:1,a:0,mrv:0,la:1,ao:0,bw:0};
+function change(k,a,b){
+  if(a==null||b==null) return null;
+  var d=DIR[k]; if(k==="ivsd"||k==="lvpwd") d=S.pt.sp==="cat"?1:0; d=d||0;
+  var rel=(a-b)/(Math.abs(b)||1);
+  if(Math.abs(rel)<=0.05) return {t:"変化なし",c:"s"};
+  var up=rel>0;
+  if(!d) return {t:up?"↑":"↓",c:"s"};
+  var worse=(d===1&&up)||(d===-1&&!up);
+  return worse?{t:"▲悪化",c:"w"}:{t:"▼改善",c:"g"};
+}
+function hasPrev(){ var pv=S.prev; return !!(pv&&(Object.keys(pv.v).some(function(k){ return isNum(pv.v[k]); })||Object.keys(pv.pm).some(function(k){ return pv.pm[k]; }))); }
+function sdate(s0){ if(!s0) return ""; var q=s0.split("-"); return q.length===3?(+q[0])+"/"+(+q[1])+"/"+(+q[2]):s0; }
 function fmt(k,x){ if(x==null) return ""; var f=NUMS[k]; return f&&f.d!=null?(+x).toFixed(f.d):String(+x); }
 function refOf(k){ var r=REFS[S.pt.sp]; return r?r[k]||null:null; }
 function zone(k,x){
@@ -264,7 +297,7 @@ function hasRef(){ return !!REFS[S.pt.sp]; }
 /* 飼い主向けの「検査でわかったこと」（入力から自動） */
 function ownerFindings(){
   var out=[], sp=S.pt.sp;
-  PMS.forEach(function(p){ if(S.pm[p.k]==="+") out.push({c:p.pur?"pur":"",t:p.own[0],s:p.own[1]}); });
+  PMS.forEach(function(p){ if(S.pm[p.k]==="+"){ var nw=hasPrev()&&S.prev.pm[p.k]==="-"; out.push({c:p.pur?"pur":"",t:p.own[0]+(nw?"（前回はなし）":""),s:p.own[1]}); } });
   var la=val("laao"); if(zone("laao",la)==="b") out.push({c:"",t:"左心房が大きくなっています",s:"逆流などで心臓に負担がかかると、左心房が広がってきます（LA/Ao "+fmt("laao",la)+"、目安 "+refOf("laao").hi+" 未満）。"});
   var lv=val("lviddn"); if(zone("lviddn",lv)==="b") out.push({c:"",t:"左心室が大きくなっています",s:"体重から見た左心室の大きさが目安を超えています（"+fmt("lviddn",lv)+"、目安 1.7 未満）。"});
   if(sp==="cat"){ var w=Math.max(val("ivsd")||0,val("lvpwd")||0); if(w>=6) out.push({c:"",t:"心臓の壁が厚くなっています",s:"左心室の壁の厚さが "+w.toFixed(1)+" mm（目安 6 mm 未満）です。"}); else if(w>=5) out.push({c:"",t:"心臓の壁がやや厚めです",s:"左心室の壁の厚さが "+w.toFixed(1)+" mm で、正常と異常の境目です。経過を見ていきます。"}); }
@@ -331,6 +364,155 @@ function seg(list, cur, onpick, sm){
 function toHalf(s){ return String(s).replace(/[０-９．]/g,function(c){ return String.fromCharCode(c.charCodeAt(0)-0xFEE0); }).trim(); }
 
 /* ===================================================================
+   前回の結果（ドライブの「心エコー記録DB」から読み込み／貼り付け／手入力）
+   =================================================================== */
+var ECHO_API="";   /* Apps Script のウェブアプリURL（cardiac/server/EchoRecord_AppsScript.gs）。空のあいだはこの端末に残した記録だけを使う */
+function apiKey(){ try{ return localStorage.getItem("anes_key")||localStorage.getItem("rcb_key")||""; }catch(e){ return ""; } }
+function api(p){
+  if(!ECHO_API) return Promise.reject(new Error("noapi"));
+  p.k=apiKey();
+  var q=p.action==="save" ? fetch(ECHO_API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(p)})
+    : fetch(ECHO_API+"?"+new URLSearchParams(p).toString(),{cache:"no-store"});
+  return q.then(function(r){ return r.json(); });
+}
+/* 1回分の記録（ドライブ・端末に残す形） */
+function recordOf(){
+  var v={}; Object.keys(NUMS).forEach(function(k){ var x=val(k); if(x!=null) v[k]=k==="bw"?x:+fmt(k,x); });
+  ["la","ao"].forEach(function(k){ if(isNum(S.v[k])) v[k]=+S.v[k]; });
+  return {no:S.pt.no, date:S.pt.date, name:S.pt.name, sp:S.pt.sp, vet:S.pt.vet, v:v, pm:JSON.parse(JSON.stringify(S.pm)), find:(S.find||"").trim(), fused:!!S.fused};
+}
+function localHist(){ return lsGet("echo_hist")||{}; }
+function saveLocal(){
+  if(!S.pt.no||!measuredAny()) return;
+  var all=localHist(), list=(all[S.pt.no]||[]).filter(function(r){ return r.date!==S.pt.date; });
+  list.unshift(recordOf()); all[S.pt.no]=list.slice(0,5);
+  var keys=Object.keys(all); if(keys.length>400) keys.slice(400).forEach(function(k){ delete all[k]; });
+  lsSet("echo_hist",all);
+}
+var saveState={t:"",busy:false};
+function saveDrive(cb){
+  saveLocal();
+  if(!S.pt.no){ saveState.t="カルテ番号がないので保存できません"; cb&&cb(false); return; }
+  if(!ECHO_API){ saveState.t="この端末に保存しました（ドライブ未接続）"; S.savedAt=Date.now(); persist(); cb&&cb(true); return; }
+  saveState.busy=true; saveState.t="ドライブに保存中…"; cb&&cb(null);
+  api({action:"save", rec:JSON.stringify(recordOf())}).then(function(j){
+    saveState.busy=false;
+    if(j.ok){ saveState.t="ドライブに保存しました（"+sdate(S.pt.date)+"）"; S.savedAt=Date.now(); persist(); cb&&cb(true); }
+    else { saveState.t="保存できませんでした："+(j.err||""); cb&&cb(false); }
+  },function(){ saveState.busy=false; saveState.t="保存できませんでした（通信エラー）"; cb&&cb(false); });
+}
+/* 前回の候補：ドライブ＋端末。今回の日付より前のものだけ、新しい順 */
+var prevList={no:"",items:[],state:""};
+function fetchPrev(auto){
+  var no=S.pt.no; if(!no){ prevList={no:"",items:[],state:""}; return; }
+  var loc=(localHist()[no]||[]).map(function(r){ r.src="この端末"; return r; });
+  function done(items){
+    var seen={}, all=[];
+    items.concat(loc).forEach(function(r){ if(!r||!r.date||seen[r.date]) return; if(S.pt.date&&r.date>=S.pt.date) return; seen[r.date]=1; all.push(r); });
+    all.sort(function(a,b){ return a.date<b.date?1:-1; });
+    prevList={no:no,items:all,state:"done"};
+    if(auto&&all.length&&!hasPrev()) usePrev(all[0]);
+    else refreshPrev();
+  }
+  if(!ECHO_API){ done([]); return; }
+  prevList={no:no,items:[],state:"loading"}; refreshPrev();
+  api({action:"hist", no:no}).then(function(j){
+    done(j.ok?(j.rows||[]).map(function(r){ r.src="ドライブ"; return r; }):[]);
+    if(!j.ok){ prevList.state="err"; prevList.err=j.err||""; refreshPrev(); }
+  },function(){ done([]); prevList.state="err"; refreshPrev(); });
+}
+function usePrev(r){
+  S.prev={date:r.date, v:JSON.parse(JSON.stringify(r.v||{})), pm:JSON.parse(JSON.stringify(r.pm||{})), src:r.src||""};
+  if(r.fused&&isNum(S.prev.v.e)&&!isNum(S.prev.v.a)) S.prev.v.a=S.prev.v.e;
+  persist(); refreshPrev();
+}
+function refreshPrev(){ var el=document.getElementById("prevcard"); if(!el||view!=="in") return; el.innerHTML=""; el.appendChild(prevCard()); }
+/* アーミックスの検査画面をコピーした表、または「項目: 値」の一覧を読む */
+var ALIASES=[
+  ["左室流入波形E波","e"],["左室流入波形A波","a"],["E波","e"],["A波","a"],["MR流速","mrv"],["僧帽弁逆流速","mrv"],["三尖弁逆流速","trv"],
+  ["大動脈流速","aov"],["肺動脈流速","pav"],["LA/Ao","laao"],["IVSd","ivsd"],["LVIDd","lvidd"],["LVPWd","lvpwd"],["LVIDs","lvids"],
+  ["LVIDDN","lviddn"],["FS","fs"],["体重","bw"],["LA","la"],["Ao","ao"]
+].map(function(x){ return {a:x[0],k:x[1],t:"num"}; });
+PMS.forEach(function(q){ [q.l, q.l.replace("の有無","有無"), q.l.replace("有無","の有無")].forEach(function(a){ ALIASES.push({a:a,k:q.k,t:"pm"}); }); });
+ALIASES.sort(function(x,y){ return y.a.length-x.a.length; });
+function parsePaste(text){
+  var out={v:{},pm:{},date:"",n:0}, raw=String(text||"");
+  var fi=raw.search(/検査所見/), body=fi>=0?raw.slice(0,fi):raw;
+  var dm=raw.normalize("NFKC").match(/(20\d\d)[\/\-年.](\d{1,2})[\/\-月.](\d{1,2})/);
+  if(dm) out.date=dm[1]+"-"+("0"+dm[2]).slice(-2)+"-"+("0"+dm[3]).slice(-2);
+  body.split(/\r?\n/).forEach(function(line){
+    var t=line.normalize("NFKC").replace(/[ \u00a0\u3000]/g,""), i=0;
+    while(i<t.length){
+      var hit=null;
+      for(var j=0;j<ALIASES.length;j++) if(t.substr(i,ALIASES[j].a.length)===ALIASES[j].a){ hit=ALIASES[j]; break; }
+      if(!hit){ i++; continue; }
+      i+=hit.a.length;
+      var rest=t.slice(i), sk=rest.match(/^[\t:=|]*/)[0], m=rest.slice(sk.length).match(/^(\+|[-−ー‐–]|\d+(?:\.\d+)?)/);
+      if(!m) continue;
+      i+=sk.length+m[0].length;
+      if(hit.t==="pm"){ if(out.pm[hit.k]==null){ out.pm[hit.k]=m[0]==="+"?"+":/\d/.test(m[0])?null:"-"; if(out.pm[hit.k]) out.n++; } }
+      else if(/\d/.test(m[0])&&out.v[hit.k]==null){ out.v[hit.k]=m[0]; out.n++; }
+    }
+  });
+  return out;
+}
+function pasteBox(){
+  var m=h("div",{class:"modal"}), box=h("div",{class:"box"}); m.appendChild(box);
+  var ta=h("textarea",{class:"t",rows:"8",placeholder:"アーミックスで前回の「心臓エコー検査」を開き、表をなぞって選択 → コピー → ここに貼り付け"});
+  var dt=h("input",{class:"t",type:"date"}), res=h("div");
+  function prev(){ var r=parsePaste(ta.value); if(r.date&&!dt.value) dt.value=r.date;
+    res.innerHTML=""; res.appendChild(h("div",{class:"msg "+(r.n?"ok":"am"),style:"margin-top:8px",text:r.n?"読み取れた項目："+r.n+"件":"まだ読み取れる項目がありません"})); return r; }
+  ta.addEventListener("input",prev);
+  box.appendChild(h("p",null,h("b",{text:"前回の結果を貼り付け"})));
+  box.appendChild(ta); box.appendChild(h("label",{class:"f",text:"前回の検査日"})); box.appendChild(dt); box.appendChild(res);
+  box.appendChild(h("div",{class:"btns",style:"margin-top:10px"}, h("button",{text:"キャンセル",onclick:function(){ m.remove(); }}),
+    h("button",{class:"danger",style:"background:var(--mint);border-color:var(--mint)",text:"前回として使う",onclick:function(){
+      var r=prev(); if(!r.n) return; usePrev({date:dt.value||r.date||"", v:r.v, pm:r.pm, src:"貼り付け"}); m.remove(); }})));
+  m.addEventListener("click",function(e){ if(e.target===m) m.remove(); });
+  document.body.appendChild(m); setTimeout(function(){ ta.focus(); },50);
+}
+function prevCard(){
+  var pv=S.prev, items=prevList.no===S.pt.no?prevList.items:[];
+  var c=h("div",{class:"card"}, h("h2",null,h("span",{class:"sp",text:"前回の結果（報告用紙に並べて表示）"}),
+    h("button",{class:"mini",text:"📋 アーミックスから貼り付け",onclick:pasteBox})));
+  if(!S.pt.no) c.appendChild(h("p",{class:"hint",style:"margin:0",text:"カルテ番号を入れると、"+(ECHO_API?"ドライブに保存した":"この端末に残した")+"前回の結果を自動で読み込みます。"}));
+  else if(prevList.state==="loading") c.appendChild(h("p",{class:"hint",style:"margin:0",text:"ドライブから前回の結果を探しています…"}));
+  if(prevList.state==="err") c.appendChild(h("div",{class:"msg am",text:"ドライブに接続できませんでした"+(prevList.err?"（"+prevList.err+"）":"")+"。貼り付けか手入力で入れられます。"}));
+  if(items.length){
+    c.appendChild(h("label",{class:"f",text:"保存されている結果（押すと前回として使います）"}));
+    c.appendChild(h("div",{class:"chips"}, items.map(function(r){ var on=hasPrev()&&pv.date===r.date;
+      return h("button",{class:on?"on":"",text:(on?"✓ ":"")+sdate(r.date)+"（"+r.src+"）",onclick:function(){ usePrev(r); }}); })));
+  } else if(S.pt.no&&prevList.state==="done") c.appendChild(h("p",{class:"hint",style:"margin:0",text:"このカルテ番号の保存された結果はありません。アーミックスから貼り付けるか、下で手入力できます。"}));
+  if(hasPrev()){
+    var n=Object.keys(pv.v).filter(function(k){ return isNum(pv.v[k]); }).length+Object.keys(pv.pm).filter(function(k){ return pv.pm[k]; }).length;
+    c.appendChild(h("div",{class:"msg ok",style:"margin-top:8px"}, "前回："+sdate(pv.date)+"（"+(pv.src||"")+"、"+n+"項目）を報告用紙に並べます。 ",
+      h("button",{class:"mini",text:"外す",onclick:function(){ S.prev=blankPrev(); persist(); refreshPrev(); }})));
+  }
+  /* 手入力・確認 */
+  var det=h("details",null,h("summary",{style:"font-size:13px;font-weight:700;color:var(--sub);cursor:pointer;margin-top:6px",text:"前回の値を手で入れる・直す"}));
+  var dIn=h("input",{class:"t",type:"date"}); dIn.value=pv.date||"";
+  dIn.addEventListener("input",function(){ pv.date=dIn.value; if(!pv.src) pv.src="手入力"; persist(); });
+  det.appendChild(h("label",{class:"f",text:"前回の検査日"})); det.appendChild(dIn);
+  var g=h("div",{class:"grid",style:"margin-top:8px"});
+  ["bw","la","ao","laao","ivsd","lvidd","lvpwd","lvids","fs","aov","pav","e","a","mrv","trv"].forEach(function(k){
+    var f=NUMS[k], el=h("input",{type:"text",inputmode:"decimal"}); el.value=pv.v[k]!=null?pv.v[k]:"";
+    el.addEventListener("input",function(){ pv.v[k]=toHalf(el.value); if(!pv.src) pv.src="手入力"; persist(); });
+    g.appendChild(h("div",{class:"num"},h("div",{class:"nl"},f.l),h("div",{class:"in"},el,f.u?h("span",{class:"u",text:f.u}):null)));
+  });
+  det.appendChild(g);
+  var pg2=h("div",{class:"pms",style:"margin-top:8px"});
+  PMS.forEach(function(q){ var v=pv.pm[q.k];
+    pg2.appendChild(h("div",{class:"pm"},h("div",{class:"lb"},q.l),h("div",{class:"b"},
+      h("button",{class:"p"+(v==="+"?" on":""),text:"＋",onclick:function(){ pv.pm[q.k]=v==="+"?"":"+"; if(!pv.src) pv.src="手入力"; persist(); refreshPrev(); }}),
+      h("button",{class:"m"+(v==="-"?" on":""),text:"−",onclick:function(){ pv.pm[q.k]=v==="-"?"":"-"; if(!pv.src) pv.src="手入力"; persist(); refreshPrev(); }})))); });
+  det.appendChild(pg2);
+  if(window._prevOpen) det.open=true;
+  det.addEventListener("toggle",function(){ window._prevOpen=det.open; });
+  c.appendChild(det);
+  return c;
+}
+
+/* ===================================================================
    入力（1画面）
    =================================================================== */
 var live=[];
@@ -382,6 +564,7 @@ function viewIn(){
     if(im) el.setAttribute("inputmode",im);
     el.value=p[key]||"";
     el.addEventListener("input",function(){ p[key]=key==="bw"?toHalf(el.value):el.value.trim(); persist(); document.getElementById("who").textContent=whoText(); if(key==="bw") refreshLive(); });
+    if(key==="no"||key==="date") el.addEventListener("change",function(){ fetchPrev(true); });
     return el;
   }
   var ptCard=h("div",{class:"card"}, h("h2",{text:"患者"}),
@@ -442,7 +625,7 @@ function viewIn(){
     h("label",{class:"f",text:"心雑音（Levine）"}), seg([["0","なし"],["1","1"],["2","2"],["3","3"],["4","4"],["5","5"],["6","6"]], S.mur.g, function(k){ S.mur.g=k; persist(); render(true); }, true));
   if(S.comment||S.dx||S.next||S.mur.g) opt.open=true;
   refreshLive();
-  return h("div",null, ptCard, pmCard, sizeCard, flowCard, findCard, opt,
+  return h("div",null, ptCard, h("div",{id:"prevcard"},prevCard()), pmCard, sizeCard, flowCard, findCard, opt,
     h("p",{class:"hint",text:"流速は cm/sec（アーミックスと同じ）。判定の目安はすべて下書き（院長未確認）：犬 LA/Ao 1.6・LVIDDN 1.7（ACVIM 2019）、猫 壁 6mm（ACVIM 2020）ほか。"}));
 }
 function whoText(){ return [S.pt.no,S.pt.name].filter(Boolean).join(" "); }
@@ -505,21 +688,21 @@ function reportHTML(){
   if(S.dx) body='<div style="margin-bottom:2.5mm;font-size:10pt"><span style="color:#6b7a80;font-size:8.5pt;font-weight:700">診断名　</span><b style="font-size:13pt">'+esc(S.dx)+'</b>'+(S.stage?'　<span style="border:0.5mm solid #1f2a2e;border-radius:1.5mm;padding:0 2mm;font-weight:900;font-size:12pt">ステージ '+esc(S.stage)+'</span>':'')+'</div>'+body;
   H+='<div class="sec-t">検査でわかったこと</div><div class="r-sum"><div class="txt">'+body+'</div>'+(measuredAny()?'<div class="fig">'+heartSVG(schemaFlags())+'</div>':'')+'</div>';
   /* 結果の表 */
-  var rows=[];
+  var rows=[], HP=hasPrev();
   ["laao","lviddn","ivsd","lvpwd","lvidd","lvids","fs","aov","pav","e","a","mrv","trv"].forEach(function(k){
     var x=val(k); if(x==null) return;
     var z=hasRef()?zone(k,x):null, jm=judgeMark(z), f=NUMS[k];
-    rows.push('<tr><td>'+esc(f.own)+' <small>'+esc(f.l)+'</small></td><td class="v">'+fmt(k,x)+(f.u?' <small>'+esc(f.u.replace("cm/sec","cm/秒"))+'</small>':'')+'</td><td class="ref">'+esc(hasRef()?refText(k):"")+'</td><td class="j '+jm[0]+'">'+jm[1]+'</td></tr>');
+    var pv=HP?val(k,S.prev):null, ch=change(k,x,pv);
+    rows.push('<tr><td>'+esc(f.own)+' <small>'+esc(f.l)+'</small></td><td class="v">'+fmt(k,x)+(f.u?' <small>'+esc(f.u.replace("cm/sec","cm/秒"))+'</small>':'')+'</td>'+
+      (HP?'<td class="v pv">'+(pv!=null?fmt(k,pv):'—')+'</td><td class="ch '+(ch?ch.c:"")+'">'+(ch?ch.t:"")+'</td>':'')+
+      '<td class="ref">'+esc(hasRef()?refText(k):"")+'</td><td class="j '+jm[0]+'">'+jm[1]+'</td></tr>');
   });
   var pmRows=[];
   PMS.forEach(function(q){ var v=S.pm[q.k]; if(!v) return;
-    pmRows.push('<tr><td>'+esc(q.ol)+'</td><td class="j '+(v==="+"?"b":"n")+'">'+(v==="+"?"あり":"なし")+'</td></tr>'); });
-  if(rows.length||pmRows.length){
-    H+='<div class="sec-t">検査の数値</div><div class="rt-wrap">';
-    if(rows.length) H+='<div style="flex:1.7"><table class="rt"><thead><tr><th>項目</th><th style="text-align:right">今回</th><th>目安</th><th style="text-align:center">判定</th></tr></thead><tbody>'+rows.join("")+'</tbody></table></div>';
-    if(pmRows.length) H+='<div><table class="rt"><thead><tr><th>弁の逆流など</th><th style="text-align:center">今回</th></tr></thead><tbody>'+pmRows.join("")+'</tbody></table></div>';
-    H+='</div>';
-  }
+    var pv=S.prev.pm[q.k];
+    pmRows.push('<div class="pmc'+(v==="+"?" on":"")+'"><span>'+esc(q.ol)+'</span><b>'+(v==="+"?"あり":"なし")+'</b>'+(HP?'<small>前回 '+(pv==="+"?"あり":pv==="-"?"なし":"—")+'</small>':'')+'</div>'); });
+  if(pmRows.length) H+='<div class="sec-t">弁の逆流など</div><div class="pmg">'+pmRows.join("")+'</div>';
+  if(rows.length) H+='<div class="sec-t">検査の数値</div><table class="rt"><thead><tr><th>項目</th><th style="text-align:right">今回</th>'+(HP?'<th style="text-align:right">前回 '+esc(sdate(S.prev.date))+'</th><th style="text-align:center">前回から</th>':'')+'<th>目安</th><th style="text-align:center">判定</th></tr></thead><tbody>'+rows.join("")+'</tbody></table>';
   /* コメント・次回 */
   var com=(S.comment||"").trim();
   if(com) H+='<div class="sec-t">獣医師より</div><div class="cbox">'+esc(com)+'</div>';
@@ -544,10 +727,11 @@ function viewRep(){
   setTimeout(function(){ var sh=inner.firstChild; if(sh&&sh.scrollHeight>sh.clientHeight+2) ov.classList.remove("hide"); },400);
   var ov=h("div",{class:"msg am hide",text:"用紙からはみ出しています。コメントを短くしてください。"});
   var warn=[]; if(!S.pt.name) warn.push("動物名");
-  return h("div",null, warn.length?h("div",{class:"msg am",text:"未入力："+warn.join("・")}):null, ov, wrap,
-    h("p",{class:"hint",text:"入力した内容から自動で作っています。印刷設定：A4・縦／余白なし／倍率100%／背景のグラフィックを印刷 ON。"}));
+  return h("div",null, warn.length?h("div",{class:"msg am",text:"未入力："+warn.join("・")}):null,
+    saveState.t?h("div",{class:"msg "+(/できません/.test(saveState.t)?"am":"ok"),text:saveState.t}):null, ov, wrap,
+    h("p",{class:"hint",text:"入力した内容から自動で作っています。印刷すると結果が"+(ECHO_API?"ドライブ":"この端末")+"に保存され、次回「前回の結果」として読み込めます。印刷設定：A4・縦／余白なし／倍率100%／背景のグラフィックを印刷 ON。"}));
 }
-function doPrint(){ document.getElementById("print").innerHTML=reportHTML(); setTimeout(function(){ window.print(); },50); }
+function doPrint(){ saveDrive(function(){ if(view==="rep") render(true); }); document.getElementById("print").innerHTML=reportHTML(); setTimeout(function(){ window.print(); },50); }
 
 /* ===================================================================
    アーミックス順（アーミックスの「心臓エコー検査」と同じ並び）
@@ -591,7 +775,7 @@ function viewAx(){
    =================================================================== */
 function go(v){ view=v; render(); window.scrollTo(0,0); }
 document.getElementById("steps").addEventListener("click",function(e){ var b=e.target.closest("button"); if(b) go(b.getAttribute("data-v")); });
-function newCase(){ confirmBox("入力中の内容をすべて消して、次の子を始めます。","消して開始",function(){ S=blankState(); persist(); go("in"); }); }
+function newCase(){ confirmBox("入力中の内容を消して、次の子を始めます（結果はこの端末にも残します）。","消して開始",function(){ saveLocal(); S=blankState(); prevList={no:"",items:[],state:""}; saveState={t:"",busy:false}; persist(); go("in"); }); }
 function render(keep){
   var sy=window.scrollY;
   Array.prototype.forEach.call(document.querySelectorAll("#steps button"),function(b){ b.classList.toggle("on", b.getAttribute("data-v")===view); });
@@ -605,7 +789,7 @@ function render(keep){
     $foot.appendChild(h("button",{class:"pri",text:"報告用紙を見る",onclick:function(){ go("rep"); }}));
   }else if(view==="rep"){
     $foot.appendChild(h("button",{text:"← 入力",onclick:function(){ go("in"); }}));
-    $foot.appendChild(h("button",{class:"ax",text:"アーミックス順",onclick:function(){ go("ax"); }}));
+    $foot.appendChild(h("button",{class:"ax",text:saveState.busy?"保存中…":"ドライブに保存",onclick:function(){ saveDrive(function(){ render(true); }); }}));
     $foot.appendChild(h("button",{class:"pri",text:"🖨 印刷する",onclick:doPrint}));
   }else{
     $foot.appendChild(h("button",{text:"← 入力",onclick:function(){ go("in"); }}));
@@ -614,6 +798,7 @@ function render(keep){
   if(keep) window.scrollTo(0,sy);
 }
 render();
+if(S.pt.no) fetchPrev(true);
 })();
 </script>
 </body>

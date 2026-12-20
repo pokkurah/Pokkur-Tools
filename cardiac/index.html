@@ -5,213 +5,170 @@
 <script src="../gate.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="心臓検査">
+<meta name="apple-mobile-web-app-title" content="心エコー">
 <meta name="theme-color" content="#ffffff">
 <meta name="robots" content="noindex,nofollow">
-<title>心臓検査レポート | ポックル動物病院</title>
+<title>心エコー検査 | ポックル動物病院</title>
 <style>
 :root{
   --mint:#2fa88e; --mint-d:#1f8670; --mint-l:#e6f5f1;
   --ink:#1f2a2e; --sub:#6b7a80; --line:#e3e8ea; --bg:#f5f7f8;
-  --warn:#c0392b; --warn-l:#fdecea; --amber:#b9770e; --amber-l:#fdf3e1; --blue:#2c6fb7; --blue-l:#e8f1fb;
+  --warn:#c0392b; --warn-l:#fdecea; --amber:#b9770e; --amber-l:#fdf3e1;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink);
   font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",sans-serif;
   font-size:16px;line-height:1.45}
 button{font:inherit;color:inherit;cursor:pointer}
-input,textarea,select{font:inherit;color:inherit}
+input,textarea{font:inherit;color:inherit}
 header{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line)}
 .hbar{display:flex;align-items:center;gap:8px;padding:10px 14px}
 .hbar h1{font-size:17px;margin:0;flex:1;font-weight:700}
 .hbar h1 small{display:block;font-size:11px;color:var(--sub);font-weight:500}
 .hbar .who{font-size:13px;color:var(--sub);text-align:right}
-.steps{display:flex;padding:0 10px 8px;gap:6px;overflow-x:auto}
-.steps button{flex:1;border:0;background:var(--bg);border-radius:9px;padding:8px 6px;font-size:13px;color:var(--sub);font-weight:600;white-space:nowrap}
+.steps{display:flex;padding:0 10px 8px;gap:6px}
+.steps button{flex:1;border:0;background:var(--bg);border-radius:9px;padding:9px 6px;font-size:14px;color:var(--sub);font-weight:700}
 .steps button.on{background:var(--mint);color:#fff}
-main{padding:12px 12px 120px;max-width:760px;margin:0 auto}
-main.wide{max-width:1200px}
+main{padding:12px 12px 120px;max-width:780px;margin:0 auto}
+main.wide{max-width:1000px}
 .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
 .card h2{font-size:15px;margin:0 0 10px;color:var(--mint-d);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .card h2 .sp{flex:1}
-.card h3{font-size:13px;margin:14px 0 6px;color:var(--sub)}
 label.f{display:block;font-size:13px;color:var(--sub);margin:10px 0 4px;font-weight:600}
-input.t,textarea.t{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 12px;background:#fff;font-size:16px}
+input.t,textarea.t{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;font-size:16px}
 input.t:focus,textarea.t:focus{outline:2px solid var(--mint);border-color:transparent}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
-.seg button{border:1px solid var(--line);background:#fff;border-radius:10px;min-height:44px;padding:0 13px;font-weight:600;font-size:15px}
+.seg button{border:1px solid var(--line);background:#fff;border-radius:10px;min-height:42px;padding:0 12px;font-weight:600;font-size:15px}
 .seg button.on{background:var(--mint);border-color:var(--mint);color:#fff}
-.seg button.sug{border:2px dashed var(--amber);background:var(--amber-l)}
-.seg.sm button{min-height:38px;padding:0 10px;font-size:14px}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-@media (max-width:640px){.grid{grid-template-columns:1fr 1fr}}
+.seg.sm button{min-height:36px;padding:0 10px;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media (max-width:700px){.grid{grid-template-columns:1fr 1fr}}
+.pt-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 10px}
+@media (max-width:640px){.pt-grid{grid-template-columns:1fr 1fr}}
+.pms{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+@media (max-width:640px){.pms{grid-template-columns:1fr}}
 .pm{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
-.pm:last-child{border-bottom:0}
 .pm .lb{flex:1;font-weight:700;font-size:15px}
 .pm .lb small{display:block;font-weight:500;font-size:12px;color:var(--sub)}
 .pm .b{display:flex;gap:6px}
-.pm .b button{width:56px;min-height:42px;border:1px solid var(--line);border-radius:10px;background:#fff;font-weight:800;font-size:18px}
+.pm .b button{width:58px;min-height:46px;border:1px solid var(--line);border-radius:10px;background:#fff;font-weight:800;font-size:20px}
 .pm .b button.on.p{background:var(--warn);border-color:var(--warn);color:#fff}
 .pm .b button.on.m{background:var(--mint);border-color:var(--mint);color:#fff}
+.pmsub{grid-column:1/-1;margin:6px 0 4px;padding:8px 10px;background:var(--warn-l);border-radius:10px;display:flex;gap:10px;flex-wrap:wrap}
+.pmsub .num{width:220px}
 .num{display:flex;flex-direction:column;gap:3px}
 .num .nl{font-size:13px;font-weight:700}
 .num .nl small{font-weight:500;color:var(--sub)}
-.num .in{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;padding:0 10px;min-height:46px;background:#fff}
+.num .in{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;padding:0 10px;min-height:48px;background:#fff}
 .num .in.calc{background:var(--mint-l);border-color:var(--mint-l)}
 .num .in.b{border-color:var(--warn);background:var(--warn-l)}
 .num .in.w{border-color:var(--amber);background:var(--amber-l)}
-.num input{border:0;width:100%;font-size:19px;font-weight:700;padding:6px 0;background:transparent;min-width:0}
+.num input{border:0;width:100%;font-size:20px;font-weight:700;padding:6px 0;background:transparent;min-width:0}
 .num input:focus{outline:none}
 .num .u{font-size:12px;color:var(--sub);white-space:nowrap}
 .judge{font-size:12px;font-weight:700;min-height:16px;padding-left:2px;color:var(--sub)}
 .judge.n{color:var(--mint-d)} .judge.w{color:var(--amber)} .judge.b{color:var(--warn)}
-.mini{border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 10px;font-size:13px;font-weight:700;color:var(--mint-d)}
+.mini{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 10px;font-size:13px;font-weight:700;color:var(--mint-d)}
 .mini.on{background:var(--mint);border-color:var(--mint);color:#fff}
-.mini.x{color:var(--warn)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
 .chips button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:14px;font-weight:600;min-height:36px}
 .chips button.on{background:var(--mint);border-color:var(--mint);color:#fff}
-.chips button.sug{border:2px dashed var(--amber)}
 .hint{font-size:12px;color:var(--sub);margin:6px 2px 0}
+details.opt{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+details.opt summary{font-weight:800;color:var(--mint-d);cursor:pointer;font-size:15px}
 .hide{display:none!important}
 .foot{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;z-index:20;justify-content:center}
-.foot button{flex:1;max-width:300px;min-height:50px;border-radius:12px;border:1px solid var(--line);background:#fff;font-weight:800;font-size:16px}
+.foot button{flex:1;max-width:300px;min-height:52px;border-radius:12px;border:1px solid var(--line);background:#fff;font-weight:800;font-size:16px}
 .foot button.pri{background:var(--mint);border-color:var(--mint);color:#fff}
+.foot button.ax{border-color:var(--ink);color:var(--ink)}
 .msg{font-size:14px;padding:10px 12px;border-radius:10px;margin-bottom:10px}
-.msg.ok{background:var(--mint-l);color:var(--mint-d)} .msg.ng{background:var(--warn-l);color:var(--warn)} .msg.am{background:var(--amber-l);color:var(--amber)}
+.msg.ok{background:var(--mint-l);color:var(--mint-d)} .msg.am{background:var(--amber-l);color:var(--amber)}
 .modal{position:fixed;inset:0;background:rgba(20,30,35,.45);display:flex;align-items:flex-end;justify-content:center;z-index:50}
-.modal .box{background:#fff;width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto}
+.modal .box{background:#fff;width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom))}
 .modal p{margin:0 0 14px;font-size:15px}
-.modal .btns{display:flex;gap:8px;margin-top:10px}
+.modal .btns{display:flex;gap:8px}
 .modal .btns button{flex:1;min-height:48px;border-radius:12px;border:1px solid var(--line);background:#fff;font-weight:800}
 .modal .btns .danger{background:var(--warn);border-color:var(--warn);color:#fff}
-.modal .btns .pri{background:var(--mint);border-color:var(--mint);color:#fff}
-.slot{display:flex;gap:6px;margin-bottom:10px}
-.slot button{flex:1;border:1px solid var(--line);background:#fff;border-radius:10px;min-height:44px;font-weight:800}
-.slot button.on{background:var(--ink);border-color:var(--ink);color:#fff}
-.med{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line)}
-.med .nm{font-weight:800;min-width:120px}
-.med .nm small{display:block;font-size:11px;color:var(--sub);font-weight:600}
-.med input{width:110px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:14px}
-.tag{display:inline-block;font-size:11px;font-weight:800;border-radius:6px;padding:2px 6px}
-.tag.new{background:#fde2e0;color:#b0261a} .tag.up{background:#fdf0c8;color:#8a5a00} .tag.down{background:var(--blue-l);color:var(--blue)} .tag.same{background:#eceff0;color:#6b7a80} .tag.stop{background:#eceff0;color:#6b7a80;text-decoration:line-through}
+/* アーミックス */
+.ax2{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+@media (max-width:760px){.ax2{grid-template-columns:1fr}}
 table.am{width:100%;border-collapse:collapse;background:#fff;font-size:15px}
-table.am th,table.am td{border:1px solid #9aa5a9;padding:6px 8px;height:38px}
+table.am th,table.am td{border:1px solid #9aa5a9;padding:6px 8px;height:40px}
 table.am th{background:#f0f2f3;font-weight:700;font-size:13px}
-table.am td.v{text-align:right;font-weight:800;font-size:17px;width:84px;cursor:pointer}
+table.am td.v{text-align:right;font-weight:800;font-size:18px;width:90px;cursor:pointer}
 table.am td.v.copied{background:var(--mint);color:#fff}
-table.am td.v.empty{color:#c4cbce;font-weight:500}
-table.am td.u{width:70px;color:var(--sub);font-size:13px}
-.ax{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
-@media (max-width:760px){.ax{grid-template-columns:1fr}}
+table.am td.v.empty{color:#c4cbce;font-weight:500;font-size:14px}
+table.am td.u{width:72px;color:var(--sub);font-size:13px}
 .karte{white-space:pre-wrap;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:14px}
 .bigbtn{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--mint);background:#fff;color:var(--mint-d);font-weight:800;font-size:16px;margin-top:8px}
 .prevwrap{overflow:auto;background:#d9dee0;border-radius:12px;padding:12px}
 .prevscale{transform-origin:0 0}
 
-/* ===================== 報告書（A4横・二つ折り） ===================== */
-.sheet{width:297mm;height:210mm;background:#fff;display:flex;color:#1f2a2e;font-size:9pt;line-height:1.35;overflow:hidden;position:relative;
+/* ===================== 飼い主向け報告用紙（A4縦） ===================== */
+.sheet{width:210mm;height:297mm;background:#fff;color:#1f2a2e;font-size:10pt;line-height:1.45;overflow:hidden;position:relative;padding:13mm 14mm 12mm;
   font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic","Meiryo",sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.sheet .half{width:148.5mm;height:210mm;padding:9mm 9mm 8mm;overflow:hidden;position:relative}
-.sheet .half.l{border-right:0.3mm dashed #c9d1d4}
-.r-top{display:flex;align-items:flex-end;gap:3mm;border-bottom:0.8mm solid #2fa88e;padding-bottom:2mm;margin-bottom:3mm}
-.r-top .nm{font-size:15pt;font-weight:800;flex:1;line-height:1.2}
-.r-top .nm small{display:block;font-size:8.5pt;font-weight:600;color:#6b7a80}
-.r-top .hosp{font-size:9pt;font-weight:800;color:#1f8670;text-align:right}
-.r-top .hosp small{display:block;font-size:7.5pt;color:#6b7a80;font-weight:600}
-.dxrow{display:flex;gap:3mm;align-items:stretch;margin-bottom:2mm}
-.dxbox{flex:1}
-.dxbox .k{font-size:7.5pt;color:#6b7a80;font-weight:700}
-.dxbox .dx{font-size:17pt;font-weight:900;line-height:1.15}
-.dxbox .dx small{font-size:10pt;font-weight:700;color:#6b7a80;margin-left:1.5mm}
-.dxbox .ex{font-size:8pt;color:#44535a;margin-top:1mm}
-.stbox{width:34mm;border:0.6mm solid #1f2a2e;border-radius:2.5mm;text-align:center;padding:1.5mm 1mm}
-.stbox .k{font-size:7.5pt;color:#6b7a80;font-weight:700}
-.stbox .st{font-size:24pt;font-weight:900;line-height:1.05}
-.stbox .ch{font-size:9pt;font-weight:800}
-.ch.worse{color:#b0261a} .ch.better{color:#2c6fb7} .ch.same{color:#6b7a80}
-.ladder{display:flex;gap:1mm;margin:1.5mm 0 1mm}
-.ladder div{flex:1;text-align:center;border-radius:1.5mm;background:#eef1f2;color:#8a979c;font-weight:800;font-size:9pt;padding:1mm 0;position:relative}
-.ladder div.cur{background:#1f2a2e;color:#fff}
-.ladder div.prev{outline:0.5mm dashed #1f2a2e;outline-offset:-0.5mm;color:#1f2a2e}
-.ladder-lab{display:flex;gap:1mm;font-size:6.5pt;color:#6b7a80;margin-bottom:1.5mm}
-.ladder-lab span{flex:1;text-align:center}
-.comorb{font-size:9pt;background:#f5f7f8;border-radius:1.5mm;padding:1.2mm 2mm;margin-bottom:1.5mm}
-.comorb b{color:#6b7a80;font-size:7.5pt;margin-right:1.5mm}
-.schema{height:51mm;display:flex;justify-content:center;margin:0 0 1mm}
-.schema svg{height:100%;width:auto}
-.sec-t{font-size:8pt;font-weight:800;color:#1f8670;margin:2mm 0 1mm;border-left:1mm solid #2fa88e;padding-left:1.5mm}
-.plan{display:flex;gap:2mm}
-.plan>div{flex:1;border:0.3mm solid #cfd8db;border-radius:1.5mm;padding:1.2mm 2mm}
-.plan>div .k{font-size:7pt;color:#6b7a80;font-weight:700}
-.plan>div .v{font-size:11.5pt;font-weight:900}
-.plan-sum{font-size:9pt;margin-top:1mm}
-.nextx{font-size:10pt}
-.nextx b{font-size:12pt}
-.medline{font-size:8.5pt;line-height:1.5}
-.medline span{margin-right:3mm;white-space:nowrap}
-.mk{font-size:7pt;font-weight:800;border-radius:1mm;padding:0 1mm;margin-left:0.8mm}
-.mk.new{background:#fde2e0;color:#b0261a} .mk.up{background:#fdf0c8;color:#8a5a00} .mk.down{background:#e8f1fb;color:#2c6fb7} .mk.same{background:#eceff0;color:#6b7a80}
-.medline .stop{text-decoration:line-through;color:#8a979c}
-.watch{border:0.4mm solid #c0392b;border-radius:2mm;padding:1.5mm 2.5mm;font-size:8.5pt;margin-top:1.5mm}
-.watch b{color:#b0261a}
-.watch ul{margin:0.5mm 0 0;padding-left:4mm;columns:2;column-gap:4mm;font-size:8pt}
-.foot-l{position:absolute;left:9mm;right:9mm;bottom:4mm;font-size:6.5pt;color:#8a979c;display:flex;justify-content:space-between}
-/* 右面 */
-.rh{display:flex;align-items:flex-start;gap:3mm;border-bottom:0.6mm solid #1f2a2e;padding-bottom:1.5mm;margin-bottom:2mm}
-.rh .t{flex:1;font-size:12pt;font-weight:900}
-.rh .t small{display:block;font-size:7.5pt;font-weight:600;color:#6b7a80}
-.rh .mur{border:0.4mm solid #1f2a2e;border-radius:1.5mm;padding:1mm 2mm;font-size:8pt;text-align:right;min-width:40mm}
-.rh .mur b{font-size:11pt}
-.bands{margin-bottom:1.5mm}
-.band{display:flex;align-items:center;gap:2mm;height:4.8mm}
-.band .bl{width:20mm;font-weight:800;font-size:8pt}
-.band .bv{width:22mm;font-size:8pt;text-align:right}
-.band .bv b{font-size:9.5pt}
-.band svg{flex:1;height:4.6mm}
-table.tr{width:100%;border-collapse:collapse;font-size:7.4pt;line-height:1.15}
-table.tr th{background:#eef1f2;font-weight:800;padding:0.6mm 1mm;text-align:right;font-size:7pt}
-table.tr th:first-child{text-align:left}
-table.tr td{padding:0.3mm 1mm;border-bottom:0.2mm solid #e3e8ea;text-align:right;white-space:nowrap}
-table.tr td:first-child{text-align:left;border-left:0.9mm solid transparent}
-table.tr tr.key td:first-child{border-left-color:#2c6fb7;font-weight:800}
-table.tr tr.worse td{background:#fde2e0}
-table.tr td.cur{font-weight:800}
-table.tr td.chg{text-align:center}
-table.tr td.ref{color:#6b7a80;font-size:6.6pt}
-table.tr .grp td{background:#f5f7f8;color:#6b7a80;font-weight:800;font-size:6.6pt;text-align:left;border-left:0}
-table.mh{width:100%;border-collapse:collapse;font-size:7.4pt;margin-top:1mm;line-height:1.15}
-table.mh th{background:#eef1f2;padding:0.6mm 1mm;font-size:7pt;text-align:left}
-table.mh td{padding:0.5mm 1mm;border-bottom:0.2mm solid #e3e8ea}
-table.mh td .c{font-size:6pt;color:#8a979c;display:block;line-height:1}
-.findbox{border:0.3mm solid #cfd8db;border-radius:1.5mm;padding:1.2mm 2mm;font-size:8pt;min-height:10mm;white-space:pre-wrap}
-.sign{display:flex;gap:3mm;margin-top:1.5mm;font-size:8pt}
-.sign div{flex:1;border-bottom:0.3mm solid #1f2a2e;padding:0.5mm 0}
-.sign div span{color:#6b7a80;font-size:7pt;margin-right:2mm}
+.r-top{display:flex;align-items:flex-end;gap:4mm;border-bottom:1mm solid #2fa88e;padding-bottom:2.5mm;margin-bottom:4mm}
+.r-top .tt{flex:1;font-size:18pt;font-weight:900;line-height:1.2}
+.r-top .tt small{display:block;font-size:9pt;font-weight:600;color:#6b7a80;letter-spacing:.05em}
+.r-top .hosp{font-size:11pt;font-weight:800;color:#1f8670;text-align:right}
+.r-pt{display:grid;grid-template-columns:2.2fr 1fr 1fr 1.3fr;gap:2mm;margin-bottom:4mm}
+.r-pt div{background:#f5f7f8;border-radius:1.5mm;padding:1.5mm 2.5mm}
+.r-pt .k{font-size:7.5pt;color:#6b7a80;font-weight:700;display:block}
+.r-pt .v{font-size:12pt;font-weight:800}
+.r-sum{display:flex;gap:5mm;align-items:stretch;margin-bottom:3mm}
+.r-sum .txt{flex:1.15}
+.r-sum .fig{flex:1;display:flex;align-items:center;justify-content:center}
+.r-sum .fig svg{width:100%;height:auto}
+.sec-t{font-size:10.5pt;font-weight:800;color:#1f8670;margin:0 0 2mm;border-left:1.2mm solid #2fa88e;padding-left:2mm}
+.okbox{background:#e6f5f1;border-radius:2mm;padding:3mm 4mm;font-size:11pt;font-weight:700;color:#1f6f5c}
+.find{list-style:none;margin:0;padding:0}
+.find li{border-left:1.2mm solid #c0392b;background:#fdf3f2;border-radius:0 1.5mm 1.5mm 0;padding:1.5mm 3mm;margin-bottom:1.4mm;font-size:10.5pt}
+.find li.pur{border-left-color:#3C3489;background:#f0eff9}
+.find li.ok{border-left-color:#2fa88e;background:#eef8f5}
+.find li b{display:block;font-size:11pt}
+.find li span{font-size:9pt;color:#44535a}
+table.rt{width:100%;border-collapse:collapse;font-size:9pt;margin-bottom:3mm;line-height:1.3}
+table.rt th{background:#eef1f2;font-weight:800;font-size:8.3pt;padding:1.2mm 2mm;text-align:left}
+table.rt td{padding:0.8mm 2mm;border-bottom:0.25mm solid #e3e8ea}
+table.rt td.v{text-align:right;font-weight:800;white-space:nowrap}
+table.rt td.ref{color:#6b7a80;font-size:8.3pt;white-space:nowrap}
+table.rt td.j{text-align:center;font-weight:800;white-space:nowrap}
+table.rt td.j.n{color:#1f8670} table.rt td.j.w{color:#a06200} table.rt td.j.b{color:#b0261a}
+table.rt td.pv{color:#6b7a80;font-weight:600}
+table.rt td.ch{text-align:center;font-weight:800;font-size:8.5pt;white-space:nowrap}
+table.rt td.ch.w{color:#b0261a} table.rt td.ch.g{color:#2c6fb7} table.rt td.ch.s{color:#8a979c}
+table.rt td small{color:#8a979c;font-size:7.6pt}
+.pmg{display:grid;grid-template-columns:repeat(4,1fr);gap:1.5mm;margin-bottom:4mm}
+.pmc{background:#eef8f5;border-radius:1.5mm;padding:1.2mm 2mm;display:flex;flex-direction:column;font-size:8.3pt;line-height:1.3}
+.pmc b{font-size:10.5pt;color:#1f8670}
+.pmc small{font-size:7.5pt;color:#6b7a80}
+.pmc.on{background:#fdecea}
+.pmc.on b{color:#b0261a}
+.cbox{border:0.4mm solid #cfd8db;border-radius:2mm;padding:2.5mm 3.5mm;font-size:10.5pt;white-space:pre-wrap;min-height:16mm;margin-bottom:3mm}
+.nx{display:flex;gap:3mm;margin-bottom:3mm}
+.nx div{flex:1;background:#f5f7f8;border-radius:1.5mm;padding:2mm 3mm}
+.nx .k{font-size:7.5pt;color:#6b7a80;font-weight:700;display:block}
+.nx .v{font-size:11.5pt;font-weight:800}
+.r-foot{position:absolute;left:14mm;right:14mm;bottom:7mm;font-size:7.5pt;color:#8a979c;display:flex;justify-content:space-between}
 #print{display:none}
 @media print{
-  @page{size:A4 landscape;margin:0}
+  @page{size:A4 portrait;margin:0}
   html,body{background:#fff}
   body>*:not(#print){display:none!important}
   #print{display:block}
-  #print .sheet{page-break-after:always}
 }
 </style>
 </head>
 <body>
 <header>
   <div class="hbar">
-    <h1>心臓検査レポート<small>ポックル動物病院　入力 → 自動計算 → A4二つ折り報告書</small></h1>
+    <h1>心エコー検査<small>ポックル動物病院　入力すると飼い主向け報告用紙が自動でできます</small></h1>
     <div class="who" id="who"></div>
   </div>
   <div class="steps" id="steps">
-    <button data-v="pt">① 患者</button>
-    <button data-v="ex">② 計測</button>
-    <button data-v="dx">③ 診断・方針</button>
-    <button data-v="med">④ 心臓薬</button>
-    <button data-v="prev">⑤ 前回・前々回</button>
-    <button data-v="out">⑥ 報告書</button>
-    <button data-v="ax">アーミックス</button>
+    <button data-v="in">入力</button>
+    <button data-v="rep">飼い主向け報告用紙</button>
+    <button data-v="ax">アーミックス順</button>
   </div>
 </header>
 <main id="main"></main>
@@ -226,300 +183,147 @@ table.mh td .c{font-size:6pt;color:#8a979c;display:block;line-height:1}
    定義
    =================================================================== */
 var VETS = ["伊村","伊村晶子","蒲原","榮藤","柿本","山田"];
-/* 対象動物（引き継ぎ §2）。ref: "std"＝犬猫の基準値あり / "none"＝参考値なし（前回との比較だけ） */
 var SPECIES = [
-  {k:"dog",l:"犬",ref:"std"},{k:"cat",l:"猫",ref:"std"},{k:"rabbit",l:"ウサギ",ref:"none"},{k:"chin",l:"チンチラ",ref:"none"},
-  {k:"gp",l:"モルモット",ref:"none"},{k:"degu",l:"デグー",ref:"none"},{k:"ham",l:"ハムスター",ref:"none"},
-  {k:"hh",l:"ハリネズミ",ref:"none"},{k:"meer",l:"ミーアキャット",ref:"none"}
+  {k:"dog",l:"犬"},{k:"cat",l:"猫"},{k:"rabbit",l:"ウサギ"},{k:"chin",l:"チンチラ"},{k:"gp",l:"モルモット"},
+  {k:"degu",l:"デグー"},{k:"ham",l:"ハムスター"},{k:"hh",l:"ハリネズミ"},{k:"meer",l:"ミーアキャット"}
 ];
-
-/* 計測項目。dir：1＝上がると悪化 / -1＝下がると悪化 / 0＝向きなし。"wall"＝猫だけ上がると悪化
-   key：重要項目（表の左に青線）。ax：アーミックス・Claude読取りの項目名（貼り付けで使う） */
-var FIELDS = [
-  {g:"基本"},
-  {k:"bw",   l:"体重",       u:"kg",   dir:0, ax:["体重","BW"]},
-  {k:"hr",   l:"心拍数",     u:"bpm",  dir:0, ax:["心拍数","HR"]},
-  {k:"sbp",  l:"収縮期血圧", u:"mmHg", dir:1, ax:["収縮期血圧","SBP","血圧"]},
-  {g:"Bモード"},
-  {k:"la",   l:"LA",         u:"mm",   dir:1, ax:["LA径","LA"]},
-  {k:"ao",   l:"Ao",         u:"mm",   dir:0, ax:["Ao径","Ao"]},
-  {k:"laao", l:"LA/Ao",      u:"",     dir:1, key:true, calc:true, d:2, ax:["LA/Ao"]},
-  {g:"Mモード"},
-  {k:"ivsd", l:"IVSd",       u:"mm",   dir:"wall", d:1, ax:["IVSd"]},
-  {k:"lvidd",l:"LVIDd",      u:"mm",   dir:1, d:1, ax:["LVIDd"]},
-  {k:"lvpwd",l:"LVPWd",      u:"mm",   dir:"wall", d:1, ax:["LVPWd"]},
-  {k:"ivss", l:"IVSs",       u:"mm",   dir:0, d:1, ax:["IVSs"]},
-  {k:"lvids",l:"LVIDs",      u:"mm",   dir:1, d:1, ax:["LVIDs"]},
-  {k:"lvpws",l:"LVPWs",      u:"mm",   dir:0, d:1, ax:["LVPWs"]},
-  {k:"fs",   l:"FS",         u:"%",    dir:-1, calc:true, d:1, ax:["FS","%FS"]},
-  {k:"ef",   l:"EF",         u:"%",    dir:-1, d:1, ax:["EF"]},
-  {k:"lviddn",l:"LVIDDN",    u:"",     dir:1, key:true, calc:true, d:2, ax:["LVIDDN","LVIDdN"]},
-  {g:"ドプラ"},
-  {k:"e",    l:"E波",        u:"cm/s", dir:1, key:true, d:1, ax:["左室流入波形E波","E波","Ewave"]},
-  {k:"a",    l:"A波",        u:"cm/s", dir:0, d:1, ax:["左室流入波形A波","A波","Awave"]},
-  {k:"ea",   l:"E/A",        u:"",     dir:0, calc:true, d:2, ax:["E/A"]},
-  {k:"aov",  l:"大動脈流速", u:"cm/s", dir:1, d:1, pg:true, ax:["大動脈流速","AoV"]},
-  {k:"pav",  l:"肺動脈流速", u:"cm/s", dir:1, d:1, pg:true, ax:["肺動脈流速","PAV"]},
-  {k:"mrv",  l:"MR Vmax",    u:"cm/s", dir:0, d:1, pg:true, ax:["僧帽弁逆流速","MR流速","MRVmax"]},
-  {k:"trv",  l:"TR Vmax",    u:"cm/s", dir:1, d:1, pg:true, ax:["三尖弁逆流速","TR流速","TRVmax"]},
-  {k:"arv",  l:"AR Vmax",    u:"cm/s", dir:0, d:1, pg:true, ax:["大動脈弁逆流速","AR流速","ARVmax"]},
-  {g:"胸部X線"},
-  {k:"vhs",  l:"VHS",        u:"v",    dir:1, key:true, d:1, ax:["VHS"]},
-  {k:"vlas", l:"VLAS",       u:"v",    dir:1, d:1, ax:["VLAS"]},
-  {k:"mvlas",l:"m-VLAS",     u:"v",    dir:1, key:true, d:1, ax:["m-VLAS","mVLAS"]}
-];
-/* ＋／− の項目（アーミックスと同じ） */
+/* 逆流・所見の ＋／−（アーミックスの項目と同じ）。own＝飼い主向けの言葉 */
 var PMS = [
-  {k:"mr",   l:"MR有無",            s:"僧帽弁逆流",      ax:["MRの有無","MR有無"]},
-  {k:"mvc",  l:"僧帽弁閉鎖点の異常", s:"",                ax:["僧帽弁閉鎖点の異常"]},
-  {k:"sam",  l:"SAMの有無",         s:"僧帽弁収縮期前方運動", ax:["SAMの有無","SAM有無"]},
-  {k:"tr",   l:"TRの有無",          s:"三尖弁逆流",      ax:["TRの有無","TR有無"]},
-  {k:"as",   l:"ASの有無",          s:"大動脈弁狭窄",    ax:["ASの有無","AS有無"]},
-  {k:"ar",   l:"ARの有無",          s:"大動脈弁逆流",    ax:["ARの有無","AR有無"]},
-  {k:"shunt",l:"その他短絡",         s:"PDA・VSD など",   ax:["その他短絡"]},
-  {k:"flat", l:"中隔壁の扁平化",     s:"右室圧上昇のサイン", ax:["中隔壁の扁平化"]}
+  {k:"mr", ol:"僧帽弁の逆流",   l:"MR有無",            s:"僧帽弁逆流",  own:["僧帽弁で血液の逆流があります","左心房と左心室の間の弁（僧帽弁）がしっかり閉じず、血液が逆戻りしています。"], pur:true},
+  {k:"tr", ol:"三尖弁の逆流",   l:"TRの有無",          s:"三尖弁逆流",  own:["三尖弁で血液の逆流があります","右心房と右心室の間の弁（三尖弁）で、血液が逆戻りしています。"], pur:true},
+  {k:"mvc", ol:"僧帽弁の閉じ方の異常",  l:"僧帽弁閉鎖点の異常", s:"",            own:["僧帽弁の閉じ方に異常があります","弁が閉じる位置がずれていて、逆流の原因になります。"]},
+  {k:"ar", ol:"大動脈弁の逆流",   l:"ARの有無",          s:"大動脈弁逆流", own:["大動脈弁で血液の逆流があります","心臓から全身へ血液を送り出す出口の弁で、血液が逆戻りしています。"], pur:true},
+  {k:"sam", ol:"出口が狭くなる動き（SAM）",  l:"SAMの有無",         s:"僧帽弁収縮期前方運動", own:["心臓の出口が狭くなる動きがあります（SAM）","心臓が縮むときに弁が出口側に引き込まれ、血液の通り道が狭くなっています。"]},
+  {k:"as", ol:"大動脈の出口が狭い",   l:"ASの有無",          s:"大動脈弁狭窄", own:["大動脈の出口が狭くなっています","心臓から全身へ血液を送り出す出口が狭く、心臓に負担がかかります。"]},
+  {k:"shunt", ol:"本来ない血液の通り道",l:"その他短絡",         s:"PDA・VSD など", own:["本来ない血液の通り道があります","心臓や血管の間に、生まれつきなどの抜け道（短絡）があります。"]},
+  {k:"flat", ol:"右側の心臓の負担のサイン", l:"中隔壁の扁平化",     s:"右室圧上昇のサイン", own:["右側の心臓に負担がかかっているサインがあります","肺の血圧が高い（肺高血圧）可能性があります。"]}
 ];
-var MUR_SITES = ["左側心尖部","左側心基部","右側"];
-
-/* 基準値（すべて Claude の下書き・院長未確認。ルール3）
-   hi＝これ以上で赤（治療域） / lo＝これ未満で赤 / w＝黄（境目）の始まり（無ければ hi の10%手前・lo の10%上を仮置き）
-   出典：犬 LA/Ao・LVIDDN＝ACVIM 2019 MMVD（B2基準）。猫 壁厚＝ACVIM 2020 猫心筋症（<5mm正常・≥6mm肥厚）。
-   血圧＝ACVIM 2018 高血圧（140–159 前高血圧・≥160 高血圧）。TR Vmax＝ACVIM 2020 肺高血圧（2.8–3.4 m/s 中間・>3.4 高い）。
-   それ以外は一般的な目安として仮置き */
+/* 計測項目 */
+var NUMS = {
+  bw:{l:"体重",u:"kg"},
+  la:{l:"LA",u:"mm",own:"左心房の大きさ"}, ao:{l:"Ao",u:"mm",own:"大動脈の太さ"},
+  laao:{l:"LA/Ao",u:"",d:2,own:"左心房の大きさ（大動脈との比）"},
+  ivsd:{l:"IVSd",u:"mm",d:1,own:"心臓の壁の厚さ（中隔）"},
+  lvidd:{l:"LVIDd",u:"mm",d:1,own:"左心室の大きさ（広がったとき）"},
+  lvpwd:{l:"LVPWd",u:"mm",d:1,own:"心臓の壁の厚さ（後壁）"},
+  lvids:{l:"LVIDs",u:"mm",d:1,own:"左心室の大きさ（縮んだとき）"},
+  fs:{l:"FS",u:"%",d:1,own:"心臓の縮む力"},
+  lviddn:{l:"LVIDDN",u:"",d:2,own:"左心室の大きさ（体重で補正）"},
+  mrv:{l:"MR流速",u:"cm/sec",d:1,own:"僧帽弁の逆流の速さ"},
+  trv:{l:"三尖弁逆流速",u:"cm/sec",d:1,own:"三尖弁の逆流の速さ"},
+  aov:{l:"大動脈流速",u:"cm/sec",d:1,own:"全身へ出る血液の速さ"},
+  pav:{l:"肺動脈流速",u:"cm/sec",d:1,own:"肺へ出る血液の速さ"},
+  e:{l:"E波",u:"cm/sec",d:1,own:"左心室に流れ込む血液の速さ（E波）"},
+  a:{l:"A波",u:"cm/sec",d:1,own:"左心室に流れ込む血液の速さ（A波）"}
+};
+/* 判定の目安（すべて下書き・院長未確認。犬 LA/Ao・LVIDDN＝ACVIM 2019 MMVD、猫 壁厚＝ACVIM 2020 猫心筋症、TR＝ACVIM 2020 肺高血圧） */
 var REFS = {
-  dog:{
-    laao:{hi:1.6}, lviddn:{hi:1.7}, vhs:{hi:11.5,w:10.5}, vlas:{hi:3.0,w:2.5}, mvlas:{hi:2.5,w:2.3},
-    e:{hi:120}, sbp:{hi:160,w:140}, trv:{hi:340,w:280}, fs:{lo:25}, aov:{hi:225,w:200}, pav:{hi:200,w:160}
-  },
-  cat:{
-    laao:{hi:1.5}, ivsd:{hi:6,w:5}, lvpwd:{hi:6,w:5}, vhs:{hi:8.1,w:7.5},
-    sbp:{hi:160,w:140}, trv:{hi:340,w:280}, fs:{lo:30}, aov:{hi:225,w:200}, pav:{hi:200,w:160}
-  }
+  dog:{ laao:{hi:1.6}, lviddn:{hi:1.7}, fs:{lo:25}, aov:{hi:225,w:200}, pav:{hi:200,w:160}, trv:{hi:340,w:280}, e:{hi:120} },
+  cat:{ laao:{hi:1.5}, ivsd:{hi:6,w:5}, lvpwd:{hi:6,w:5}, fs:{lo:30}, aov:{hi:225,w:200}, pav:{hi:200,w:160}, trv:{hi:340,w:280} }
 };
-var BAND_KEYS = ["laao","lviddn","ivsd","lvpwd","mvlas","vhs","e","trv","sbp"];
-
-/* 診断名・ステージ（引き継ぎ §4）。説明文はすべて下書き */
-var DXS = [
-  {k:"MMVD", l:"僧帽弁閉鎖不全症", ab:"MMVD", st:["A","B1","B2","C","D"], sp:"dog",
-   ex:"左心房と左心室の間の弁（僧帽弁）がしっかり閉じず、血液が逆流する病気です。"},
-  {k:"HCM",  l:"肥大型心筋症", ab:"HCM", st:["A","B1","B2","C","D"], sp:"cat",
-   ex:"心臓の筋肉（主に左心室の壁）が厚くなり、心臓が広がりにくくなる病気です。"},
-  {k:"DCM",  l:"拡張型心筋症", ab:"DCM", st:["B（無症状）","C（心不全）","D"],
-   ex:"心臓の筋肉が薄く弱くなり、血液を送り出す力が落ちる病気です。"},
-  {k:"PH",   l:"肺高血圧症", ab:"PH", st:["可能性 低","可能性 中","可能性 高"],
-   ex:"肺の血管の圧が高くなり、右側の心臓に負担がかかる状態です。"},
-  {k:"CHD",  l:"先天性心疾患", ab:"", st:["軽度","中等度","重度"],
-   ex:"生まれつき心臓や血管の形に異常がある病気です。"},
-  {k:"OTH",  l:"その他の心臓病", ab:"", st:["軽度","中等度","重度"], ex:""}
-];
-var STAGE_TXT = {
-  MMVD:{A:"今は病気はないが、なりやすい体質",B1:"逆流はあるが、心臓はまだ大きくなっていない",B2:"心臓が大きくなり始めている（お薬を始める段階）",C:"心不全（肺に水がたまる等）が出ている、または出たことがある",D:"通常の治療で抑えにくい心不全"},
-  HCM:{A:"今は病気はないが、なりやすい体質",B1:"壁が厚いが、左心房は大きくない（リスク低）",B2:"左心房も大きくなっている（血栓・心不全のリスクあり）",C:"心不全や血栓症が出ている、または出たことがある",D:"通常の治療で抑えにくい心不全"}
-};
-var COMORB = ["大動脈弁逆流 AR","三尖弁逆流 TR","肺高血圧","不整脈","高血圧","左室流出路狭窄（SAM）","腎臓病","甲状腺機能亢進症","心嚢水","胸水"];
-var SEV = ["軽度","中等度","重度"];
-var NEED = ["不要","境目","必要"];
-var ACT = ["変更なし","開始","増量","減量","休薬して確認","中止"];
-var WHEN = [["2w","2週間",14],["1m","1か月",30],["3m","3か月",91],["6m","6か月",182],["sym","症状が出たら",0]];
-var WHAT = ["心エコー","胸部X線（VHS・m-VLAS）","血圧","心電図","NT-proBNP","血液検査（腎臓の値・電解質）"];
-var HOME = [
-  "安静時・寝ているときの呼吸数が1分間に40回以上の状態が続く",
-  "咳が増えた・夜に咳き込む",
-  "ふらつく・倒れる・失神した",
-  "舌や歯ぐきの色が紫っぽい",
-  "元気・食欲が落ちた",
-  "急に後ろ足を痛がる・立てない（猫）",
-  "お腹がふくらんできた"
-];
-
-/* 心臓薬マスタ（スプレッドシート「心臓薬マスタ」と同じ内容。院長指示で確定、2026-11-25）。
-   薬を増減するときはシートとここの両方を薬名で照合して直す（ルール4） */
-var MEDS = [
-  ["強心薬",["ジゴキシン","ドパミン","ドブタミン","ピモベンダン","ピモベンダン注"]],
-  ["利尿薬",["スピロノラクトン","トラセミド","ヒドロクロロチアジド","フロセミド","フロセミド注"]],
-  ["ACE阻害薬・ARB",["アラセプリル","エナラプリル","テルミサルタン","ベナゼプリル"]],
-  ["血管拡張薬",["アムロジピン","硝酸イソソルビド","ニトログリセリン","ニトロプルシド","ヒドララジン"]],
-  ["肺高血圧治療薬",["シルデナフィル","タダラフィル","ベラプロスト"]],
-  ["β遮断薬",["アテノロール","エスモロール","カルベジロール","ビソプロロール","プロプラノロール"]],
-  ["抗不整脈薬",["アミオダロン","ジルチアゼム","ソタロール","プロカインアミド","ベラパミル","メキシレチン","リドカイン"]],
-  ["徐脈の治療薬",["アトロピン","イソプロテレノール","グリコピロレート","シロスタゾール","テオフィリン","テルブタリン"]],
-  ["抗血小板薬",["アスピリン","クロピドグレル"]],
-  ["抗凝固薬",["ダルテパリン","ヘパリン","リバーロキサバン"]],
-  ["補助",["L-カルニチン","オメガ3脂肪酸","コエンザイムQ10","タウリン"]]
-];
-var FREQ = [["1","1日1回"],["2","1日2回"],["3","1日3回"],["prn","頓用"]];
-/* ステージに応じて先頭に出す候補（自動選択はしない） */
-var MED_SUG = {
-  "MMVD:B2":["ピモベンダン"], "MMVD:C":["ピモベンダン","フロセミド","トラセミド","スピロノラクトン","ベナゼプリル","エナラプリル"],
-  "MMVD:D":["トラセミド","ピモベンダン","スピロノラクトン","アムロジピン","シルデナフィル"],
-  "HCM:B2":["クロピドグレル"], "HCM:C":["フロセミド","クロピドグレル","ピモベンダン"], "HCM:D":["トラセミド","フロセミド","クロピドグレル"],
-  "PH:可能性 中":["シルデナフィル"], "PH:可能性 高":["シルデナフィル"]
-};
-function catOf(n){ for(var i=0;i<MEDS.length;i++) if(MEDS[i][1].indexOf(n)>=0) return MEDS[i][0]; return "その他"; }
+var FIND_CHIPS = ["E、A波一峰化","E/A逆転","僧帽弁逸脱","僧帽弁肥厚","腱索断裂疑い","心嚢水なし","心嚢水あり","胸水あり","異常所見なし"];
+var DXS = ["僧帽弁閉鎖不全症（MMVD）","肥大型心筋症（HCM）","拡張型心筋症（DCM）","肺高血圧症","先天性心疾患","異常なし"];
+var STAGES = ["A","B1","B2","C","D"];
+var WHEN = [["1m","1か月後",30],["3m","3か月後",91],["6m","6か月後",182],["1y","1年後",365],["sym","症状が出たら",0]];
 
 /* ===================================================================
-   状態・保存（端末内だけ。サーバーには送らない：ルール5）
+   状態（端末内だけに保存）
    =================================================================== */
 function lsGet(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } }
 function lsSet(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
 function today(){ var d=new Date(); return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2); }
-function blankSlot(date){ return {date:date||"", v:{}, pm:{}, man:{}, mur:{g:"",site:""}, meds:[], stage:"", dx:"", find:""}; }
 function blankState(){
-  return {pt:{no:"",name:"",sp:"dog",vet:(lsGet("cardiac_vet")||""),chk:""},
-    cur:blankSlot(today()), p1:blankSlot(), p2:blankSlot(),
-    dx:{main:"",stage:"",co:[]}, plan:{need:"",act:""}, next:{when:"",what:[]}, home:[0,1,2,3], sch:{}};
+  return {pt:{date:today(),no:"",name:"",sp:"dog",bw:"",vet:(lsGet("echo_vet")||"")},
+    v:{}, pm:{}, man:{}, fused:false, mur:{g:"",site:""}, find:"", comment:"", dx:"", stage:"", next:"",
+    prev:blankPrev()};
 }
-var S = lsGet("cardiac_draft") || blankState();
-if(!S.cur||!S.pt) S=blankState();
-var view="pt", exSlot="cur";
-function persist(){ lsSet("cardiac_draft", S); }
+function blankPrev(){ return {date:"", v:{}, pm:{}, src:""}; }
+var S = lsGet("echo_draft") || blankState();
+if(!S.v||!S.pm||!S.pt) S=blankState();
+if(!S.prev) S.prev=blankPrev();
+var view="in";
+function persist(){ lsSet("echo_draft", S); }
 
 /* ===================================================================
-   計算
+   計算・判定
    =================================================================== */
 function isNum(x){ return x!==null && x!=="" && x!==undefined && !isNaN(+x); }
-function fieldOf(k){ for(var i=0;i<FIELDS.length;i++) if(FIELDS[i].k===k) return FIELDS[i]; return null; }
-function pmOf(k){ for(var i=0;i<PMS.length;i++) if(PMS[i].k===k) return PMS[i]; return null; }
-function spOf(k){ for(var i=0;i<SPECIES.length;i++) if(SPECIES[i].k===k) return SPECIES[i]; return SPECIES[0]; }
-function dxOf(k){ for(var i=0;i<DXS.length;i++) if(DXS[i].k===k) return DXS[i]; return null; }
-/* 値を取る（自動計算の項目は、元の値があれば計算、無ければ直接入力・貼り付けの値） */
-function val(slot, k){
-  var v=slot.v, m=slot.man||{};
-  if(k==="laao" && !m.laao && isNum(v.la)&&isNum(v.ao)&&+v.ao>0) return +v.la/+v.ao;
-  if(k==="fs" && !m.fs && isNum(v.lvidd)&&isNum(v.lvids)&&+v.lvidd>0) return (+v.lvidd-+v.lvids)/+v.lvidd*100;
-  if(k==="lviddn"){
-    if(S.pt.sp==="dog" && isNum(v.lvidd)&&isNum(v.bw)&&+v.bw>0) return (+v.lvidd/10)/Math.pow(+v.bw,0.294);
-    return isNum(v.lviddn)?+v.lviddn:null;
-  }
-  if(k==="ea" && isNum(v.e)&&isNum(v.a)&&+v.a>0) return +v.e/+v.a;
-  return isNum(v[k]) ? +v[k] : null;
+function val(k, sl){
+  if(sl) return valPrev(k, sl);
+  var v=S.v, m=S.man;
+  if(k==="bw") return isNum(S.pt.bw)?+S.pt.bw:null;
+  if(k==="laao"){ if(!m.laao&&isNum(v.la)&&isNum(v.ao)&&+v.ao>0) return +v.la/+v.ao; return isNum(v.laao)?+v.laao:null; }
+  if(k==="fs"){ if(!m.fs&&isNum(v.lvidd)&&isNum(v.lvids)&&+v.lvidd>0) return (+v.lvidd-+v.lvids)/+v.lvidd*100; return isNum(v.fs)?+v.fs:null; }
+  if(k==="lviddn"){ if(S.pt.sp==="dog"&&isNum(v.lvidd)&&isNum(S.pt.bw)&&+S.pt.bw>0) return (+v.lvidd/10)/Math.pow(+S.pt.bw,0.294); return null; }
+  if(k==="a"&&S.fused) return isNum(v.e)?+v.e:null;
+  return isNum(v[k])?+v[k]:null;
 }
-function fmt(k, x){ if(x==null) return ""; var f=fieldOf(k); return (f&&f.d!=null)?(+x).toFixed(f.d):String(+x); }
-function pg(cms){ var m=cms/100; return 4*m*m; }   /* 簡易ベルヌーイ 4V²（mmHg） */
+/* 前回の値（自動計算は元の値があれば計算、無ければ記録された値） */
+function valPrev(k, sl){
+  var v=sl.v||{};
+  if(k==="laao"&&isNum(v.la)&&isNum(v.ao)&&+v.ao>0) return +v.la/+v.ao;
+  if(k==="fs"&&isNum(v.lvidd)&&isNum(v.lvids)&&+v.lvidd>0&&!isNum(v.fs)) return (+v.lvidd-+v.lvids)/+v.lvidd*100;
+  if(k==="lviddn"){ if(S.pt.sp==="dog"&&isNum(v.lvidd)&&isNum(v.bw)&&+v.bw>0) return (+v.lvidd/10)/Math.pow(+v.bw,0.294); return isNum(v.lviddn)?+v.lviddn:null; }
+  return isNum(v[k])?+v[k]:null;
+}
+/* 変化の向き：1＝上がると悪化、-1＝下がると悪化、0＝向きなし（猫の壁厚は上がると悪化） */
+var DIR={laao:1,lviddn:1,lvidd:1,lvids:1,fs:0,aov:1,pav:1,trv:1,e:1,a:0,mrv:0,la:1,ao:0,bw:0};
+function change(k,a,b){
+  if(a==null||b==null) return null;
+  var d=DIR[k]; if(k==="ivsd"||k==="lvpwd") d=S.pt.sp==="cat"?1:0; d=d||0;
+  var rel=(a-b)/(Math.abs(b)||1);
+  if(Math.abs(rel)<=0.05) return {t:"変化なし",c:"s"};
+  var up=rel>0;
+  if(!d) return {t:up?"↑":"↓",c:"s"};
+  var worse=(d===1&&up)||(d===-1&&!up);
+  return worse?{t:"▲悪化",c:"w"}:{t:"▼改善",c:"g"};
+}
+function hasPrev(){ var pv=S.prev; return !!(pv&&(Object.keys(pv.v).some(function(k){ return isNum(pv.v[k]); })||Object.keys(pv.pm).some(function(k){ return pv.pm[k]; }))); }
+function sdate(s0){ if(!s0) return ""; var q=s0.split("-"); return q.length===3?(+q[0])+"/"+(+q[1])+"/"+(+q[2]):s0; }
+function fmt(k,x){ if(x==null) return ""; var f=NUMS[k]; return f&&f.d!=null?(+x).toFixed(f.d):String(+x); }
 function refOf(k){ var r=REFS[S.pt.sp]; return r?r[k]||null:null; }
-function zone(k, x){
+function zone(k,x){
   var r=refOf(k); if(!r||x==null) return null;
-  if(r.hi!=null){ var w=r.w!=null?r.w:r.hi*0.9; return x>=r.hi?"b":x>=w?"w":"n"; }
-  if(r.lo!=null){ var w2=r.w!=null?r.w:r.lo*1.1; return x<r.lo?"b":x<w2?"w":"n"; }
+  if(r.hi!=null){ var w=r.w!=null?r.w:r.hi; return x>=r.hi?"b":x>=w?"w":"n"; }
+  if(r.lo!=null) return x<r.lo?"b":"n";
   return null;
 }
-function refText(k){
-  var r=refOf(k); if(!r) return spOf(S.pt.sp).ref==="none"?"参考値なし":"";
-  if(r.hi!=null) return "<"+r.hi; if(r.lo!=null) return "≥"+r.lo; return "";
+function refText(k){ var r=refOf(k); if(!r) return ""; return r.hi!=null?r.hi+" 未満":r.lo!=null?r.lo+" 以上":""; }
+function pg(cms){ var m=cms/100; return 4*m*m; }
+function ea(){ if(S.fused) return null; var e=val("e"), a=val("a"); return e!=null&&a!=null&&a>0?e/a:null; }
+function spLabel(){ for(var i=0;i<SPECIES.length;i++) if(SPECIES[i].k===S.pt.sp) return SPECIES[i].l; return ""; }
+function hasRef(){ return !!REFS[S.pt.sp]; }
+
+/* 飼い主向けの「検査でわかったこと」（入力から自動） */
+function ownerFindings(){
+  var out=[], sp=S.pt.sp;
+  PMS.forEach(function(p){ if(S.pm[p.k]==="+"){ var nw=hasPrev()&&S.prev.pm[p.k]==="-"; out.push({c:p.pur?"pur":"",t:p.own[0]+(nw?"（前回はなし）":""),s:p.own[1]}); } });
+  var la=val("laao"); if(zone("laao",la)==="b") out.push({c:"",t:"左心房が大きくなっています",s:"逆流などで心臓に負担がかかると、左心房が広がってきます（LA/Ao "+fmt("laao",la)+"、目安 "+refOf("laao").hi+" 未満）。"});
+  var lv=val("lviddn"); if(zone("lviddn",lv)==="b") out.push({c:"",t:"左心室が大きくなっています",s:"体重から見た左心室の大きさが目安を超えています（"+fmt("lviddn",lv)+"、目安 1.7 未満）。"});
+  if(sp==="cat"){ var w=Math.max(val("ivsd")||0,val("lvpwd")||0); if(w>=6) out.push({c:"",t:"心臓の壁が厚くなっています",s:"左心室の壁の厚さが "+w.toFixed(1)+" mm（目安 6 mm 未満）です。"}); else if(w>=5) out.push({c:"",t:"心臓の壁がやや厚めです",s:"左心室の壁の厚さが "+w.toFixed(1)+" mm で、正常と異常の境目です。経過を見ていきます。"}); }
+  var fs=val("fs"); if(zone("fs",fs)==="b") out.push({c:"",t:"心臓の縮む力が弱くなっています",s:"FS "+fmt("fs",fs)+" %（目安 "+refOf("fs").lo+" % 以上）。"});
+  var ao=val("aov"); if(zone("aov",ao)==="b") out.push({c:"",t:"全身へ出る血液の流れが速くなっています",s:"大動脈の出口が狭くなっている可能性があります。"});
+  var pa=val("pav"); if(zone("pav",pa)==="b") out.push({c:"",t:"肺へ出る血液の流れが速くなっています",s:"肺動脈の出口が狭くなっている可能性があります。"});
+  var tr=val("trv"); if(zone("trv",tr)==="b") out.push({c:"",t:"肺の血圧が高い可能性があります",s:"三尖弁の逆流が速く、右側の心臓に負担がかかっています。"});
+  return out;
 }
-function dirOf(k){ var f=fieldOf(k); if(!f) return 0; if(f.dir==="wall") return S.pt.sp==="cat"?1:0; return f.dir; }
-/* 変化：±5%以内は→ */
-function change(k, a, b){
-  if(a==null||b==null) return null;
-  var d=dirOf(k), base=Math.abs(b)||1, rel=(a-b)/base;
-  if(Math.abs(rel)<=0.05) return {s:"→",c:"same"};
-  var up=rel>0;
-  if(d===0) return {s:up?"↑":"↓",c:"same"};
-  var worse=(d===1&&up)||(d===-1&&!up);
-  return {s:worse?"▲":"▼",c:worse?"worse":"better"};
-}
-/* ステージの推定（参考。確定は獣医師のタップ） */
-function suggestStage(){
-  var c=S.cur, sp=S.pt.sp, dx=S.dx.main;
-  if(dx==="MMVD"){
-    if(c.pm.mr!=="+" && val(c,"mrv")==null) return "";
-    var la=val(c,"laao"), lv=val(c,"lviddn");
-    if(la!=null&&lv!=null) return (la>=1.6&&lv>=1.7)?"B2":"B1";
-    if(la!=null&&la<1.6) return "B1";
-    return "";
-  }
-  if(dx==="HCM"){
-    var w=Math.max(val(c,"ivsd")||0, val(c,"lvpwd")||0);
-    if(!w) return "";
-    if(w<6) return "";
-    var l=val(c,"laao"); return (l!=null&&l>=1.5)?"B2":"B1";
-  }
-  return "";
-}
-function suggestDx(){
-  var c=S.cur;
-  if(S.pt.sp==="dog" && (c.pm.mr==="+"||val(c,"mrv")!=null)) return "MMVD";
-  if(S.pt.sp==="cat" && Math.max(val(c,"ivsd")||0,val(c,"lvpwd")||0)>=6) return "HCM";
-  return "";
-}
-function stageChange(){
-  var d=dxOf(S.dx.main); if(!d||!S.dx.stage||!S.p1.stage) return null;
-  var a=d.st.indexOf(S.dx.stage), b=d.st.indexOf(S.p1.stage);
-  if(a<0||b<0) return null;
-  return a>b?{s:"▲悪化",c:"worse"}:a<b?{s:"▼改善",c:"better"}:{s:"→変化なし",c:"same"};
-}
-/* シェーマの異常フラグ（入力値から自動。手動で上書きできる） */
+function measuredAny(){ return Object.keys(S.v).some(function(k){ return isNum(S.v[k]); })||Object.keys(S.pm).some(function(k){ return S.pm[k]; }); }
 function schemaFlags(){
-  var c=S.cur, sp=S.pt.sp, f={la:0,lv:0,ra:0,rv:0,mr:0,tr:0,ar:0};
-  var la=val(c,"laao"); if(la!=null && la>=(sp==="cat"?1.5:1.6)) f.la=1;
-  var lv=val(c,"lviddn"); if(sp==="dog"&&lv!=null&&lv>=1.7) f.lv=1;
-  if(c.pm.mr==="+"||val(c,"mrv")!=null) f.mr=1;
-  if(c.pm.tr==="+"||val(c,"trv")!=null) f.tr=1;
-  if(c.pm.ar==="+"||val(c,"arv")!=null) f.ar=1;
-  for(var k in S.sch) if(S.sch[k]===1||S.sch[k]===0) f[k]=S.sch[k];
+  var f={la:0,lv:0,ra:0,rv:0,mr:0,tr:0,ar:0};
+  if(zone("laao",val("laao"))==="b") f.la=1;
+  if(zone("lviddn",val("lviddn"))==="b") f.lv=1;
+  if(S.pm.mr==="+") f.mr=1; if(S.pm.tr==="+") f.tr=1; if(S.pm.ar==="+") f.ar=1;
+  if(S.pm.flat==="+") f.rv=1;
   return f;
 }
-/* 心臓薬の変化 */
-function frqRank(f){ return f==="prn"?0:(+f||0); }
-function medChanges(){
-  var cur=S.cur.meds, prev=S.p1.meds, out=[];
-  cur.forEach(function(m){
-    var p=null; prev.forEach(function(x){ if(x.n===m.n) p=x; });
-    var c="new";
-    if(p){ var a=frqRank(m.f), b=frqRank(p.f); c=a>b?"up":a<b?"down":"same";
-      if(c==="same"&&isNum(parseFloat(m.dose))&&isNum(parseFloat(p.dose))&&parseFloat(m.dose)!==parseFloat(p.dose)) c=parseFloat(m.dose)>parseFloat(p.dose)?"up":"down"; }
-    out.push({m:m,c:c});
-  });
-  prev.forEach(function(p){ var f=false; cur.forEach(function(m){ if(m.n===p.n) f=true; }); if(!f) out.push({m:p,c:"stop"}); });
-  return out;
-}
-var MC_TXT={new:"新規",up:"増量",down:"減量",same:"継続",stop:"中止"};
-function freqTxt(f){ for(var i=0;i<FREQ.length;i++) if(FREQ[i][0]===f) return FREQ[i][1]; return ""; }
-function nextDate(){
-  var w=null; WHEN.forEach(function(x){ if(x[0]===S.next.when) w=x; });
-  if(!w) return "";
-  if(!w[2]) return w[1];
-  var d=new Date((S.cur.date||today())+"T00:00:00"); d.setDate(d.getDate()+w[2]);
+function nextText(){
+  var w=null; WHEN.forEach(function(x){ if(x[0]===S.next) w=x; }); if(!w) return "";
+  if(!w[2]) return w[1]+"ご来院ください";
+  var d=new Date((S.pt.date||today())+"T00:00:00"); d.setDate(d.getDate()+w[2]);
   var day=d.getDate(), part=day<=10?"上旬":day<=20?"中旬":"下旬";
-  return d.getFullYear()+"年"+(d.getMonth()+1)+"月"+part+"ごろ（"+w[1]+"後）";
+  return d.getFullYear()+"年"+(d.getMonth()+1)+"月"+part+"ごろ（"+w[1]+"）";
 }
 function jdate(s){ if(!s) return ""; var p=s.split("-"); return p.length===3?(+p[0])+"年"+(+p[1])+"月"+(+p[2])+"日":s; }
-function sdate(s){ if(!s) return ""; var p=s.split("-"); return p.length===3?(+p[0]%100)+"/"+(+p[1])+"/"+(+p[2]):s; }
-
-/* ===================================================================
-   貼り付け読み取り（アーミックスの検査画面のコピー、またはClaudeが返した「項目: 値」）
-   =================================================================== */
-var ALIASES=[];
-FIELDS.forEach(function(f){ if(f.k) (f.ax||[]).forEach(function(a){ ALIASES.push({a:a,k:f.k,t:"num"}); }); });
-PMS.forEach(function(p){ p.ax.forEach(function(a){ ALIASES.push({a:a,k:p.k,t:"pm"}); }); });
-ALIASES.sort(function(x,y){ return y.a.length-x.a.length; });
-function norm(s){ return String(s||"").normalize("NFKC").replace(/[ \u00a0\u3000]/g,""); }
-function parsePaste(text){
-  var out={v:{},pm:{},date:"",find:"",n:0};
-  var raw=String(text||"");
-  var fi=raw.search(/検査所見|所見/);
-  var body=raw;
-  if(fi>=0){ out.find=raw.slice(fi).replace(/^(検査所見|所見)\s*[:：]?\s*/,"").trim(); body=raw.slice(0,fi); }
-  var dm=raw.normalize("NFKC").match(/(20\d\d)[\/\-年.](\d{1,2})[\/\-月.](\d{1,2})/);
-  if(dm) out.date=dm[1]+"-"+("0"+dm[2]).slice(-2)+"-"+("0"+dm[3]).slice(-2);
-  body.split(/\r?\n/).forEach(function(line){
-    var s=norm(line), i=0;
-    while(i<s.length){
-      var hit=null;
-      for(var j=0;j<ALIASES.length;j++){ if(s.substr(i,ALIASES[j].a.length)===ALIASES[j].a){ hit=ALIASES[j]; break; } }
-      if(!hit){ i++; continue; }
-      i+=hit.a.length;
-      var rest=s.slice(i), sk=rest.match(/^[\t:=|]*/)[0];
-      var m=rest.slice(sk.length).match(/^(\+|[-−ー‐–]|\d+(?:\.\d+)?)/);
-      if(m){
-        i+=sk.length+m[0].length;
-        if(hit.t==="pm"){ if(m[0]==="+"){ out.pm[hit.k]="+"; out.n++; } else if(!/\d/.test(m[0])){ out.pm[hit.k]="-"; out.n++; } }
-        else if(/\d/.test(m[0]) && out.v[hit.k]==null){ out.v[hit.k]=m[0]; out.n++; }
-      }
-    }
-  });
-  return out;
-}
 
 /* ===================================================================
    DOM
@@ -543,362 +347,289 @@ function h(tag, attrs){
 }
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]; }); }
 var $main=document.getElementById("main"), $foot=document.getElementById("foot");
-function modal(build){
-  var m=h("div",{class:"modal"}); var box=h("div",{class:"box"}); m.appendChild(box);
-  function close(){ m.remove(); }
-  build(box, close);
-  m.addEventListener("click",function(e){ if(e.target===m) close(); });
+function confirmBox(text, okLabel, cb){
+  var m=h("div",{class:"modal"}, h("div",{class:"box"}, h("p",{text:text}),
+    h("div",{class:"btns"}, h("button",{text:"キャンセル",onclick:function(){m.remove();}}), h("button",{class:"danger",text:okLabel,onclick:function(){m.remove();cb();}}))));
+  m.addEventListener("click",function(e){ if(e.target===m) m.remove(); });
   document.body.appendChild(m);
 }
-function confirmBox(text, okLabel, cb){
-  modal(function(box,close){
-    box.appendChild(h("p",{text:text}));
-    box.appendChild(h("div",{class:"btns"}, h("button",{text:"キャンセル",onclick:close}), h("button",{class:"danger",text:okLabel,onclick:function(){ close(); cb(); }})));
-  });
-}
-function seg(list, cur, onpick, opt){
-  opt=opt||{};
-  var el=h("div",{class:"seg"+(opt.sm?" sm":"")});
+function seg(list, cur, onpick, sm){
+  var el=h("div",{class:"seg"+(sm?" sm":"")});
   list.forEach(function(x){
     var k=Array.isArray(x)?x[0]:x, l=Array.isArray(x)?x[1]:x;
-    el.appendChild(h("button",{class:(cur===k?"on":"")+(opt.sug===k&&cur!==k?" sug":""),text:l,onclick:function(){ onpick(cur===k&&opt.toggle?"":k); }}));
+    el.appendChild(h("button",{class:cur===k?"on":"",text:l,onclick:function(){ onpick(cur===k?"":k); }}));
   });
   return el;
 }
 function toHalf(s){ return String(s).replace(/[０-９．]/g,function(c){ return String.fromCharCode(c.charCodeAt(0)-0xFEE0); }).trim(); }
 
 /* ===================================================================
-   ① 患者
+   前回の結果（ドライブの「心エコー記録DB」から読み込み／貼り付け／手入力）
    =================================================================== */
-function viewPt(){
-  var p=S.pt;
-  function inp(key, ph, type, im, obj){
-    obj=obj||p;
-    var el=h("input",{class:"t",type:type||"text",placeholder:ph||""});
-    if(im) el.setAttribute("inputmode",im);
-    el.value=obj[key]||"";
-    el.addEventListener("input",function(){ obj[key]=el.value.trim(); persist(); document.getElementById("who").textContent=whoText(); });
-    el.addEventListener("change",function(){ if(key==="no") fillHist(); });
-    return el;
-  }
-  var histBox=h("div");
-  function fillHist(){
-    histBox.innerHTML=""; var hist=histFor(p.no); if(!hist) return;
-    histBox.appendChild(h("div",{class:"msg am",style:"margin-top:8px"}, "この端末に "+sdate(hist.cur.date)+" の記録があります。 ",
-      h("button",{class:"mini",text:"前回として読み込む",onclick:function(){ loadHistory(hist); }})));
-  }
-  fillHist();
-  return h("div",null,
-    h("div",{class:"card"},
-      h("h2",{text:"患者"}),
-      h("label",{class:"f",text:"検査日"}), inp("date","","date",null,S.cur),
-      h("label",{class:"f",text:"カルテ番号"}), inp("no","例：6166-1"),
-      histBox,
-      h("label",{class:"f",text:"動物名（飼い主名＋スペース＋ペット名をカタカナで）"}), inp("name","例：ナガネ ポックル"),
-      h("label",{class:"f",text:"動物種"}),
-      seg(SPECIES.map(function(s){ return [s.k,s.l]; }), p.sp, function(k){ p.sp=k||p.sp; persist(); render(); }),
-      spOf(p.sp).ref==="none"?h("p",{class:"hint",text:"この動物種は信頼できる基準値がほぼないため、報告書の基準欄は「参考値なし」になり、前回との比較だけを出します。"}):null,
-      h("label",{class:"f",text:"担当獣医師"}),
-      seg(VETS, p.vet, function(k){ p.vet=k; lsSet("cardiac_vet",k); persist(); render(); }, {toggle:true})
-    ),
-    h("p",{class:"hint",text:"入力中の内容はこの端末にだけ残ります（サーバーには送りません）。次の子を始めるときは下の「新規」を押してください。"})
-  );
+var ECHO_API="";   /* Apps Script のウェブアプリURL（cardiac/server/EchoRecord_AppsScript.gs）。空のあいだはこの端末に残した記録だけを使う */
+function apiKey(){ try{ return localStorage.getItem("anes_key")||localStorage.getItem("rcb_key")||""; }catch(e){ return ""; } }
+function api(p){
+  if(!ECHO_API) return Promise.reject(new Error("noapi"));
+  p.k=apiKey();
+  var q=p.action==="save" ? fetch(ECHO_API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(p)})
+    : fetch(ECHO_API+"?"+new URLSearchParams(p).toString(),{cache:"no-store"});
+  return q.then(function(r){ return r.json(); });
 }
-function whoText(){ return [S.pt.no,S.pt.name].filter(Boolean).join(" "); }
-
-/* 端末内の履歴（印刷した記録をカルテ番号ごとに1件。前回値の取り込みに使う） */
-function histAll(){ return lsGet("cardiac_hist")||{}; }
-function histFor(no){ if(!no) return null; var h0=histAll()[no]; if(!h0||!h0.cur||h0.cur.date===S.cur.date) return null; if(S.p1.date===h0.cur.date) return null; return h0; }
-function saveHistory(){
-  if(!S.pt.no) return;
-  var all=histAll();
-  all[S.pt.no]={saved:Date.now(), sp:S.pt.sp, name:S.pt.name, cur:S.cur, p1:S.p1, dx:S.dx};
-  var keys=Object.keys(all).sort(function(a,b){ return all[b].saved-all[a].saved; });
-  keys.slice(300).forEach(function(k){ delete all[k]; });   /* 端末に残すのは最新300頭まで */
-  lsSet("cardiac_hist", all);
+/* 1回分の記録（ドライブ・端末に残す形） */
+function recordOf(){
+  var v={}; Object.keys(NUMS).forEach(function(k){ var x=val(k); if(x!=null) v[k]=k==="bw"?x:+fmt(k,x); });
+  ["la","ao"].forEach(function(k){ if(isNum(S.v[k])) v[k]=+S.v[k]; });
+  return {no:S.pt.no, date:S.pt.date, name:S.pt.name, sp:S.pt.sp, vet:S.pt.vet, v:v, pm:JSON.parse(JSON.stringify(S.pm)), find:(S.find||"").trim(), fused:!!S.fused};
 }
-function loadHistory(h0){
-  var p1=JSON.parse(JSON.stringify(h0.cur)); p1.stage=h0.dx&&h0.dx.stage||""; p1.dx=h0.dx&&h0.dx.main||"";
-  S.p2=h0.p1?JSON.parse(JSON.stringify(h0.p1)):blankSlot();
-  S.p1=p1;
-  if(!S.cur.meds.length) S.cur.meds=JSON.parse(JSON.stringify(p1.meds||[]));
-  if(!S.dx.main&&p1.dx) S.dx.main=p1.dx;
-  if(!S.pt.name&&h0.name) S.pt.name=h0.name;
-  persist(); render();
+function localHist(){ return lsGet("echo_hist")||{}; }
+function saveLocal(){
+  if(!S.pt.no||!measuredAny()) return;
+  var all=localHist(), list=(all[S.pt.no]||[]).filter(function(r){ return r.date!==S.pt.date; });
+  list.unshift(recordOf()); all[S.pt.no]=list.slice(0,5);
+  var keys=Object.keys(all); if(keys.length>400) keys.slice(400).forEach(function(k){ delete all[k]; });
+  lsSet("echo_hist",all);
+}
+var saveState={t:"",busy:false};
+function saveDrive(cb){
+  saveLocal();
+  if(!S.pt.no){ saveState.t="カルテ番号がないので保存できません"; cb&&cb(false); return; }
+  if(!ECHO_API){ saveState.t="この端末に保存しました（ドライブ未接続）"; S.savedAt=Date.now(); persist(); cb&&cb(true); return; }
+  saveState.busy=true; saveState.t="ドライブに保存中…"; cb&&cb(null);
+  api({action:"save", rec:JSON.stringify(recordOf())}).then(function(j){
+    saveState.busy=false;
+    if(j.ok){ saveState.t="ドライブに保存しました（"+sdate(S.pt.date)+"）"; S.savedAt=Date.now(); persist(); cb&&cb(true); }
+    else { saveState.t="保存できませんでした："+(j.err||""); cb&&cb(false); }
+  },function(){ saveState.busy=false; saveState.t="保存できませんでした（通信エラー）"; cb&&cb(false); });
+}
+/* 前回の候補：ドライブ＋端末。今回の日付より前のものだけ、新しい順 */
+var prevList={no:"",items:[],state:""};
+function fetchPrev(auto){
+  var no=S.pt.no; if(!no){ prevList={no:"",items:[],state:""}; return; }
+  var loc=(localHist()[no]||[]).map(function(r){ r.src="この端末"; return r; });
+  function done(items){
+    var seen={}, all=[];
+    items.concat(loc).forEach(function(r){ if(!r||!r.date||seen[r.date]) return; if(S.pt.date&&r.date>=S.pt.date) return; seen[r.date]=1; all.push(r); });
+    all.sort(function(a,b){ return a.date<b.date?1:-1; });
+    prevList={no:no,items:all,state:"done"};
+    if(auto&&all.length&&!hasPrev()) usePrev(all[0]);
+    else refreshPrev();
+  }
+  if(!ECHO_API){ done([]); return; }
+  prevList={no:no,items:[],state:"loading"}; refreshPrev();
+  api({action:"hist", no:no}).then(function(j){
+    done(j.ok?(j.rows||[]).map(function(r){ r.src="ドライブ"; return r; }):[]);
+    if(!j.ok){ prevList.state="err"; prevList.err=j.err||""; refreshPrev(); }
+  },function(){ done([]); prevList.state="err"; refreshPrev(); });
+}
+function usePrev(r){
+  S.prev={date:r.date, v:JSON.parse(JSON.stringify(r.v||{})), pm:JSON.parse(JSON.stringify(r.pm||{})), src:r.src||""};
+  if(r.fused&&isNum(S.prev.v.e)&&!isNum(S.prev.v.a)) S.prev.v.a=S.prev.v.e;
+  persist(); refreshPrev();
+}
+function refreshPrev(){ var el=document.getElementById("prevcard"); if(!el||view!=="in") return; el.innerHTML=""; el.appendChild(prevCard()); }
+/* アーミックスの検査画面をコピーした表、または「項目: 値」の一覧を読む */
+var ALIASES=[
+  ["左室流入波形E波","e"],["左室流入波形A波","a"],["E波","e"],["A波","a"],["MR流速","mrv"],["僧帽弁逆流速","mrv"],["三尖弁逆流速","trv"],
+  ["大動脈流速","aov"],["肺動脈流速","pav"],["LA/Ao","laao"],["IVSd","ivsd"],["LVIDd","lvidd"],["LVPWd","lvpwd"],["LVIDs","lvids"],
+  ["LVIDDN","lviddn"],["FS","fs"],["体重","bw"],["LA","la"],["Ao","ao"]
+].map(function(x){ return {a:x[0],k:x[1],t:"num"}; });
+PMS.forEach(function(q){ [q.l, q.l.replace("の有無","有無"), q.l.replace("有無","の有無")].forEach(function(a){ ALIASES.push({a:a,k:q.k,t:"pm"}); }); });
+ALIASES.sort(function(x,y){ return y.a.length-x.a.length; });
+function parsePaste(text){
+  var out={v:{},pm:{},date:"",n:0}, raw=String(text||"");
+  var fi=raw.search(/検査所見/), body=fi>=0?raw.slice(0,fi):raw;
+  var dm=raw.normalize("NFKC").match(/(20\d\d)[\/\-年.](\d{1,2})[\/\-月.](\d{1,2})/);
+  if(dm) out.date=dm[1]+"-"+("0"+dm[2]).slice(-2)+"-"+("0"+dm[3]).slice(-2);
+  body.split(/\r?\n/).forEach(function(line){
+    var t=line.normalize("NFKC").replace(/[ \u00a0\u3000]/g,""), i=0;
+    while(i<t.length){
+      var hit=null;
+      for(var j=0;j<ALIASES.length;j++) if(t.substr(i,ALIASES[j].a.length)===ALIASES[j].a){ hit=ALIASES[j]; break; }
+      if(!hit){ i++; continue; }
+      i+=hit.a.length;
+      var rest=t.slice(i), sk=rest.match(/^[\t:=|]*/)[0], m=rest.slice(sk.length).match(/^(\+|[-−ー‐–]|\d+(?:\.\d+)?)/);
+      if(!m) continue;
+      i+=sk.length+m[0].length;
+      if(hit.t==="pm"){ if(out.pm[hit.k]==null){ out.pm[hit.k]=m[0]==="+"?"+":/\d/.test(m[0])?null:"-"; if(out.pm[hit.k]) out.n++; } }
+      else if(/\d/.test(m[0])&&out.v[hit.k]==null){ out.v[hit.k]=m[0]; out.n++; }
+    }
+  });
+  return out;
+}
+function pasteBox(){
+  var m=h("div",{class:"modal"}), box=h("div",{class:"box"}); m.appendChild(box);
+  var ta=h("textarea",{class:"t",rows:"8",placeholder:"アーミックスで前回の「心臓エコー検査」を開き、表をなぞって選択 → コピー → ここに貼り付け"});
+  var dt=h("input",{class:"t",type:"date"}), res=h("div");
+  function prev(){ var r=parsePaste(ta.value); if(r.date&&!dt.value) dt.value=r.date;
+    res.innerHTML=""; res.appendChild(h("div",{class:"msg "+(r.n?"ok":"am"),style:"margin-top:8px",text:r.n?"読み取れた項目："+r.n+"件":"まだ読み取れる項目がありません"})); return r; }
+  ta.addEventListener("input",prev);
+  box.appendChild(h("p",null,h("b",{text:"前回の結果を貼り付け"})));
+  box.appendChild(ta); box.appendChild(h("label",{class:"f",text:"前回の検査日"})); box.appendChild(dt); box.appendChild(res);
+  box.appendChild(h("div",{class:"btns",style:"margin-top:10px"}, h("button",{text:"キャンセル",onclick:function(){ m.remove(); }}),
+    h("button",{class:"danger",style:"background:var(--mint);border-color:var(--mint)",text:"前回として使う",onclick:function(){
+      var r=prev(); if(!r.n) return; usePrev({date:dt.value||r.date||"", v:r.v, pm:r.pm, src:"貼り付け"}); m.remove(); }})));
+  m.addEventListener("click",function(e){ if(e.target===m) m.remove(); });
+  document.body.appendChild(m); setTimeout(function(){ ta.focus(); },50);
+}
+function prevCard(){
+  var pv=S.prev, items=prevList.no===S.pt.no?prevList.items:[];
+  var c=h("div",{class:"card"}, h("h2",null,h("span",{class:"sp",text:"前回の結果（報告用紙に並べて表示）"}),
+    h("button",{class:"mini",text:"📋 アーミックスから貼り付け",onclick:pasteBox})));
+  if(!S.pt.no) c.appendChild(h("p",{class:"hint",style:"margin:0",text:"カルテ番号を入れると、"+(ECHO_API?"ドライブに保存した":"この端末に残した")+"前回の結果を自動で読み込みます。"}));
+  else if(prevList.state==="loading") c.appendChild(h("p",{class:"hint",style:"margin:0",text:"ドライブから前回の結果を探しています…"}));
+  if(prevList.state==="err") c.appendChild(h("div",{class:"msg am",text:"ドライブに接続できませんでした"+(prevList.err?"（"+prevList.err+"）":"")+"。貼り付けか手入力で入れられます。"}));
+  if(items.length){
+    c.appendChild(h("label",{class:"f",text:"保存されている結果（押すと前回として使います）"}));
+    c.appendChild(h("div",{class:"chips"}, items.map(function(r){ var on=hasPrev()&&pv.date===r.date;
+      return h("button",{class:on?"on":"",text:(on?"✓ ":"")+sdate(r.date)+"（"+r.src+"）",onclick:function(){ usePrev(r); }}); })));
+  } else if(S.pt.no&&prevList.state==="done") c.appendChild(h("p",{class:"hint",style:"margin:0",text:"このカルテ番号の保存された結果はありません。アーミックスから貼り付けるか、下で手入力できます。"}));
+  if(hasPrev()){
+    var n=Object.keys(pv.v).filter(function(k){ return isNum(pv.v[k]); }).length+Object.keys(pv.pm).filter(function(k){ return pv.pm[k]; }).length;
+    c.appendChild(h("div",{class:"msg ok",style:"margin-top:8px"}, "前回："+sdate(pv.date)+"（"+(pv.src||"")+"、"+n+"項目）を報告用紙に並べます。 ",
+      h("button",{class:"mini",text:"外す",onclick:function(){ S.prev=blankPrev(); persist(); refreshPrev(); }})));
+  }
+  /* 手入力・確認 */
+  var det=h("details",null,h("summary",{style:"font-size:13px;font-weight:700;color:var(--sub);cursor:pointer;margin-top:6px",text:"前回の値を手で入れる・直す"}));
+  var dIn=h("input",{class:"t",type:"date"}); dIn.value=pv.date||"";
+  dIn.addEventListener("input",function(){ pv.date=dIn.value; if(!pv.src) pv.src="手入力"; persist(); });
+  det.appendChild(h("label",{class:"f",text:"前回の検査日"})); det.appendChild(dIn);
+  var g=h("div",{class:"grid",style:"margin-top:8px"});
+  ["bw","la","ao","laao","ivsd","lvidd","lvpwd","lvids","fs","aov","pav","e","a","mrv","trv"].forEach(function(k){
+    var f=NUMS[k], el=h("input",{type:"text",inputmode:"decimal"}); el.value=pv.v[k]!=null?pv.v[k]:"";
+    el.addEventListener("input",function(){ pv.v[k]=toHalf(el.value); if(!pv.src) pv.src="手入力"; persist(); });
+    g.appendChild(h("div",{class:"num"},h("div",{class:"nl"},f.l),h("div",{class:"in"},el,f.u?h("span",{class:"u",text:f.u}):null)));
+  });
+  det.appendChild(g);
+  var pg2=h("div",{class:"pms",style:"margin-top:8px"});
+  PMS.forEach(function(q){ var v=pv.pm[q.k];
+    pg2.appendChild(h("div",{class:"pm"},h("div",{class:"lb"},q.l),h("div",{class:"b"},
+      h("button",{class:"p"+(v==="+"?" on":""),text:"＋",onclick:function(){ pv.pm[q.k]=v==="+"?"":"+"; if(!pv.src) pv.src="手入力"; persist(); refreshPrev(); }}),
+      h("button",{class:"m"+(v==="-"?" on":""),text:"−",onclick:function(){ pv.pm[q.k]=v==="-"?"":"-"; if(!pv.src) pv.src="手入力"; persist(); refreshPrev(); }})))); });
+  det.appendChild(pg2);
+  if(window._prevOpen) det.open=true;
+  det.addEventListener("toggle",function(){ window._prevOpen=det.open; });
+  c.appendChild(det);
+  return c;
 }
 
 /* ===================================================================
-   ② 計測（今回／前回／前々回を同じ画面で）
+   入力（1画面）
    =================================================================== */
 var live=[];
 function refreshLive(){ live.forEach(function(w){ w._upd(); }); }
-function numField(slot, f){
+function numBox(k, opt){
+  opt=opt||{};
+  var f=NUMS[k], calc=k==="laao"||k==="fs"||k==="lviddn";
   var j=h("div",{class:"judge"}), box=h("div",{class:"in"}), el=h("input",{type:"text",inputmode:"decimal"});
-  function shown(){ if(f.calc){ var x=val(slot,f.k); return x==null?"":fmt(f.k,x); } return slot.v[f.k]||""; }
-  function isAuto(){ if(!f.calc) return false; if(f.k==="lviddn") return S.pt.sp==="dog"&&isNum(slot.v.lvidd)&&isNum(slot.v.bw);
-    if(f.k==="ea") return isNum(slot.v.e)&&isNum(slot.v.a); if(slot.man[f.k]) return false;
-    if(f.k==="laao") return isNum(slot.v.la)&&isNum(slot.v.ao); if(f.k==="fs") return isNum(slot.v.lvidd)&&isNum(slot.v.lvids); return false; }
+  function auto(){ if(k==="laao") return !S.man.laao&&isNum(S.v.la)&&isNum(S.v.ao); if(k==="fs") return !S.man.fs&&isNum(S.v.lvidd)&&isNum(S.v.lvids); if(k==="lviddn") return true; return false; }
+  function shown(){ if(calc){ var x=val(k); return x==null?(S.v[k]||""):fmt(k,x); } return S.v[k]||""; }
   el.value=shown();
   function upd(){
-    var x=val(slot,f.k), z=slot===S.cur?zone(f.k,x):null, auto=isAuto();
-    box.className="in"+(f.calc&&auto?" calc":"")+(z&&z!=="n"?" "+z:"");
-    el.readOnly=auto&&(f.k==="lviddn"||f.k==="ea");
-    var t=[];
-    if(z) t.push(z==="b"?"基準外":z==="w"?"境目":"基準内");
-    var r=refText(f.k); if(r&&slot===S.cur) t.push("基準 "+r);
-    if(f.pg&&x!=null) t.push("PG "+pg(x).toFixed(1)+" mmHg");
-    if(f.calc&&auto) t.push("自動");
+    var x=val(k), z=zone(k,x), t=[];
+    box.className="in"+(calc&&auto()?" calc":"")+(z&&z!=="n"?" "+z:"");
+    el.readOnly=k==="lviddn";
+    if(z) t.push(z==="b"?"目安を超えています":z==="w"?"境目":"目安内");
+    if(refText(k)) t.push("目安 "+refText(k));
+    if(/流速|逆流速/.test(f.l)&&x!=null) t.push("PG "+pg(x).toFixed(1)+" mmHg");
+    if(calc&&auto()&&x!=null) t.push("自動");
+    if(k==="lviddn"&&x==null) t.push("体重と LVIDd から自動");
     j.className="judge"+(z?" "+z:""); j.textContent=t.join(" / ");
   }
   el.addEventListener("input",function(){
     var x=toHalf(el.value);
-    if(f.calc){ slot.v[f.k]=x; slot.man[f.k]=x!==""; } else slot.v[f.k]=x;
-    if(f.k==="lvids") slot.man.fs=false;
-    if(f.k==="la"||f.k==="ao") slot.man.laao=false;
+    S.v[k]=x; if(calc) S.man[k]=x!=="";
+    if(k==="lvids") S.man.fs=false;
+    if(k==="la"||k==="ao") S.man.laao=false;
     persist(); refreshLive();
   });
   box.appendChild(el); if(f.u) box.appendChild(h("span",{class:"u",text:f.u}));
-  var w=h("div",{class:"num"}, h("div",{class:"nl"}, f.l, f.calc?h("small",{text:f.k==="laao"?"（LA÷Ao）":f.k==="fs"?"（LVIDsから）":f.k==="lviddn"?"（犬・体重補正）":""}):null), box, j);
+  var w=h("div",{class:"num"}, h("div",{class:"nl"}, opt.label||f.l, opt.small?h("small",{text:" "+opt.small}):null), box, j);
   w._upd=function(){ if(document.activeElement!==el) el.value=shown(); upd(); };
   upd(); live.push(w);
   return w;
 }
-function pmRow(slot, p){
-  var v=slot.pm[p.k];
+function pmRow(p){
+  var v=S.pm[p.k];
   return h("div",{class:"pm"},
     h("div",{class:"lb"}, p.l, p.s?h("small",{text:p.s}):null),
     h("div",{class:"b"},
-      h("button",{class:"p"+(v==="+"?" on":""),text:"＋",onclick:function(){ slot.pm[p.k]=(v==="+"?"":"+"); persist(); render(true); }}),
-      h("button",{class:"m"+(v==="-"?" on":""),text:"−",onclick:function(){ slot.pm[p.k]=(v==="-"?"":"-"); persist(); render(true); }})));
+      h("button",{class:"p"+(v==="+"?" on":""),text:"＋",onclick:function(){ S.pm[p.k]=(v==="+"?"":"+"); persist(); render(true); }}),
+      h("button",{class:"m"+(v==="-"?" on":""),text:"−",onclick:function(){ S.pm[p.k]=(v==="-"?"":"-"); persist(); render(true); }})));
 }
-function pasteBox(slot){
-  modal(function(box,close){
-    var ta=h("textarea",{class:"t",rows:"9",placeholder:"アーミックスの検査画面を選択してコピーしたもの、またはClaudeが返した「項目: 値」の一覧を貼り付け"});
-    var res=h("div");
-    box.appendChild(h("p",null, h("b",{text:(slot===S.cur?"今回":slot===S.p1?"前回":"前々回")+"の値を貼り付け"})));
-    box.appendChild(ta); box.appendChild(res);
-    function preview(){
-      var r=parsePaste(ta.value), names=[];
-      Object.keys(r.v).forEach(function(k){ names.push(fieldOf(k).l+" "+r.v[k]); });
-      Object.keys(r.pm).forEach(function(k){ names.push(pmOf(k).l+" "+(r.pm[k]==="+"?"＋":"−")); });
-      res.innerHTML="";
-      res.appendChild(h("div",{class:"msg "+(r.n?"ok":"am"),style:"margin-top:8px"}, r.n?("読み取れた項目（"+r.n+"）："+names.join("、")+(r.date?"／日付 "+r.date:"")+(r.find?"／所見あり":"")):"まだ読み取れる項目がありません"));
-      return r;
-    }
-    ta.addEventListener("input",preview);
-    box.appendChild(h("div",{class:"btns"}, h("button",{text:"キャンセル",onclick:close}),
-      h("button",{class:"pri",text:"反映する",onclick:function(){
-        var r=preview(); if(!r.n&&!r.find) return;
-        for(var k in r.v){ slot.v[k]=r.v[k]; if(fieldOf(k).calc) slot.man[k]=true; }
-        for(var q in r.pm) slot.pm[q]=r.pm[q];
-        if(r.date&&(!slot.date||slot!==S.cur)) slot.date=r.date;
-        if(r.find) slot.find=r.find;
-        persist(); close(); render(true);
-      }})));
-    setTimeout(function(){ ta.focus(); },50);
-  });
-}
-function slotOf(k){ return k==="p1"?S.p1:k==="p2"?S.p2:S.cur; }
-function viewEx(){
+function viewIn(){
   live=[];
-  var slot=slotOf(exSlot), isCur=slot===S.cur;
-  var tabs=h("div",{class:"slot"});
-  [["cur","今回"],["p1","前回"],["p2","前々回"]].forEach(function(x){
-    var s=slotOf(x[0]);
-    tabs.appendChild(h("button",{class:exSlot===x[0]?"on":"",text:x[1]+(s.date?"（"+sdate(s.date)+"）":""),onclick:function(){ exSlot=x[0]; render(); }}));
+  var p=S.pt;
+  function inp(key, ph, type, im){
+    var el=h("input",{class:"t",type:type||"text",placeholder:ph||""});
+    if(im) el.setAttribute("inputmode",im);
+    el.value=p[key]||"";
+    el.addEventListener("input",function(){ p[key]=key==="bw"?toHalf(el.value):el.value.trim(); persist(); document.getElementById("who").textContent=whoText(); if(key==="bw") refreshLive(); });
+    if(key==="no"||key==="date") el.addEventListener("change",function(){ fetchPrev(true); });
+    return el;
+  }
+  var ptCard=h("div",{class:"card"}, h("h2",{text:"患者"}),
+    h("div",{class:"pt-grid"},
+      h("div",null,h("label",{class:"f",text:"検査日"}),inp("date","","date")),
+      h("div",null,h("label",{class:"f",text:"カルテ番号"}),inp("no","例：6166-1")),
+      h("div",null,h("label",{class:"f",text:"体重（kg）"}),inp("bw","例：5.2","text","decimal"))),
+    h("label",{class:"f",text:"動物名（飼い主名＋スペース＋ペット名）"}), inp("name","例：ナガネ ポックル"),
+    h("label",{class:"f",text:"動物種"}), seg(SPECIES.map(function(s){ return [s.k,s.l]; }), p.sp, function(k){ if(k){ p.sp=k; persist(); render(true); } }, true),
+    !hasRef()?h("p",{class:"hint",text:"この動物種は信頼できる基準値がほぼないため、判定はせず数値だけを報告用紙に載せます。"}):null,
+    h("label",{class:"f",text:"担当獣医師"}), seg(VETS, p.vet, function(k){ p.vet=k; lsSet("echo_vet",k); persist(); render(true); }, true));
+
+  /* 逆流・所見の ＋／− */
+  var pmGrid=h("div",{class:"pms"});
+  PMS.forEach(function(q){
+    pmGrid.appendChild(pmRow(q));
+    if(q.k==="mr"&&S.pm.mr==="+") pmGrid.appendChild(h("div",{class:"pmsub"}, numBox("mrv",{label:"MR流速"})));
+    if(q.k==="tr"&&S.pm.tr==="+") pmGrid.appendChild(h("div",{class:"pmsub"}, numBox("trv",{label:"三尖弁逆流速"})));
   });
-  var dateIn=h("input",{class:"t",type:"date"}); dateIn.value=slot.date||"";
-  dateIn.addEventListener("input",function(){ slot.date=dateIn.value; persist(); });
-  var top=h("div",{class:"card"},
-    h("h2",null,h("span",{class:"sp",text:"どの回の値か"}), h("button",{class:"mini",text:"📋 貼り付けで入れる",onclick:function(){ pasteBox(slot); }})),
-    tabs,
-    h("label",{class:"f",text:"検査日"}), dateIn,
-    h("p",{class:"hint",text:"アーミックスの検査画面（または前回の報告書）をClaudeに読ませて返ってきた一覧や、アーミックスからコピーした表をそのまま貼り付けられます。手入力でも同じです。"})
-  );
-  var groups=[], cur=null;
-  FIELDS.forEach(function(f){
-    if(f.g){ cur={g:f.g,items:[]}; groups.push(cur); return; }
-    if(f.k==="lviddn"&&S.pt.sp!=="dog") return;
-    cur.items.push(f);
-  });
-  var cards=groups.map(function(g){
-    return h("div",{class:"card"}, h("h2",{text:g.g}), h("div",{class:"grid"}, g.items.map(function(f){ return numField(slot,f); })));
-  });
-  /* 心雑音 */
-  var mur=h("div",{class:"card"}, h("h2",{text:"心雑音（Levine）"}),
-    seg([["0","なし"],["1","1"],["2","2"],["3","3"],["4","4"],["5","5"],["6","6"]], slot.mur.g, function(k){ slot.mur.g=k; persist(); render(true); }, {toggle:true}),
-    slot.mur.g&&slot.mur.g!=="0"?h("div",{style:"margin-top:8px"}, h("label",{class:"f",text:"最強点"}), seg(MUR_SITES, slot.mur.site, function(k){ slot.mur.site=k; persist(); render(true); }, {toggle:true})):null);
-  /* ＋／− */
   var pmCard=h("div",{class:"card"},
-    h("h2",null,h("span",{class:"sp",text:"弁・逆流・短絡（アーミックスの＋／−）"}),
-      h("button",{class:"mini",text:"未入力を全部 −",onclick:function(){ PMS.forEach(function(p){ if(!slot.pm[p.k]) slot.pm[p.k]="-"; }); persist(); render(true); }})),
-    PMS.map(function(p){ return pmRow(slot,p); }));
-  /* 所見 */
-  var ta=h("textarea",{class:"t",rows:"3",placeholder:"例：E、A波一峰化"}); ta.value=slot.find||"";
-  ta.addEventListener("input",function(){ slot.find=ta.value; persist(); });
-  var find=h("div",{class:"card"}, h("h2",{text:"所見"}), ta);
-  return h("div",null, top, isCur?null:h("div",{class:"msg am",text:(exSlot==="p1"?"前回":"前々回")+"の値を入力しています。報告書の推移の表に使います。"}),
-    mur, pmCard, cards, find,
-    h("p",{class:"hint",text:"流速は cm/s（アーミックスと同じ。m/s のときは ×100）。PG＝4V²（簡易ベルヌーイ）。基準・境目はすべて下書き（院長未確認）。"}));
-}
+    h("h2",null,h("span",{class:"sp",text:"逆流・所見（＋／−）"}),
+      h("button",{class:"mini",text:"残りを全部 −",onclick:function(){ PMS.forEach(function(q){ if(!S.pm[q.k]) S.pm[q.k]="-"; }); persist(); render(true); }})),
+    pmGrid);
 
-/* ===================================================================
-   ③ 診断・方針
-   =================================================================== */
-function viewDx(){
-  var d=S.dx, sugDx=suggestDx(), sugSt=suggestStage(), dx=dxOf(d.main);
-  var dxSeg=seg(DXS.map(function(x){ return [x.k, x.l+(x.ab?" "+x.ab:"")]; }), d.main, function(k){ d.main=k; d.stage=""; persist(); render(true); }, {toggle:true, sug:sugDx});
-  var stCard=null;
-  if(dx){
-    var p1=S.p1.stage;
-    stCard=h("div",null,
-      h("label",{class:"f",text:"ステージ（今回）"+(sugSt?"　点線＝数値からの推定（参考）":"")}),
-      seg(dx.st, d.stage, function(k){ d.stage=k; persist(); render(true); }, {toggle:true, sug:sugSt}),
-      h("label",{class:"f",text:"前回のステージ"}),
-      seg(dx.st, p1, function(k){ S.p1.stage=k; persist(); render(true); }, {toggle:true, sm:true}),
-      stageChange()?h("div",{class:"judge "+(stageChange().c==="worse"?"b":"n"),style:"margin-top:6px;font-size:14px",text:"前回比："+stageChange().s}):null,
-      dx.k==="MMVD"?h("p",{class:"hint",text:"推定は ACVIM 2019：MRあり、LA/Ao≥1.6 かつ LVIDDN≥1.7 で B2。C・D は症状で判断するため推定しません。"}):null,
-      dx.k==="HCM"?h("p",{class:"hint",text:"推定は ACVIM 2020：左室壁≥6mm で B、LA/Ao≥1.5（目安・未確認）で B2。C・D は症状で判断。"}):null
-    );
-  }
-  /* 併発疾患 */
-  var co=h("div");
-  COMORB.forEach(function(n){
-    var e=null; d.co.forEach(function(x){ if(x.n===n) e=x; });
-    var row=h("div",{class:"pm"}, h("div",{class:"lb",text:n}),
-      h("div",{class:"seg sm"}, SEV.map(function(s){
-        return h("button",{class:e&&e.sev===s?"on":"",text:s,onclick:function(){
-          if(e&&e.sev===s) d.co=d.co.filter(function(x){ return x!==e; });
-          else if(e) e.sev=s; else d.co.push({n:n,sev:s});
-          persist(); render(true); }});
-      })));
-    co.appendChild(row);
-  });
-  var coOther=h("input",{class:"t",placeholder:"その他（自由入力。例：心房細動 軽度）"}); coOther.value=d.coOther||"";
-  coOther.addEventListener("input",function(){ d.coOther=coOther.value; persist(); });
-  /* シェーマの手動上書き */
-  var fl=schemaFlags(), schSeg=h("div",{class:"chips"});
-  [["la","左心房 拡大"],["lv","左心室 拡大"],["ra","右心房 拡大"],["rv","右心室 拡大"],["mr","僧帽弁 逆流"],["tr","三尖弁 逆流"],["ar","大動脈弁 逆流"]].forEach(function(x){
-    schSeg.appendChild(h("button",{class:fl[x[0]]?"on":"",text:(fl[x[0]]?"✓ ":"")+x[1]+(S.sch[x[0]]!=null?"（手動）":""),onclick:function(){
-      var auto=(function(){ var o=S.sch[x[0]]; delete S.sch[x[0]]; var a=schemaFlags()[x[0]]; if(o!=null) S.sch[x[0]]=o; return a; })();
-      var now=fl[x[0]]?0:1; if(now===auto) delete S.sch[x[0]]; else S.sch[x[0]]=now; persist(); render(true); }}));
-  });
-  var pl=S.plan;
-  return h("div",null,
-    h("div",{class:"card"}, h("h2",{text:"診断名"}), dxSeg,
-      sugDx&&!d.main?h("p",{class:"hint",text:"点線＝計測値からの候補（参考）。タップで確定してください。"}):null, stCard),
-    h("div",{class:"card"}, h("h2",{text:"併発疾患（報告書のステージの下に1行で）"}), co, h("div",{style:"margin-top:8px"},coOther)),
-    h("div",{class:"card"}, h("h2",{text:"心臓の図（自動。押すと手動で切り替え）"}), schSeg,
-      h("p",{class:"hint",text:"左心房＝LA/Ao、左心室＝LVIDDN（犬）、逆流＝＋または Vmax の入力から自動で付きます。右心房・右心室は手動です。"})),
-    h("div",{class:"card"}, h("h2",{text:"治療方針"}),
-      h("label",{class:"f",text:"治療の必要性"}), seg(NEED, pl.need, function(k){ pl.need=k; persist(); render(true); }, {toggle:true}),
-      h("label",{class:"f",text:"今回の対応"}), seg(ACT, pl.act, function(k){ pl.act=k; persist(); render(true); }, {toggle:true}),
-      planSummary()?h("div",{class:"judge n",style:"margin-top:8px;font-size:14px",text:"報告書の表示："+planSummary()}):null),
-    h("div",{class:"card"}, h("h2",{text:"次回検査"}),
-      h("label",{class:"f",text:"いつ"}), seg(WHEN.map(function(w){ return [w[0],w[1]]; }), S.next.when, function(k){ S.next.when=k; persist(); render(true); }, {toggle:true}),
-      nextDate()?h("div",{class:"judge n",style:"margin-top:6px;font-size:14px",text:nextDate()}):null,
-      h("label",{class:"f",text:"何を（複数）"}),
-      h("div",{class:"chips"}, WHAT.map(function(w){ var on=S.next.what.indexOf(w)>=0;
-        return h("button",{class:on?"on":"",text:w,onclick:function(){ if(on) S.next.what=S.next.what.filter(function(x){return x!==w;}); else S.next.what.push(w); persist(); render(true); }}); }))),
-    h("div",{class:"card"}, h("h2",{text:"お家で見てほしいこと（報告書に載せる項目）"}),
-      h("div",{class:"chips"}, HOME.map(function(t,i){ var on=S.home.indexOf(i)>=0;
-        return h("button",{class:on?"on":"",text:t,onclick:function(){ if(on) S.home=S.home.filter(function(x){return x!==i;}); else S.home.push(i); S.home.sort(); persist(); render(true); }}); })),
-      h("p",{class:"hint",text:"文面と「40回」の値は下書きです（院長未確認）。"}))
-  );
-}
-function planSummary(){
-  var n=S.plan.need, a=S.plan.act; if(!n&&!a) return "";
-  if(a==="休薬して確認") return "休薬トライアル（お薬を一度止めて様子を確認）";
-  if(a==="中止") return "お薬を中止";
-  if(n==="不要") return "今は治療の必要なし"+(a&&a!=="変更なし"?"（"+a+"）":"");
-  if(n==="境目") return a==="開始"?"治療を開始（境目）":a&&a!=="変更なし"?"様子を見ながら"+a:"様子見（次回の検査で判断）";
-  if(n==="必要"){ if(!a||a==="変更なし") return "治療継続（お薬は変更なし）"; if(a==="開始") return "治療を開始"; return "治療継続（お薬を"+a+"）"; }
-  return a;
-}
+  var sizeCard=h("div",{class:"card"}, h("h2",{text:"心臓の大きさ・壁（B・Mモード）"}),
+    h("div",{class:"grid"},
+      numBox("la"), numBox("ao"), numBox("laao",{small:"LA÷Ao"}), S.pt.sp==="dog"?numBox("lviddn",{small:"犬"}):h("div"),
+      numBox("ivsd"), numBox("lvidd"), numBox("lvpwd"), numBox("lvids",{small:"FS用"}),
+      numBox("fs",{small:"自動"})));
 
-/* ===================================================================
-   ④ 心臓薬（記録だけ。量の計算はしない：/drug/ の担当）
-   =================================================================== */
-function medEditor(list, opt){
-  opt=opt||{};
-  var wrap=h("div");
-  var ch=opt.changes?medChanges():null;
-  function tagOf(n){ if(!ch) return null; for(var i=0;i<ch.length;i++) if(ch[i].m.n===n&&ch[i].c!=="stop") return ch[i].c; return null; }
-  list.forEach(function(m){
-    var dose=h("input",{placeholder:"量（任意）"}); dose.value=m.dose||"";
-    dose.addEventListener("input",function(){ m.dose=dose.value; persist(); });
-    dose.addEventListener("change",function(){ if(opt.changes) render(true); });
-    var tg=tagOf(m.n);
-    wrap.appendChild(h("div",{class:"med"},
-      h("div",{class:"nm"}, h("small",{text:catOf(m.n)}), m.n, tg?h("span",{class:"tag "+tg,style:"margin-left:6px",text:MC_TXT[tg]}):null),
-      seg(FREQ, m.f, function(k){ m.f=k; persist(); render(true); }, {sm:true}),
-      dose,
-      h("button",{class:"mini x",text:"外す",onclick:function(){ var i=list.indexOf(m); list.splice(i,1); persist(); render(true); }})));
-  });
-  if(ch) ch.filter(function(x){ return x.c==="stop"; }).forEach(function(x){
-    wrap.appendChild(h("div",{class:"med"}, h("div",{class:"nm"}, h("small",{text:catOf(x.m.n)}), h("span",{style:"text-decoration:line-through;color:#8a979c",text:x.m.n})),
-      h("span",{class:"tag stop",text:"中止"}),
-      h("button",{class:"mini",text:"戻す",onclick:function(){ list.push(JSON.parse(JSON.stringify(x.m))); persist(); render(true); }})));
-  });
-  /* 追加 */
-  var sug=MED_SUG[S.dx.main+":"+S.dx.stage]||[];
-  var has=function(n){ return list.some(function(m){ return m.n===n; }); };
-  var add=h("div",{style:"margin-top:10px"});
-  if(opt.changes&&sug.some(function(n){ return !has(n); })){
-    add.appendChild(h("div",{class:"hint",text:"ステージ "+S.dx.stage+" でよく使う薬（候補。自動では選びません）"}));
-    add.appendChild(h("div",{class:"chips",style:"margin-top:4px"}, sug.filter(function(n){ return !has(n); }).map(function(n){
-      return h("button",{class:"sug",text:"＋ "+n,onclick:function(){ list.push({n:n,f:"2",dose:""}); persist(); render(true); }}); })));
-  }
-  var cat=wrap._cat||"";
-  var catSeg=h("div",{class:"chips"});
-  var drugs=h("div",{class:"chips"});
-  MEDS.forEach(function(c){
-    catSeg.appendChild(h("button",{text:c[0],onclick:function(e){
-      Array.prototype.forEach.call(catSeg.children,function(b){ b.classList.remove("on"); }); e.currentTarget.classList.add("on");
-      drugs.innerHTML="";
-      c[1].forEach(function(n){ drugs.appendChild(h("button",{class:has(n)?"on":"",text:(has(n)?"✓ ":"＋ ")+n,onclick:function(){ if(has(n)) return; list.push({n:n,f:"2",dose:""}); persist(); render(true); }})); });
-    }}));
-  });
-  add.appendChild(h("label",{class:"f",text:"薬を追加：カテゴリ → 薬"}));
-  add.appendChild(catSeg); add.appendChild(drugs);
-  wrap.appendChild(add);
-  return wrap;
-}
-function viewMed(){
-  return h("div",null,
-    h("div",{class:"card"}, h("h2",{text:"今回の心臓薬"}),
-      S.p1.meds.length&&!S.cur.meds.length?h("div",{class:"msg am"},"前回の薬が "+S.p1.meds.length+" 種類あります。 ",
-        h("button",{class:"mini",text:"前回の薬をそのまま選ぶ",onclick:function(){ S.cur.meds=JSON.parse(JSON.stringify(S.p1.meds)); persist(); render(true); }})):null,
-      medEditor(S.cur.meds,{changes:true}),
-      h("p",{class:"hint",text:"回数を変えると増量・減量、外すと中止として報告書に印が付きます（新規＝赤／増量＝黄／減量＝青／継続＝灰／中止＝取り消し線）。量の計算はしません。"})),
-    h("div",{class:"card"}, h("h2",{text:"前回の心臓薬"+(S.p1.date?"（"+sdate(S.p1.date)+"）":"")}), medEditor(S.p1.meds)),
-    h("div",{class:"card"}, h("h2",{text:"前々回の心臓薬"+(S.p2.date?"（"+sdate(S.p2.date)+"）":"")}), medEditor(S.p2.meds))
-  );
-}
+  var fusedBtn=h("button",{class:"mini"+(S.fused?" on":""),text:S.fused?"✓ E・A一峰化（A波もE波と同じ値）":"E・A一峰化",onclick:function(){
+    S.fused=!S.fused;
+    if(S.fused&&S.find.indexOf("E、A波一峰化")<0) S.find=(S.find?S.find.replace(/\n?$/,"\n"):"")+"E、A波一峰化";
+    persist(); render(true); }});
+  var eaJ=h("div",{class:"judge"});
+  var flowCard=h("div",{class:"card"}, h("h2",{text:"血流（ドプラ）"}),
+    h("div",{class:"grid"}, numBox("aov"), numBox("pav"), numBox("e"),
+      S.fused?h("div",{class:"num"},h("div",{class:"nl"},"A波"),h("div",{class:"in calc"},h("span",{style:"font-size:13px",text:"一峰化（E波と同じ値）"}))):numBox("a")),
+    h("div",{style:"display:flex;gap:10px;align-items:center;margin-top:8px"}, fusedBtn, eaJ),
+    S.pm.mr!=="+"?h("p",{class:"hint",text:"MR流速は「MR有無」を＋にすると入力欄が出ます（三尖弁逆流速も同じ）。"}):null);
+  live.push({_upd:function(){ var r=ea(); eaJ.textContent=r!=null?"E/A "+r.toFixed(2):""; }});
 
-/* ===================================================================
-   ⑤ 前回・前々回（計測画面の前回タブと同じもの＋取り込み）
-   =================================================================== */
-function viewPrev(){
-  var hist=histFor(S.pt.no);
-  return h("div",null,
-    h("div",{class:"card"}, h("h2",{text:"前回値の取り込み"}),
-      hist?h("div",{class:"msg am"},"この端末に "+sdate(hist.cur.date)+" の記録があります。 ",h("button",{class:"mini",text:"前回として読み込む",onclick:function(){ loadHistory(hist); }})):
-        h("p",{class:"hint",style:"margin-top:0",text:"この端末にこのカルテ番号の記録はありません（印刷した記録だけが端末に残ります）。"}),
-      h("p",{class:"hint",text:"ほかの端末で作った回や、アーミックスにある過去の検査は、「② 計測」で「前回」「前々回」を選んで貼り付けか手入力してください。"}),
-      h("div",{class:"slot",style:"margin-top:10px"},
-        h("button",{text:"前回を入れる",onclick:function(){ exSlot="p1"; go("ex"); }}),
-        h("button",{text:"前々回を入れる",onclick:function(){ exSlot="p2"; go("ex"); }}))),
-    h("div",{class:"card"}, h("h2",{text:"入っている値"}),
-      h("div",{class:"karte",text:["p1","p2"].map(function(k){ var s=slotOf(k), n=Object.keys(s.v).filter(function(x){ return isNum(s.v[x]); }).length+Object.keys(s.pm).filter(function(x){ return s.pm[x]; }).length;
-        return (k==="p1"?"前回":"前々回")+"："+(s.date?sdate(s.date):"日付なし")+"／計測 "+n+" 項目／薬 "+s.meds.length+" 種類"+(k==="p1"&&s.stage?"／ステージ "+s.stage:""); }).join("\n")}),
-      h("button",{class:"bigbtn",style:"border-color:var(--warn);color:var(--warn)",text:"前回・前々回を空にする",onclick:function(){ confirmBox("前回・前々回の値と薬を消します。","消す",function(){ S.p1=blankSlot(); S.p2=blankSlot(); persist(); render(); }); }}))
-  );
-}
+  var ta=h("textarea",{class:"t",rows:"2",placeholder:"例：E、A波一峰化（アーミックスの検査所見に入ります）"}); ta.value=S.find||"";
+  ta.addEventListener("input",function(){ S.find=ta.value; persist(); });
+  var chips=h("div",{class:"chips"});
+  FIND_CHIPS.forEach(function(c){ chips.appendChild(h("button",{text:c,onclick:function(){ S.find=(S.find?S.find.replace(/\n?$/,"\n"):"")+c; ta.value=S.find; persist(); }})); });
+  var findCard=h("div",{class:"card"}, h("h2",{text:"検査所見"}), chips, ta);
 
-/* ===================================================================
-   心臓シェーマ（院長Claude作成の決定版 SVG。引き継ぎ §7 をそのまま使用）
-   =================================================================== */
+  /* 任意（報告用紙に載せたいときだけ） */
+  var cm=h("textarea",{class:"t",rows:"3",placeholder:"例：前回と比べて大きな変化はありません。今のお薬を続けましょう。"}); cm.value=S.comment||"";
+  cm.addEventListener("input",function(){ S.comment=cm.value; persist(); });
+  var opt=h("details",{class:"opt"},
+    h("summary",{text:"任意：獣医師からのコメント・診断名・次回検査・心雑音"}),
+    h("label",{class:"f",text:"獣医師からのコメント（飼い主向け）"}), cm,
+    h("label",{class:"f",text:"診断名"}), seg(DXS, S.dx, function(k){ S.dx=k; persist(); render(true); }, true),
+    S.dx&&/MMVD|HCM/.test(S.dx)?h("div",null,h("label",{class:"f",text:"ステージ"}), seg(STAGES, S.stage, function(k){ S.stage=k; persist(); render(true); }, true)):null,
+    h("label",{class:"f",text:"次回の検査"}), seg(WHEN.map(function(w){ return [w[0],w[1]]; }), S.next, function(k){ S.next=k; persist(); render(true); }, true),
+    h("label",{class:"f",text:"心雑音（Levine）"}), seg([["0","なし"],["1","1"],["2","2"],["3","3"],["4","4"],["5","5"],["6","6"]], S.mur.g, function(k){ S.mur.g=k; persist(); render(true); }, true));
+  if(S.comment||S.dx||S.next||S.mur.g) opt.open=true;
+  refreshLive();
+  return h("div",null, ptCard, h("div",{id:"prevcard"},prevCard()), pmCard, sizeCard, flowCard, findCard, opt,
+    h("p",{class:"hint",text:"流速は cm/sec（アーミックスと同じ）。判定の目安はすべて下書き（院長未確認）：犬 LA/Ao 1.6・LVIDDN 1.7（ACVIM 2019）、猫 壁 6mm（ACVIM 2020）ほか。"}));
+}
+function whoText(){ return [S.pt.no,S.pt.name].filter(Boolean).join(" "); }
+
 function heartSVG(S0){
   var O={ra:[265,220,1.22],la:[415,205,1.22],rv:[268,246,1.15],lv:[397,246,1.12]};
   function tf(k){ var o=O[k], sc=S0[k]?o[2]:1; return 'transform="translate('+o[0]+' '+o[1]+') scale('+sc+') translate('+(-o[0])+' '+(-o[1])+')"'; }
@@ -927,7 +658,7 @@ function heartSVG(S0){
 '<g stroke-linecap="round" fill="none"'+disp("mr")+'><path d="M406 256 L406 170 M402 256 L382 184 M410 256 L432 184" stroke="#FFFFFF" stroke-width="8"/><path d="M406 256 L406 170" stroke="#3C3489" stroke-width="4" marker-end="url(#arrow)"/><path d="M402 256 L382 184 M410 256 L432 184" stroke="#3C3489" stroke-width="2.5" marker-end="url(#arrow)"/></g>'+
 '<g stroke-linecap="round" fill="none"'+disp("tr")+'><path d="M268 256 L268 166 M264 256 L246 178 M272 256 L292 178" stroke="#FFFFFF" stroke-width="8"/><path d="M268 256 L268 166" stroke="#3C3489" stroke-width="4" marker-end="url(#arrow)"/><path d="M264 256 L246 178 M272 256 L292 178" stroke="#3C3489" stroke-width="2.5" marker-end="url(#arrow)"/></g>'+
 '<g stroke-linecap="round" fill="none"'+disp("ar")+'><path d="M346 230 L390 322 M342 232 L364 334" stroke="#FFFFFF" stroke-width="8"/><path d="M346 230 L390 322" stroke="#3C3489" stroke-width="4" marker-end="url(#arrow)"/><path d="M342 232 L364 334" stroke="#3C3489" stroke-width="2.5" marker-end="url(#arrow)"/></g>'+
-'<g font-size="15" font-weight="700" fill="#1f2a2e">'+
+'<g font-size="21" font-weight="700" fill="#1f2a2e">'+
 '<line x1="150" y1="100" x2="244" y2="104" stroke="#888780" stroke-width="0.5" stroke-dasharray="3 2"/><text x="40" y="104">肺動脈</text>'+
 '<line x1="150" y1="166" x2="222" y2="176" stroke="#888780" stroke-width="0.5" stroke-dasharray="3 2"/><text x="40" y="170">右心房<tspan fill="#A32D2D"'+disp("ra")+'> 拡大</tspan></text>'+
 '<line x1="150" y1="236" x2="236" y2="234" stroke="#888780" stroke-width="0.5" stroke-dasharray="3 2"/><text x="40" y="240">三尖弁<tspan fill="#534AB7"'+disp("tr")+'> 逆流</tspan></text>'+
@@ -939,147 +670,71 @@ function heartSVG(S0){
 '</g></svg>';
 }
 
+
 /* ===================================================================
-   報告書 HTML
+   飼い主向け報告用紙（入力から自動。A4縦）
    =================================================================== */
-function bandSVG(k, cur, prev){
-  var r=refOf(k); if(!r) return "";
-  var lim=r.hi!=null?r.hi:r.lo, w=r.w!=null?r.w:(r.hi!=null?r.hi*0.9:r.lo*1.1);
-  var lo=lim*0.5, hi=lim*1.5;
-  [cur,prev].forEach(function(x){ if(x!=null){ if(x<lo) lo=x*0.95; if(x>hi) hi=x*1.05; } });
-  function X(v){ return Math.max(0,Math.min(300,(v-lo)/(hi-lo)*300)); }
-  var segs = r.hi!=null ? [[lo,w,"#cdebe2"],[w,r.hi,"#fbe7b5"],[r.hi,hi,"#f6c6c1"]] : [[lo,r.lo,"#f6c6c1"],[r.lo,w,"#fbe7b5"],[w,hi,"#cdebe2"]];
-  var s='<svg viewBox="0 0 300 16" preserveAspectRatio="none">';
-  segs.forEach(function(g){ s+='<rect x="'+X(g[0])+'" y="4" width="'+Math.max(0,X(g[1])-X(g[0]))+'" height="8" fill="'+g[2]+'"/>'; });
-  if(prev!=null) s+='<rect x="'+(X(prev)-0.6)+'" y="1" width="1.2" height="14" fill="#44535a"/>';
-  if(cur!=null) s+='<rect x="'+(X(cur)-1.8)+'" y="0" width="3.6" height="16" fill="#1f2a2e"/>';
-  return s+'</svg>';
-}
+function judgeMark(z){ return z==="b"?["b","要注意"]:z==="w"?["w","境目"]:z==="n"?["n","範囲内"]:["",""]; }
 function reportHTML(){
-  var p=S.pt, c=S.cur, sp=spOf(p.sp), dx=dxOf(S.dx.main), stc=stageChange();
-  var bw=c.v.bw;
-  /* ---- 左面 ---- */
-  var L='';
-  L+='<div class="r-top"><div class="nm">'+esc(p.name||"　")+'<small>'+esc(sp.l)+(isNum(bw)?'　体重 '+esc(bw)+' kg':'')+'　検査日 '+esc(jdate(c.date))+'</small></div><div class="hosp">心臓の検査結果<small>ポックル動物病院</small></div></div>';
-  L+='<div class="dxrow"><div class="dxbox"><div class="k">診断名</div><div class="dx">'+(dx?esc(dx.l)+(dx.ab?'<small>'+esc(dx.ab)+'</small>':''):'—')+'</div>'+(dx&&dx.ex?'<div class="ex">'+esc(dx.ex)+'</div>':'')+'</div>';
-  if(dx) L+='<div class="stbox"><div class="k">'+(dx.k==="MMVD"||dx.k==="HCM"?"ステージ":"程度")+'</div><div class="st">'+esc(S.dx.stage||"—")+'</div>'+(stc?'<div class="ch '+stc.c+'">前回比 '+esc(stc.s)+'</div>':'')+'</div>';
-  L+='</div>';
-  if(dx&&S.dx.stage){
-    L+='<div class="ladder">'+dx.st.map(function(s){ return '<div class="'+(s===S.dx.stage?"cur":s===S.p1.stage?"prev":"")+'">'+esc(s)+'</div>'; }).join("")+'</div>';
-    L+='<div class="ladder-lab">'+dx.st.map(function(s){ return '<span>'+(s===S.dx.stage?"今回":s===S.p1.stage?"前回":"")+'</span>'; }).join("")+'</div>';
-    var stt=(STAGE_TXT[dx.k]||{})[S.dx.stage]; if(stt) L+='<div style="font-size:8.5pt;margin:-0.5mm 0 1.5mm">'+esc(S.dx.stage)+'：'+esc(stt)+'</div>';
-  }
-  var co=S.dx.co.map(function(x){ return x.n+" "+x.sev; }); if((S.dx.coOther||"").trim()) co.push(S.dx.coOther.trim());
-  if(co.length) L+='<div class="comorb"><b>あわせて見つかったこと</b>'+esc(co.join("｜"))+'</div>';
-  var fl=schemaFlags(), anyMeasured=Object.keys(c.v).some(function(k){ return isNum(c.v[k]); })||Object.keys(c.pm).some(function(k){ return c.pm[k]; });
-  if(anyMeasured) L+='<div class="schema">'+heartSVG(fl)+'</div>';
-  if(S.plan.need||S.plan.act){
-    L+='<div class="sec-t">治療方針</div><div class="plan"><div><div class="k">治療の必要性</div><div class="v">'+esc(S.plan.need||"—")+'</div></div><div><div class="k">今回の対応</div><div class="v">'+esc(S.plan.act||"—")+'</div></div></div>';
-    L+='<div class="plan-sum">→ '+esc(planSummary())+'</div>';
-  }
-  if(S.next.when||S.next.what.length){
-    L+='<div class="sec-t">次回の検査</div><div class="nextx"><b>'+esc(nextDate()||"")+'</b>'+(S.next.what.length?'　'+esc(S.next.what.join("・")):'')+'</div>';
-  }
-  var mc=medChanges();
-  if(mc.length){
-    L+='<div class="sec-t">心臓のお薬</div><div class="medline">'+mc.map(function(x){
-      var t=esc(x.m.n)+(x.m.f?' '+esc(freqTxt(x.m.f)):'');
-      if(x.c==="stop") return '<span class="stop">'+t+'</span><span class="mk same">中止</span>';
-      return '<span>'+t+'<span class="mk '+x.c+'">'+MC_TXT[x.c]+'</span></span>';
-    }).join("")+'</div>';
-  }
-  if(S.home.length){
-    L+='<div class="watch"><b>お家で見てほしいこと</b>　次のようなときは、早めに病院へご連絡ください<ul>'+S.home.map(function(i){ return '<li>'+esc(HOME[i])+'</li>'; }).join("")+'</ul></div>';
-  }
-  L+='<div class="foot-l"><span>ご不明な点はお気軽にお尋ねください</span><span>ポックル動物病院</span></div>';
-
-  /* ---- 右面 ---- */
-  var R='';
-  var mur=c.mur.g, pmur=S.p1.mur&&S.p1.mur.g;
-  function murTxt(m){ if(!m||!m.g) return "—"; if(m.g==="0") return "なし"; return "Levine "+m.g+"/6"+(m.site?" "+m.site:""); }
-  R+='<div class="rh"><div class="t">心臓検査データ<small>'+esc(p.no?"カルテ "+p.no+"　":"")+esc(p.name||"")+'　'+esc(sp.l)+'　'+esc(sdate(c.date))+(p.vet?'　担当 '+esc(p.vet):'')+'</small></div>'+
-     '<div class="mur">心雑音 <b>'+esc(murTxt(c.mur))+'</b>'+(pmur?'<br>前回 '+esc(murTxt(S.p1.mur)):'')+'</div></div>';
-  var bands=BAND_KEYS.filter(function(k){ return refOf(k)&&val(c,k)!=null&&!(k==="lviddn"&&p.sp!=="dog"); });
-  if(bands.length){
-    R+='<div class="bands">'+bands.map(function(k){ var x=val(c,k), pv=val(S.p1,k), z=zone(k,x);
-      return '<div class="band"><div class="bl">'+esc(fieldOf(k).l)+'</div><div class="bv"><b style="color:'+(z==="b"?"#b0261a":z==="w"?"#8a5a00":"#1f2a2e")+'">'+fmt(k,x)+'</b>'+(pv!=null?' <span style="color:#6b7a80">('+fmt(k,pv)+')</span>':'')+'</div>'+bandSVG(k,x,pv)+'</div>'; }).join("")+
-      '<div style="font-size:6.3pt;color:#6b7a80;text-align:right">緑＝正常／黄＝境目／赤＝治療域　太線＝今回・細線＝前回　（基準・境目は下書き）</div></div>';
-  }
-  /* 推移の表（測った項目だけ） */
-  var rows='', grp='';
-  var hasP1=!!S.p1.date||Object.keys(S.p1.v).length, hasP2=!!S.p2.date||Object.keys(S.p2.v).length;
-  FIELDS.forEach(function(f){
-    if(f.g){ grp=f.g; return; }
-    if(f.k==="lviddn"&&p.sp!=="dog"&&val(c,"lviddn")==null) return;
-    var a=val(c,f.k), b=val(S.p1,f.k), z=val(S.p2,f.k);
-    if(a==null&&b==null&&z==null) return;
-    if(a==null) return;   /* 今回測っていない項目は出さない */
-    if(grp){ rows+='<tr class="grp"><td colspan="6">'+esc(grp)+'</td></tr>'; grp=''; }
-    var chg=change(f.k,a,b), worse=chg&&chg.c==="worse";
-    var extra=f.pg?' <span style="color:#6b7a80;font-weight:400">PG '+pg(a).toFixed(0)+'</span>':'';
-    rows+='<tr class="'+(f.key?"key ":"")+(worse?"worse":"")+'"><td>'+esc(f.l)+(f.u?' <span style="color:#8a979c;font-weight:400">'+esc(f.u)+'</span>':'')+'</td>'+
-      '<td class="cur">'+fmt(f.k,a)+extra+'</td><td>'+(b!=null?fmt(f.k,b):"")+'</td>'+(hasP2?'<td>'+(z!=null?fmt(f.k,z):"")+'</td>':'')+
-      '<td class="chg" style="color:'+(chg?(chg.c==="worse"?"#b0261a":chg.c==="better"?"#2c6fb7":"#6b7a80"):"#6b7a80")+'">'+(chg?chg.s:"")+'</td><td class="ref">'+esc(refText(f.k))+'</td></tr>';
+  var p=S.pt, H='';
+  H+='<div class="r-top"><div class="tt">心臓エコー検査の結果<small>ECHOCARDIOGRAPHY REPORT</small></div><div class="hosp">ポックル動物病院</div></div>';
+  H+='<div class="r-pt"><div><span class="k">お名前</span><span class="v">'+esc(p.name||"　")+'</span></div><div><span class="k">動物種</span><span class="v">'+esc(spLabel())+'</span></div>'+
+     '<div><span class="k">体重</span><span class="v">'+(isNum(p.bw)?esc(p.bw)+' kg':'—')+'</span></div><div><span class="k">検査日</span><span class="v">'+esc(jdate(p.date))+'</span></div></div>';
+  /* わかったこと＋図 */
+  var fd=ownerFindings(), body='';
+  if(!measuredAny()) body='<div class="okbox" style="background:#f5f7f8;color:#6b7a80">（検査結果を入力すると、ここに自動で表示されます）</div>';
+  else if(!fd.length) body='<ul class="find"><li class="ok"><b>大きな異常は見つかりませんでした</b><span>心臓の大きさ・動き・血液の流れは、今回の検査では目安の範囲でした。</span></li></ul>';
+  else body='<ul class="find">'+fd.map(function(x){ return '<li class="'+x.c+'"><b>'+esc(x.t)+'</b><span>'+esc(x.s)+'</span></li>'; }).join("")+'</ul>';
+  if(S.dx) body='<div style="margin-bottom:2.5mm;font-size:10pt"><span style="color:#6b7a80;font-size:8.5pt;font-weight:700">診断名　</span><b style="font-size:13pt">'+esc(S.dx)+'</b>'+(S.stage?'　<span style="border:0.5mm solid #1f2a2e;border-radius:1.5mm;padding:0 2mm;font-weight:900;font-size:12pt">ステージ '+esc(S.stage)+'</span>':'')+'</div>'+body;
+  H+='<div class="sec-t">検査でわかったこと</div><div class="r-sum"><div class="txt">'+body+'</div>'+(measuredAny()?'<div class="fig">'+heartSVG(schemaFlags())+'</div>':'')+'</div>';
+  /* 結果の表 */
+  var rows=[], HP=hasPrev();
+  ["laao","lviddn","ivsd","lvpwd","lvidd","lvids","fs","aov","pav","e","a","mrv","trv"].forEach(function(k){
+    var x=val(k); if(x==null) return;
+    var z=hasRef()?zone(k,x):null, jm=judgeMark(z), f=NUMS[k];
+    var pv=HP?val(k,S.prev):null, ch=change(k,x,pv);
+    rows.push('<tr><td>'+esc(f.own)+' <small>'+esc(f.l)+'</small></td><td class="v">'+fmt(k,x)+(f.u?' <small>'+esc(f.u.replace("cm/sec","cm/秒"))+'</small>':'')+'</td>'+
+      (HP?'<td class="v pv">'+(pv!=null?fmt(k,pv):'—')+'</td><td class="ch '+(ch?ch.c:"")+'">'+(ch?ch.t:"")+'</td>':'')+
+      '<td class="ref">'+esc(hasRef()?refText(k):"")+'</td><td class="j '+jm[0]+'">'+jm[1]+'</td></tr>');
   });
-  var pos=[], neg=[];
-  PMS.forEach(function(q){
-    var a=c.pm[q.k]; if(!a) return;
-    var nm=q.l.replace(/の有無|有無/,"");
-    if(a==="+"){ var isNew=hasP1&&S.p1.pm[q.k]!=="+"; pos.push('<span style="'+(isNew?'background:#fde2e0;':'')+'">'+esc(nm)+(isNew?' <b style="color:#b0261a">新</b>':'')+'</span>'); }
-    else neg.push(esc(nm));
-  });
-  var pmLine=(pos.length?'<div><b style="color:#b0261a">＋</b> '+pos.join("、")+'</div>':'')+(neg.length?'<div style="color:#6b7a80"><b>−</b> '+neg.join("、")+'</div>':'');
-  if(rows||pmLine){
-    R+='<div class="sec-t" style="margin-top:1mm">推移</div><table class="tr"><thead><tr><th>項目</th><th>今回 '+esc(sdate(c.date))+'</th><th>前回 '+esc(sdate(S.p1.date))+'</th>'+(hasP2?'<th>前々回 '+esc(sdate(S.p2.date))+'</th>':'')+'<th style="text-align:center">変化</th><th>基準</th></tr></thead><tbody>'+rows+'</tbody></table>';
-    if(pmLine) R+='<div style="font-size:7.6pt;margin-top:0.8mm;line-height:1.3">'+pmLine+'</div>';
-    R+='<div style="font-size:6.3pt;color:#6b7a80;margin-top:0.5mm">▲悪化方向 ▼改善方向 →変化なし（±5%以内）↑↓向きなし　赤行＝悪化・新規　青線＝重要項目　PG＝4V²（mmHg）　'+(sp.ref==="none"?"この動物種は参考値なし":"基準は下書き（院長未確認）")+'</div>';
+  var pmRows=[];
+  PMS.forEach(function(q){ var v=S.pm[q.k]; if(!v) return;
+    var pv=S.prev.pm[q.k];
+    pmRows.push('<div class="pmc'+(v==="+"?" on":"")+'"><span>'+esc(q.ol)+'</span><b>'+(v==="+"?"あり":"なし")+'</b>'+(HP?'<small>前回 '+(pv==="+"?"あり":pv==="-"?"なし":"—")+'</small>':'')+'</div>'); });
+  if(pmRows.length) H+='<div class="sec-t">弁の逆流など</div><div class="pmg">'+pmRows.join("")+'</div>';
+  if(rows.length) H+='<div class="sec-t">検査の数値</div><table class="rt"><thead><tr><th>項目</th><th style="text-align:right">今回</th>'+(HP?'<th style="text-align:right">前回 '+esc(sdate(S.prev.date))+'</th><th style="text-align:center">前回から</th>':'')+'<th>目安</th><th style="text-align:center">判定</th></tr></thead><tbody>'+rows.join("")+'</tbody></table>';
+  /* コメント・次回 */
+  var com=(S.comment||"").trim();
+  if(com) H+='<div class="sec-t">獣医師より</div><div class="cbox">'+esc(com)+'</div>';
+  var nx=nextText(), mur=S.mur.g;
+  if(nx||mur||p.vet){
+    H+='<div class="nx">'+(nx?'<div><span class="k">次回の検査</span><span class="v">'+esc(nx)+'</span></div>':'')+
+      (mur?'<div><span class="k">心雑音</span><span class="v">'+(mur==="0"?"なし":"あり（6段階中 "+esc(mur)+"）")+'</span></div>':'')+
+      (p.vet?'<div style="flex:0.6"><span class="k">担当獣医師</span><span class="v">'+esc(p.vet)+'</span></div>':'')+'</div>';
   }
-  /* 心臓薬の経過 */
-  var names=[]; [S.p2.meds,S.p1.meds,c.meds].forEach(function(l){ l.forEach(function(m){ if(names.indexOf(m.n)<0) names.push(m.n); }); });
-  if(names.length){
-    function cell(list,n){ var m=null; list.forEach(function(x){ if(x.n===n) m=x; }); return m?esc(freqTxt(m.f)+(m.dose?" "+m.dose:"")):"—"; }
-    var mc2={}; mc.forEach(function(x){ mc2[x.m.n]=x.c; });
-    R+='<div class="sec-t">心臓薬の経過</div><table class="mh"><thead><tr><th>薬</th>'+(hasP2?'<th>前々回</th>':'')+'<th>前回</th><th>今回</th><th></th></tr></thead><tbody>'+
-      names.map(function(n){ var cc=mc2[n]; return '<tr><td><span class="c">'+esc(catOf(n))+'</span>'+esc(n)+'</td>'+(hasP2?'<td>'+cell(S.p2.meds,n)+'</td>':'')+'<td>'+cell(S.p1.meds,n)+'</td><td><b>'+cell(c.meds,n)+'</b></td><td>'+(cc?'<span class="mk '+(cc==="stop"?"same":cc)+'">'+MC_TXT[cc]+'</span>':'')+'</td></tr>'; }).join("")+'</tbody></table>';
-  }
-  R+='<div class="sec-t">所見</div><div class="findbox">'+esc((c.find||"").trim())+'</div>';
-  R+='<div class="sign"><div><span>担当</span>'+esc(p.vet||"")+'</div><div><span>確認者</span></div></div>';
-  R+='<div class="foot-l" style="left:9mm"><span>判定・ステージ推定は参考。最終判断は獣医師</span><span>ポックル動物病院</span></div>';
-  return '<div class="sheet"><div class="half l">'+L+'</div><div class="half r">'+R+'</div></div>';
+  H+='<div style="font-size:8.5pt;border:0.4mm solid #c0392b;border-radius:2mm;padding:2mm 3.5mm;margin-top:2mm"><b style="color:#b0261a">こんなときはご連絡ください</b>　寝ているときの呼吸が速い（1分間に40回以上）・咳が増えた・ふらつく／倒れる・舌の色が紫っぽい</div>';
+  H+='<div class="r-foot"><span>「目安」「判定」は一般的な基準による参考です。詳しくは獣医師にお尋ねください。</span><span>ポックル動物病院</span></div>';
+  return '<div class="sheet">'+H+'</div>';
 }
-
-/* ===================================================================
-   ⑥ 報告書
-   =================================================================== */
-function viewOut(){
-  var html=reportHTML();
-  var warn=[];
-  if(!S.pt.name) warn.push("動物名"); if(!S.pt.no) warn.push("カルテ番号"); if(!S.dx.main) warn.push("診断名"); if(S.dx.main&&!S.dx.stage) warn.push("ステージ");
-  var wrap=h("div",{class:"prevwrap"}), inner=h("div",{class:"prevscale",html:html});
+function viewRep(){
+  var wrap=h("div",{class:"prevwrap"}), inner=h("div",{class:"prevscale",html:reportHTML()});
   wrap.appendChild(inner);
   setTimeout(function(){
     var sh=inner.firstChild; if(!sh) return;
     var sc=Math.min(1,(wrap.clientWidth-24)/sh.offsetWidth);
     inner.style.transform="scale("+sc+")"; inner.style.height=(sh.offsetHeight*sc)+"px"; inner.style.width=(sh.offsetWidth*sc)+"px";
-    var over=[];
-    Array.prototype.forEach.call(sh.querySelectorAll(".half"),function(hf,i){ if(hf.scrollHeight>hf.clientHeight+2) over.push(i?"右面（データ）":"左面（飼い主向け）"); });
-    if(over.length){ ovMsg.textContent=over.join("・")+"が用紙からはみ出しています。項目を減らすか、所見を短くしてください。"; ovMsg.classList.remove("hide"); }
   },30);
-  var ovMsg=h("div",{class:"msg ng hide"});
-  return h("div",null,
-    warn.length?h("div",{class:"msg am",text:"未入力："+warn.join("・")}):null, ovMsg,
-    wrap,
-    h("p",{class:"hint",text:"A4横で印刷し、印刷面を内側にして中央で二つ折り（左面＝飼い主向け、右面＝獣医師向けデータ）。印刷設定：用紙 A4・横／余白 なし／倍率 100%／背景のグラフィックを印刷 ON。印刷すると、この記録が次回の「前回」としてこの端末に残ります。"})
-  );
+  setTimeout(function(){ var sh=inner.firstChild; if(sh&&sh.scrollHeight>sh.clientHeight+2) ov.classList.remove("hide"); },400);
+  var ov=h("div",{class:"msg am hide",text:"用紙からはみ出しています。コメントを短くしてください。"});
+  var warn=[]; if(!S.pt.name) warn.push("動物名");
+  return h("div",null, warn.length?h("div",{class:"msg am",text:"未入力："+warn.join("・")}):null,
+    saveState.t?h("div",{class:"msg "+(/できません/.test(saveState.t)?"am":"ok"),text:saveState.t}):null, ov, wrap,
+    h("p",{class:"hint",text:"入力した内容から自動で作っています。印刷すると結果が"+(ECHO_API?"ドライブ":"この端末")+"に保存され、次回「前回の結果」として読み込めます。印刷設定：A4・縦／余白なし／倍率100%／背景のグラフィックを印刷 ON。"}));
 }
-function doPrint(){
-  saveHistory();
-  var pr=document.getElementById("print"); pr.innerHTML=reportHTML();
-  setTimeout(function(){ window.print(); },50);
-}
+function doPrint(){ saveDrive(function(){ if(view==="rep") render(true); }); document.getElementById("print").innerHTML=reportHTML(); setTimeout(function(){ window.print(); },50); }
 
 /* ===================================================================
-   アーミックス（同じ並びの転記表）
+   アーミックス順（アーミックスの「心臓エコー検査」と同じ並び）
    =================================================================== */
 var AX=[
   ["L","MR有無","pm","mr"],["L","MR流速","num","mrv","cm/sec",0],["L","僧帽弁閉鎖点の異常","pm","mvc"],["L","SAMの有無","pm","sam"],["L","TRの有無","pm","tr"],["L","その他短絡","pm","shunt"],
@@ -1087,7 +742,7 @@ var AX=[
   ["R","FS","num","fs","%",1],["R","肺動脈流速","num","pav","cm/sec",1],["R","中隔壁の扁平化","pm","flat"],["R","僧帽弁逆流速","num","mrv","cm/sec",1],["R","三尖弁逆流速","num","trv","cm/sec",1],
   ["R","大動脈流速","num","aov","cm/sec",1],["R","左室流入波形E波","num","e","cm/sec",1],["R","左室流入波形A波","num","a","cm/sec",1],["R","ASの有無","pm","as"],["R","ARの有無","pm","ar"]
 ];
-function axVal(r){ var c=S.cur; if(r[2]==="pm"){ var p=c.pm[r[3]]; return p==="+"?"＋":p==="-"?"−":""; } var x=val(c,r[3]); if(x==null) return ""; return r[5]?(+x).toFixed(r[5]):String(Math.round(x*10)/10); }
+function axVal(r){ if(r[2]==="pm"){ var p=S.pm[r[3]]; return p==="+"?"＋":p==="-"?"−":""; } var x=val(r[3]); if(x==null) return ""; return r[5]?(+x).toFixed(r[5]):String(Math.round(x*10)/10); }
 function copyText(t, done){
   function fb(){ var ta=document.createElement("textarea"); ta.value=t; ta.style.position="fixed"; ta.style.opacity="0"; document.body.appendChild(ta); ta.select(); try{ document.execCommand("copy"); }catch(e){} ta.remove(); done&&done(); }
   try{ if(navigator.clipboard&&window.isSecureContext){ navigator.clipboard.writeText(t).then(function(){ done&&done(); }, fb); return; } }catch(e){}
@@ -1103,62 +758,47 @@ function axTable(col){
   });
   return h("table",{class:"am"}, h("thead",null,h("tr",null,h("th",{text:"検査項目"}),h("th",{text:"値"}),h("th",{text:"単位"}),h("th",{text:"参考値"}))), tb);
 }
-function karteText(){
-  var c=S.cur, L=[];
-  L.push("【心臓検査】"+sdate(c.date)+(S.pt.vet?" 担当:"+S.pt.vet:""));
-  var dx=dxOf(S.dx.main); if(dx) L.push("診断："+dx.l+(dx.ab?"("+dx.ab+")":"")+(S.dx.stage?" ステージ"+S.dx.stage:"")+(stageChange()?" 前回比"+stageChange().s:""));
-  if(c.mur.g) L.push("心雑音："+(c.mur.g==="0"?"なし":"Levine "+c.mur.g+"/6"+(c.mur.site?" "+c.mur.site:"")));
-  var pos=[],neg=[]; PMS.forEach(function(q){ if(c.pm[q.k]==="+") pos.push(q.l.replace(/の有無|有無/,"")); else if(c.pm[q.k]==="-") neg.push(q.l.replace(/の有無|有無/,"")); });
-  if(pos.length) L.push("＋："+pos.join("、")); if(neg.length) L.push("−："+neg.join("、"));
-  var nums=[]; FIELDS.forEach(function(f){ if(!f.k) return; var x=val(c,f.k); if(x!=null) nums.push(f.l+" "+fmt(f.k,x)+(f.u?" "+f.u:"")); });
-  if(nums.length) L.push(nums.join(" / "));
-  var co=S.dx.co.map(function(x){ return x.n+" "+x.sev; }); if(co.length) L.push("併発："+co.join("、"));
-  if(planSummary()) L.push("方針："+planSummary());
-  var mc=medChanges(); if(mc.length) L.push("心臓薬："+mc.map(function(x){ return x.m.n+(x.m.f?" "+freqTxt(x.m.f):"")+(x.m.dose?" "+x.m.dose:"")+"("+MC_TXT[x.c]+")"; }).join("、"));
-  if(nextDate()) L.push("次回："+nextDate()+(S.next.what.length?" "+S.next.what.join("・"):""));
-  if((c.find||"").trim()) L.push("所見："+c.find.trim().replace(/\n+/g,"、"));
-  return L.join("\n");
-}
 function viewAx(){
-  var msg=h("div",{class:"msg ok hide"}), kt=karteText();
+  var msg=h("div",{class:"msg ok hide"});
   return h("div",null,
-    h("div",{class:"card"}, h("h2",{text:"アーミックスに写す（心臓エコー検査）"}),
-      h("p",{class:"hint",style:"margin:0 0 10px",text:"アーミックスの画面と同じ並びです。値を押すとコピーされます。MR流速と僧帽弁逆流速には同じ値（MR Vmax）が入ります。"}),
-      h("div",{class:"ax"}, axTable("L"), axTable("R")),
-      h("div",{style:"margin-top:10px;font-size:13px;font-weight:700"},"検査所見："), h("div",{class:"karte",text:(S.cur.find||"").trim()||"（なし）"}),
-      h("button",{class:"bigbtn",text:"検査所見をコピー",onclick:function(){ copyText((S.cur.find||"").trim(),function(){ msg.textContent="検査所見をコピーしました"; msg.classList.remove("hide"); }); }})),
-    msg,
-    h("div",{class:"card"}, h("h2",{text:"カルテ文"}), h("div",{class:"karte",text:kt}),
-      h("button",{class:"bigbtn",text:"カルテ文をコピー",onclick:function(){ copyText(kt,function(){ msg.textContent="カルテ文をコピーしました"; msg.classList.remove("hide"); }); }})));
+    h("div",{class:"card"}, h("h2",{text:"心臓エコー検査（アーミックスと同じ順番）"+(whoText()?"　"+whoText():"")}),
+      h("p",{class:"hint",style:"margin:0 0 10px",text:"アーミックスの画面と同じ並びです。値を押すとコピーされます。"}),
+      h("div",{class:"ax2"}, axTable("L"), axTable("R")),
+      h("div",{style:"margin-top:12px;font-size:14px;font-weight:700"},"検査所見："),
+      h("div",{class:"karte",text:(S.find||"").trim()||"（なし）"}),
+      h("button",{class:"bigbtn",text:"検査所見をコピー",onclick:function(){ copyText((S.find||"").trim(),function(){ msg.textContent="検査所見をコピーしました"; msg.classList.remove("hide"); }); }})),
+    msg);
 }
 
 /* ===================================================================
-   ルーティング
+   画面の切り替え
    =================================================================== */
-var ORDER=["pt","ex","dx","med","prev","out"];
-var NEXT_LABEL={pt:"計測へ →",ex:"診断・方針へ →",dx:"心臓薬へ →",med:"報告書へ →",prev:"報告書へ →"};
 function go(v){ view=v; render(); window.scrollTo(0,0); }
-document.getElementById("steps").addEventListener("click",function(e){ var b=e.target.closest("button"); if(!b) return; var v=b.getAttribute("data-v"); if(v==="ex") exSlot="cur"; go(v); });
-function newCase(){ confirmBox("入力中の内容をすべて消して、新しく始めます（印刷済みの記録は端末に残ります）。","消して開始",function(){ S=blankState(); exSlot="cur"; persist(); go("pt"); }); }
+document.getElementById("steps").addEventListener("click",function(e){ var b=e.target.closest("button"); if(b) go(b.getAttribute("data-v")); });
+function newCase(){ confirmBox("入力中の内容を消して、次の子を始めます（結果はこの端末にも残します）。","消して開始",function(){ saveLocal(); S=blankState(); prevList={no:"",items:[],state:""}; saveState={t:"",busy:false}; persist(); go("in"); }); }
 function render(keep){
   var sy=window.scrollY;
   Array.prototype.forEach.call(document.querySelectorAll("#steps button"),function(b){ b.classList.toggle("on", b.getAttribute("data-v")===view); });
   document.getElementById("who").textContent=whoText();
-  $main.className=view==="out"?"wide":"";
+  $main.className=view==="in"?"":"wide";
   $main.innerHTML=""; $foot.innerHTML="";
-  var V={pt:viewPt,ex:viewEx,dx:viewDx,med:viewMed,prev:viewPrev,out:viewOut,ax:viewAx}[view];
-  $main.appendChild(V());
-  if(view==="pt") $foot.appendChild(h("button",{text:"新規",onclick:newCase}));
-  else $foot.appendChild(h("button",{text:"← 戻る",onclick:function(){ var i=ORDER.indexOf(view); go(i>0?ORDER[i-1]:"out"); }}));
-  if(view==="out"){
-    $foot.appendChild(h("button",{text:"アーミックス・カルテ文",onclick:function(){ go("ax"); }}));
+  $main.appendChild(({in:viewIn,rep:viewRep,ax:viewAx})[view]());
+  if(view==="in"){
+    $foot.appendChild(h("button",{text:"新規",onclick:newCase}));
+    $foot.appendChild(h("button",{class:"ax",text:"アーミックス順",onclick:function(){ go("ax"); }}));
+    $foot.appendChild(h("button",{class:"pri",text:"報告用紙を見る",onclick:function(){ go("rep"); }}));
+  }else if(view==="rep"){
+    $foot.appendChild(h("button",{text:"← 入力",onclick:function(){ go("in"); }}));
+    $foot.appendChild(h("button",{class:"ax",text:saveState.busy?"保存中…":"ドライブに保存",onclick:function(){ saveDrive(function(){ render(true); }); }}));
     $foot.appendChild(h("button",{class:"pri",text:"🖨 印刷する",onclick:doPrint}));
-  } else if(view==="ax"){
-    $foot.appendChild(h("button",{class:"pri",text:"報告書へ →",onclick:function(){ go("out"); }}));
-  } else $foot.appendChild(h("button",{class:"pri",text:NEXT_LABEL[view],onclick:function(){ if(view==="ex") exSlot="cur"; go(view==="prev"?"out":ORDER[ORDER.indexOf(view)+1]); }}));
+  }else{
+    $foot.appendChild(h("button",{text:"← 入力",onclick:function(){ go("in"); }}));
+    $foot.appendChild(h("button",{class:"pri",text:"報告用紙を見る",onclick:function(){ go("rep"); }}));
+  }
   if(keep) window.scrollTo(0,sy);
 }
 render();
+if(S.pt.no) fetchPrev(true);
 })();
 </script>
 </body>

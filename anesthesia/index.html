@@ -162,6 +162,21 @@ function buildData(m,d,p){
   });
   /* 輸液速度の初期値（院長指定 2026-12-20）：猫はソリタ・乳酸リンゲル・生食すべて 3 mL/kg/h。シートの値より優先 */
   DOSES.forEach(function(r){ if(r.cat==="輸液"&&r.u==="mL/kg/h"&&FL_IV_DEFAULT[r.sp]!=null) r.d=FL_IV_DEFAULT[r.sp]; });
+  guineaPigAlfax();
+}
+/* モルモットのアルファキサロンは導入・前投与とも初期値 2 mg/kg（院長指定 2026-12-24）。シートの値より優先。
+   用量表はチンチラ・デグーと共通の行なので、モルモットだけの行を作って分ける。経路・範囲は共通の導入の行（なければ下の仮の値）を引き継ぐ */
+function guineaPigAlfax(){
+  var ING="アルファキサロン", SP="モルモット", D=2;
+  function find(sp,cat){ return DOSES.filter(function(r){return r.ing===ING&&r.sp===sp&&r.cat===cat;}); }
+  var g=spObj(SP).g, ind=find(g,"導入");
+  if(!ind.length) ind=[{ing:ING,route:"IM/SC",min:1,max:10,u:"mg/kg",cap:null}];
+  ["導入","前投与"].forEach(function(cat){
+    var own=find(SP,cat), base=find(g,cat);
+    if(!own.length) own=(base.length?base:ind).map(function(r){
+      var n={ing:ING,sp:SP,cat:cat,route:r.route,min:r.min,max:r.max,u:r.u,cap:r.cap}; DOSES.push(n); return n; });
+    own.forEach(function(r){ r.d=D; r.src="初期値：院長指定 2026-12-24"; r.note="基準2mg/kg（院長指定）。範囲は仮"; r.by=""; r.date=""; });
+  });
 }
 var FL_IV_DEFAULT={"猫":3};
 function parseCSV(t){

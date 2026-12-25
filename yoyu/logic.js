@@ -16,6 +16,8 @@ var YoyuLogic = (function () {
     /* その日の忙しさの量（赤が「多かったから」か「段取り」かを切り分ける） */
     { k: 'visits', label: '診察件数', type: 'cnt' }, { k: 'walkin', label: '予約外（飛び込み）の件数', type: 'cnt' }, { k: 'calls', label: '電話件数', type: 'cnt' },
     { k: 'nurseN', label: '看護の出勤人数', type: 'num' }, { k: 'recN', label: '受付の出勤人数', type: 'num' },
+    /* 予約制限（余裕対策のブロック）が効いたかを見るための数。入れた枠のうち、緊急・当日予約・預かり検査などで実際に使った枠を数える */
+    { k: 'blockN', label: 'ブロックした枠の数（予約制限）', type: 'num' }, { k: 'blockUsed', label: 'そのうち当日に使った枠の数', type: 'num' },
     { k: 'lastOut', label: '最後の人が出た時刻', type: 'time' },
     { k: 'writer', label: '記入者', type: 'text' },
     { k: 'checker', label: '確認した人', type: 'text' }, { k: 'causeMemo', label: '赤の原因メモ', type: 'memo' },

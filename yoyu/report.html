@@ -278,7 +278,7 @@ function render(recs){
   [['amEnd','午前終了'],['pmEnd','午後終了'],['mtStart','MT開始'],['lastOut','最終退勤'],['visits','診察件数'],['walkin','予約外'],['calls','電話件数'],['urgent','緊急枠'],['ope','オペ数'],['nurseN','看護 人数'],['recN','受付 人数'],['blockN','ブロック'],['blockUsed','うち当日使用']].forEach(function(m){var tr=el('tr');tr.appendChild(el('td','nm',m[1]));
     days.forEach(function(d){var v=by[d]&&by[d].meta[m[0]]||'',lt=(m[0]==='mtStart'||m[0]==='lastOut'||m[0]==='pmEnd')&&mins(v)>L.TEIJI,td=el('td',lt?'late':'',v);tr.appendChild(td)});tb.appendChild(tr)});
   tw.appendChild(tb);c6.appendChild(tw);
-  c6.appendChild(el('div','lg','四角は左から 午前・昼・午後。赤の中の文字は原因の頭文字（緊＝緊急枠、エ＝エマージェンシー、ト＝トラブル、押＝押し、人＝人手不足、電＝電話、他）。「·」は休み（未記入）。黄にも原因があれば頭文字が入ります。19:00（定時）を過ぎた時刻は赤字。'));
+  c6.appendChild(el('div','lg','四角は左から 午前・昼・午後。赤の中の文字は原因の頭文字（緊＝緊急枠、エ＝エマージェンシー、ト＝トラブル、押＝押し、人＝人手不足（以前の記録）、電＝電話、他）。「·」は休み（未記入）。黄にも原因があれば頭文字が入ります。19:00（定時）を過ぎた時刻は赤字。'));
   O.appendChild(c6);
 
   /* ⑦ メモ */

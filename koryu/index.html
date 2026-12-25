@@ -179,12 +179,13 @@ $("sDel").onclick=async()=>{
 };
 
 /* ---- 読み込み(15秒ごと+画面に戻ったとき) ---- */
-let fails=0;
+let fails=0,lastTx=null;
 async function load(){
   if(!DB){$("msg").textContent="データベースが未設定です(準備中)。";return}
   try{const r=await fetch(DB+"/"+ROOT+".json",{cache:"no-store"});if(!r.ok)throw new Error("HTTP "+r.status);
-    const d=await r.json();results=d&&typeof d==="object"?d:{};fails=0;$("msg").textContent="";
-    if(!cur)render();
+    const tx=await r.text();fails=0;$("msg").textContent="";
+    if(tx===lastTx)return;const d=JSON.parse(tx);results=d&&typeof d==="object"?d:{};
+    if(!cur){lastTx=tx;render()}
   }catch(e){if(++fails>=2)$("msg").textContent="最新の結果を取得できませんでした。電波を確認してください(自動で再試行します)。"}
 }
 render();load();

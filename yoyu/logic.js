@@ -5,7 +5,8 @@ var YoyuLogic = (function () {
   var PEOPLE = ['伊村（院長）', '伊村晶子', '蒲原', '榮藤', '柿本', '看護', '受付'];
   var BLOCKS = [{ id: 'am', label: '午前' }, { id: 'noon', label: '昼' }, { id: 'pm', label: '午後' }];
   var COLORS = { g: '緑', y: '黄', r: '赤' };
-  var CAUSES = ['緊急枠', 'エマージェンシー', 'トラブル', '押し', '人手不足', '電話', '他'];
+  /* 「人手不足」「押し」は選択肢から外した（そうなる前に起きたことを原因として選ぶ）。以前の記録の「人手不足」「押し」は集計にそのまま残る */
+  var CAUSES = ['緊急枠', 'エマージェンシー', '予約外', '飛び込み', 'オペ延長', '検査', 'トラブル', '電話', '他'];
   var NOTE_CAUSES = ['トラブル', '他'];   /* 中身を一言そえる原因 */
   var TEIJI = 19 * 60;                    /* 定時 19:00（院長決定） */
   var DONE = { yes: 'した', part: '途中', no: 'まだ' }, EFF = { o: '○ 効いた', d: '△ 少し', x: '× 効かず' };
@@ -16,6 +17,8 @@ var YoyuLogic = (function () {
     /* その日の忙しさの量（赤が「多かったから」か「段取り」かを切り分ける） */
     { k: 'visits', label: '診察件数', type: 'cnt' }, { k: 'walkin', label: '予約外（飛び込み）の件数', type: 'cnt' }, { k: 'calls', label: '電話件数', type: 'cnt' },
     { k: 'nurseN', label: '看護の出勤人数', type: 'num' }, { k: 'recN', label: '受付の出勤人数', type: 'num' },
+    /* 予約制限（余裕対策のブロック）が効いたかを見るための数。入れた枠のうち、緊急・当日予約・預かり検査などで実際に使った枠を数える */
+    { k: 'blockN', label: 'ブロックした枠の数（予約制限）', type: 'num' }, { k: 'blockUsed', label: 'そのうち当日に使った枠の数', type: 'num' },
     { k: 'lastOut', label: '最後の人が出た時刻', type: 'time' },
     { k: 'writer', label: '記入者', type: 'text' },
     { k: 'checker', label: '確認した人', type: 'text' }, { k: 'causeMemo', label: '赤の原因メモ', type: 'memo' },
@@ -29,6 +32,9 @@ var YoyuLogic = (function () {
   function blank(date) { return { date: date, cells: {}, meta: {}, at: 0 }; }
   function str(x, n) { return String(x == null ? '' : x).replace(/[\r\n\t]+/g, ' ').trim().slice(0, n); }
   function ckey(b, p) { return b + '|' + p; }
+  var SEP = '・';
+  /* 原因の文字列を1つずつに分ける（以前の1つだけの記録もそのまま読める） */
+  function split(k) { return String(k == null ? '' : k).split(SEP).map(function (x) { return x.trim(); }).filter(Boolean); }
   function dow(date) { return '日月火水木金土'.charAt(new Date(date + 'T00:00:00Z').getUTCDay()); }
   /* 色を1つでも入れた人＝その日の出勤者 */
   function attend(rec, person) { return BLOCKS.some(function (b) { return !!rec.cells[ckey(b.id, person)]; }); }
@@ -43,8 +49,10 @@ var YoyuLogic = (function () {
       if (!c) delete rec.cells[ckey(p.block, p.person)];
       else {
         /* 原因は赤（必ず）と黄（できれば）に付けられる。トラブル・他は一言そえる */
-        var k = c !== 'g' && CAUSES.indexOf(p.cause) >= 0 ? p.cause : '', cell = { c: c, k: k };
-        if (NOTE_CAUSES.indexOf(k) >= 0 && p.note) cell.n = str(p.note, 40);
+        /* 原因は複数選べる。「・」でつないで1つの文字列に保存（選択肢の並び順にそろえる） */
+        var want = c !== 'g' ? split(p.cause) : [];
+        var k = CAUSES.filter(function (x) { return want.indexOf(x) >= 0; }).join(SEP), cell = { c: c, k: k };
+        if (split(k).some(function (x) { return NOTE_CAUSES.indexOf(x) >= 0; }) && p.note) cell.n = str(p.note, 40);
         rec.cells[ckey(p.block, p.person)] = cell;
       }
     } else if (p.action === 'meta') {
@@ -86,5 +94,5 @@ var YoyuLogic = (function () {
     return r;
   }
   return { PEOPLE: PEOPLE, BLOCKS: BLOCKS, COLORS: COLORS, CAUSES: CAUSES, NOTE_CAUSES: NOTE_CAUSES, TEIJI: TEIJI, DONE: DONE, EFF: EFF, META: META, validDate: validDate, blank: blank,
-    ckey: ckey, dow: dow, weekStart: weekStart, attend: attend, apply: apply, header: header, flatten: flatten };
+    ckey: ckey, SEP: SEP, split: split, dow: dow, weekStart: weekStart, attend: attend, apply: apply, header: header, flatten: flatten };
 })();

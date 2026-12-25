@@ -63,9 +63,10 @@ tr.off td.nm{color:#9aa6aa;font-weight:400}
 <form class="keybox hide" id="keybox"><b>院内キーを入力</b>（受付ボードと同じ。1回入れればこのPCに保存されます）
 <div class="kr"><input type="password" id="keyIn" autocomplete="off" placeholder="院内キー"><button class="pri">登録</button></div><span id="keyErr" style="color:#c62828"></span></form>
 <div class="err hide" id="err"></div>
-<div class="rule"><b>付け方</b>：その時間帯に余裕があったかを 緑・黄・赤 で1つ。<b>「余裕なし」に1つでも当てはまれば赤</b>。赤は原因も1つ選ぶ。もう一度押すと消せます。<br>
+<div class="rule"><b>付け方</b>：その時間帯に余裕があったかを 緑・黄・赤 で1つ。<b>「余裕なし」に1つでも当てはまれば赤</b>。赤は原因も選ぶ（当てはまるものは全部・複数可）。もう一度押すと消せます。<br>
 黄も、原因が分かれば選んでください（任意）。「トラブル」「他」は中身を一言。<br>
-<b>緊急枠</b>＝予約外の急患を緊急枠で受けて詰まった／<b>エマージェンシー</b>＝命に関わる救急対応で人手が取られた。<br>
+<b>緊急枠</b>＝予約外の急患を緊急枠で受けて詰まった／<b>エマージェンシー</b>＝命に関わる救急対応で人手が取られた／<b>予約外</b>＝当日の電話などで予約外に受けた／<b>飛び込み</b>＝連絡なしで来院した／<b>オペ延長</b>＝オペ・デント・処置が予定より長引いた／<b>検査</b>＝検査・麻酔下検査が重なった、外来から預かり検査に切り替わった。<br>
+「人手が足りない」「押した」と感じたときは、<b>その前に起きたこと</b>を原因に選びます。当てはまらなければ「他」にして一言（例：遅れて来院、説明が長引いた）。<br>
 <b>色を付けた人だけ、その日の出勤として集計します</b>（休みの人は何も付けない）。押すとその場で保存され、ほかのPCにも数秒で出ます。</div>
 <table><thead><tr><th></th><th>午前</th><th>昼</th><th class="pm">午後（最後）</th></tr></thead><tbody id="tb"></tbody></table>
 <div class="meta" id="meta"></div>
@@ -132,12 +133,16 @@ function draw(){
       td.appendChild(cs);
       if(c&&c.c!=='g'){
         var ks=el('div','ks'+(c.c==='y'?' yk':''));
-        L.CAUSES.forEach(function(k){var x=el('button','k'+(c.k===k?' on':''),k);x.type='button';
-          x.addEventListener('click',function(){act({action:'set',block:b.id,person:p,color:c.c,cause:c.k===k?'':k,note:''})});ks.appendChild(x)});
+        /* 原因は複数選べる。押すたびに付け外し */
+        var sel=L.split(c.k),nk=sel.filter(function(k){return L.NOTE_CAUSES.indexOf(k)>=0});
+        L.CAUSES.forEach(function(k){var has=sel.indexOf(k)>=0,x=el('button','k'+(has?' on':''),k);x.type='button';
+          x.addEventListener('click',function(){var nx=has?sel.filter(function(z){return z!==k}):sel.concat([k]);
+            var keepNote=nx.some(function(z){return L.NOTE_CAUSES.indexOf(z)>=0});
+            act({action:'set',block:b.id,person:p,color:c.c,cause:nx.join(L.SEP),note:keepNote?c.n||'':''})});ks.appendChild(x)});
         td.appendChild(ks);
-        if(!c.k)td.appendChild(el('div',c.c==='r'?'need':'hint',c.c==='r'?'原因を1つ選ぶ':'原因が分かれば選ぶ（任意）'));
+        if(!sel.length)td.appendChild(el('div',c.c==='r'?'need':'hint',c.c==='r'?'原因を選ぶ（複数可）':'原因が分かれば選ぶ（任意・複数可）'));
         /* トラブル・他は中身を一言（対策を考える材料になる） */
-        if(L.NOTE_CAUSES.indexOf(c.k)>=0){var ni=el('input','nt');ni.maxLength=40;ni.placeholder=c.k+'の中身を一言（例：レジ故障）';ni.value=c.n||'';ni.dataset.cell=L.ckey(b.id,p);
+        if(nk.length){var ni=el('input','nt');ni.maxLength=40;ni.placeholder=nk.join('・')+'の中身を一言（例：遅れて来院）';ni.value=c.n||'';ni.dataset.cell=L.ckey(b.id,p);
           ni.addEventListener('change',function(){act({action:'set',block:b.id,person:p,color:c.c,cause:c.k,note:ni.value})});
           ni.addEventListener('keydown',function(e){if(e.key==='Enter')ni.blur()});ni.addEventListener('blur',function(){setTimeout(function(){if(redraw)draw()},0)});td.appendChild(ni)}
       }

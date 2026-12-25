@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>一月交流会 試合結果ボード</title>
+<style>
+:root{--bg:#f4f5f2;--card:#fff;--ink:#1c2321;--sub:#66706c;--line:#d9ddd8;--acc:#0b7a5c;--accink:#fff;--soft:#e2f1ea;--me:#ffe3ec;--meb:#e2487f;--warn:#b3261e}
+@media (prefers-color-scheme:dark){:root{--bg:#141816;--card:#1e2421;--ink:#eef2ef;--sub:#9aa6a1;--line:#343c38;--acc:#25b48b;--accink:#06231a;--soft:#1f3a31;--me:#5a2338;--meb:#ff7fab;--warn:#ff8a80}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;font-size:15px;line-height:1.4}
+button,input{font:inherit;color:inherit}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 10px}
+h1{font-size:16px;margin:0 0 6px}
+#chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+#chips a{flex:none;text-decoration:none;color:inherit;background:var(--me);border:1.5px solid var(--meb);border-radius:999px;padding:5px 12px;font-weight:700;font-size:14px}
+#msg{margin:6px 0 0;font-size:12px;color:var(--warn)}#msg:empty{display:none}
+main{padding:10px;max-width:640px;margin:0 auto}
+.hint{color:var(--sub);font-size:12px;margin:0 0 10px}
+.blk{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:14px;overflow:hidden;scroll-margin-top:96px}
+.bh{background:var(--soft);padding:7px 12px;font-weight:700;display:flex;justify-content:space-between;align-items:baseline}
+.bh small{font-weight:400;color:var(--sub)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:5px 6px;border-top:1px solid var(--line);text-align:center}
+th{color:var(--sub);font-weight:600;font-size:11px}
+td.nm,th.nm{text-align:left}
+td.nm small{display:block;color:var(--sub);font-size:10.5px}
+tr.me td{background:var(--me)}tr.me td.nm b{color:inherit}
+.ms{padding:6px 10px 10px}
+.ms h3{font-size:12px;color:var(--sub);margin:6px 2px 4px;font-weight:600}
+.m{display:flex;align-items:center;width:100%;gap:6px;border:1px solid var(--line);border-radius:10px;background:transparent;padding:8px 10px;margin-bottom:6px;cursor:pointer;text-align:left}
+.m.me{border-color:var(--meb);border-width:1.5px}
+.m .p{flex:1;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m .p.r{text-align:right}
+.m .p.w{color:var(--acc)}
+.m .sc{flex:none;min-width:86px;text-align:center;font-size:13px;color:var(--sub)}
+.m .sc b{display:block;font-size:17px;color:var(--ink)}
+.m.todo .sc{font-size:12px}
+#sheet{position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.45);display:none;align-items:flex-end}
+#sheet.on{display:flex}
+#sheet>div{background:var(--card);width:100%;max-width:640px;margin:0 auto;padding:16px 14px 22px;border-radius:14px 14px 0 0}
+#sq{font-weight:700;margin:0 0 10px;font-size:16px}
+.gr{display:grid;grid-template-columns:44px 1fr 16px 1fr;gap:6px;align-items:center;margin-bottom:8px}
+.gr input{width:100%;height:48px;border:2px solid var(--line);border-radius:10px;background:var(--bg);text-align:center;font-size:20px}
+.gr span{color:var(--sub);font-size:13px;text-align:center}
+.gh{font-size:12px;color:var(--sub);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn{width:100%;min-height:48px;border-radius:10px;border:1px solid var(--line);background:transparent;font-size:16px;margin-top:8px;cursor:pointer}
+.btn.pri{background:var(--acc);color:var(--accink);border-color:var(--acc);font-weight:700}
+.btn.del{color:var(--warn);border-color:transparent;min-height:40px;font-size:14px}
+#serr{color:var(--warn);font-size:13px;min-height:18px;margin:4px 0 0}
+</style>
+</head>
+<body>
+<header>
+  <h1>一月交流会 試合結果ボード</h1>
+  <div id="chips"></div>
+  <p id="msg"></p>
+</header>
+<main>
+  <p class="hint">試合が終わったら、その試合をタップして点数を入力してください。全員の画面に反映されます。まちがえたら、もう一度タップして直せます。</p>
+  <div id="blocks"></div>
+</main>
+<div id="sheet"><div>
+  <p id="sq"></p>
+  <div class="gr"><span></span><div class="gh" id="ghA"></div><span></span><div class="gh" id="ghB"></div></div>
+  <div id="games"></div>
+  <p id="serr"></p>
+  <button class="btn pri" id="sOk">この点数で登録</button>
+  <button class="btn" id="sNg">キャンセル</button>
+  <button class="btn del" id="sDel">この試合の結果を消す</button>
+</div></div>
+
+<script>
+// ▼ここにデータベースのURLを入れる(末尾の / はなし)
+const DB="https://koryu-kekka-default-rtdb.firebaseio.com";
+const ROOT="koryu2027";
+
+// me:true = 札幌西ジュニア
+const BLOCKS=[
+ {id:"1TG",title:"一部 団体(1T) Gブロック",p:[["青山","恵庭BLITZ④"],["大瀧","SA東・羽倶楽部⑧"],["ゆず","札幌西ジュニア①",1],["戎屋","聚富ジュニア⑥"]]},
+ {id:"2TD",title:"二部 団体(2T) Dブロック",p:[["井上","羽桜B.C①"],["平賀","白石ジュニア②"],["長田","聚富ジュニア②"],["はなの","札幌西ジュニア①",1]]},
+ {id:"3SA",title:"三部 シングルス Aブロック",p:[["ももか","札幌西ジュニア①",1],["五十貝","恵庭BLITZ①"],["瀬戸","アンリーシュ恵庭①"],["須田","江別BS少年団①"],["柴田","SA東・羽倶楽部①"]]},
+ {id:"3SH",title:"三部 シングルス Hブロック",p:[["中田","古内バドクラブ"],["倉見","千歳北陽"],["只野","恵庭BLITZ"],["りょうま","札幌西ジュニア",1]]},
+ {id:"3SK",title:"三部 シングルス Kブロック",p:[["関","古内バドクラブ⑧"],["小寺","ヴィクトリー札幌⑦"],["永末","恵庭BLITZ⑥"],["しゅう","札幌西ジュニア③",1]]},
+ {id:"3SL",title:"三部 シングルス Lブロック",p:[["上出","古内バドクラブ"],["まや","札幌西ジュニア",1],["古川","ヴィクトリー札幌"],["久保田","アンリーシュ恵庭"]]},
+ {id:"4SA",title:"四部 シングルス Aブロック",p:[["井上","羽桜B.C①"],["富田","聚富ジュニア①"],["深澤","ヴィクトリー札幌①"],["はくや","札幌西ジュニア①",1],["中谷","サンク倶楽部①"]]},
+ {id:"4SC",title:"四部 シングルス Cブロック",p:[["浅野","SA東・羽倶楽部②"],["伊藤","千歳北信濃少年団①"],["りく","札幌西ジュニア②",1],["高橋","羽桜B.C③"]]}
+];
+const $=id=>document.getElementById(id);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+let results={};   // results[blockId]["i-j"]={g:[[a,b],...],t}
+
+function outcome(g){ // 返り値: [Aの取得ゲーム, Bの取得ゲーム, A得点, B得点]
+  let ga=0,gb=0,pa=0,pb=0;
+  for(const [a,b] of g){pa+=a;pb+=b;if(a>b)ga++;else if(b>a)gb++}
+  return [ga,gb,pa,pb];
+}
+function clean(v){ // 外から来たデータを検証して数値だけにする
+  if(!v||!Array.isArray(v.g))return null;
+  const g=[];
+  for(const x of v.g.slice(0,3)){if(!Array.isArray(x))continue;const a=Math.floor(Number(x[0])),b=Math.floor(Number(x[1]));
+    if(a>=0&&a<=99&&b>=0&&b<=99)g.push([a,b])}
+  return g.length?{g}:null;
+}
+function render(){
+  const root=$("blocks");root.textContent="";const chips=$("chips");chips.textContent="";
+  for(const B of BLOCKS){
+    const res=results[B.id]||{};
+    const n=B.p.length,st=B.p.map(()=>({w:0,l:0,gf:0,ga:0,pf:0,pa:0,played:0}));
+    const pairs=[];for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)pairs.push([i,j]);
+    let done=0;
+    for(const [i,j] of pairs){const r=clean(res[i+"-"+j]);if(!r)continue;done++;
+      const [ga,gb,pa,pb]=outcome(r.g);const aw=ga>gb||(ga===gb&&pa>pb),bw=gb>ga||(ga===gb&&pb>pa);
+      st[i].played++;st[j].played++;st[i].gf+=ga;st[i].ga+=gb;st[j].gf+=gb;st[j].ga+=ga;st[i].pf+=pa;st[i].pa+=pb;st[j].pf+=pb;st[j].pa+=pa;
+      if(aw){st[i].w++;st[j].l++}else if(bw){st[j].w++;st[i].l++}}
+    const card=el("div","blk");card.id="b-"+B.id;
+    const bh=el("div","bh");bh.append(el("span",null,B.title),el("small",null,done+" / "+pairs.length+" 試合"));card.append(bh);
+    // 順位表
+    const order=B.p.map((_,i)=>i).sort((a,b)=>st[b].w-st[a].w||(st[b].gf-st[b].ga)-(st[a].gf-st[a].ga)||(st[b].pf-st[b].pa)-(st[a].pf-st[a].pa)||a-b);
+    const tb=el("table");const hr=el("tr");
+    for(const [t,c] of [["",""],["選手","nm"],["勝",""],["敗",""],["ゲーム",""],["得失点",""]]){const th=el("th",c,t);hr.append(th)}tb.append(hr);
+    order.forEach((i,k)=>{const p=B.p[i],s=st[i],tr=el("tr",p[2]?"me":"");
+      const nm=el("td","nm");nm.append(el("b",null,p[0]),el("small",null,p[1]));
+      const d=s.pf-s.pa;
+      tr.append(el("td",null,done?String(k+1):"-"),nm,el("td",null,String(s.w)),el("td",null,String(s.l)),el("td",null,s.gf+"-"+s.ga),el("td",null,(d>0?"+":"")+d));tb.append(tr)});
+    card.append(tb);
+    // 試合一覧
+    const ms=el("div","ms");ms.append(el("h3",null,"試合(タップして点数を入力)"));
+    for(const [i,j] of pairs){const r=clean(res[i+"-"+j]);const a=B.p[i],b=B.p[j];
+      const m=el("button","m"+(a[2]||b[2]?" me":"")+(r?"":" todo"));
+      const pa=el("span","p r",a[0]),pb=el("span","p",b[0]),sc=el("span","sc");
+      if(r){const [ga,gb,xa,xb]=outcome(r.g);const aw=ga>gb||(ga===gb&&xa>xb),bw=gb>ga||(ga===gb&&xb>xa);
+        if(aw)pa.classList.add("w");if(bw)pb.classList.add("w");
+        sc.append(el("b",null,r.g.length>1?ga+" - "+gb:r.g[0][0]+" - "+r.g[0][1]));
+        if(r.g.length>1)sc.append(document.createTextNode(r.g.map(x=>x[0]+"-"+x[1]).join(" / ")))}
+      else sc.textContent="未入力";
+      m.append(pa,sc,pb);m.onclick=()=>openSheet(B,i,j,r);ms.append(m)}
+    card.append(ms);root.append(card);
+    for(const p of B.p)if(p[2]){const c=el("a",null,p[0]);c.href="#b-"+B.id;chips.append(c)}
+  }
+}
+
+/* ---- 入力シート ---- */
+let cur=null;
+function openSheet(B,i,j,r){
+  cur={B,i,j};$("sq").textContent=B.title;$("ghA").textContent=B.p[i][0];$("ghB").textContent=B.p[j][0];$("serr").textContent="";
+  const box=$("games");box.textContent="";
+  for(let k=0;k<3;k++){const row=el("div","gr");const a=el("input"),b=el("input");
+    for(const x of [a,b]){x.type="number";x.inputMode="numeric";x.min=0;x.max=99}
+    a.id="ga"+k;b.id="gb"+k;if(r&&r.g[k]){a.value=r.g[k][0];b.value=r.g[k][1]}
+    row.append(el("span",null,(k+1)+"G"),a,el("span",null,"-"),b);box.append(row)}
+  $("sDel").style.display=r?"":"none";$("sheet").classList.add("on");
+}
+const closeSheet=()=>{$("sheet").classList.remove("on");cur=null};
+$("sNg").onclick=closeSheet;$("sheet").onclick=e=>{if(e.target===$("sheet"))closeSheet()};
+async function put(path,body){
+  const r=await fetch(DB+"/"+ROOT+"/"+path+".json",{method:body===null?"DELETE":"PUT",body:body===null?undefined:JSON.stringify(body)});
+  if(!r.ok)throw new Error("HTTP "+r.status);
+}
+$("sOk").onclick=async()=>{
+  if(!cur)return;const g=[];
+  for(let k=0;k<3;k++){const a=$("ga"+k).value,b=$("gb"+k).value;
+    if(a===""&&b==="")continue;
+    if(a===""||b===""){$("serr").textContent=(k+1)+"ゲーム目の点数が片方しか入っていません。";return}
+    const x=Math.floor(Number(a)),y=Math.floor(Number(b));
+    if(!(x>=0&&x<=99&&y>=0&&y<=99)){$("serr").textContent="点数は0〜99で入力してください。";return}
+    g.push([x,y])}
+  if(!g.length){$("serr").textContent="点数を入力してください。";return}
+  const c=cur,key=c.i+"-"+c.j;$("sOk").disabled=true;
+  try{await put(c.B.id+"/"+key,{g,t:Date.now()});(results[c.B.id]=results[c.B.id]||{})[key]={g};closeSheet();render();load()}
+  catch(e){$("serr").textContent="登録できませんでした。電波を確認して、もう一度押してください。("+e.message+")"}
+  $("sOk").disabled=false;
+};
+$("sDel").onclick=async()=>{
+  if(!cur)return;const c=cur,key=c.i+"-"+c.j;
+  try{await put(c.B.id+"/"+key,null);if(results[c.B.id])delete results[c.B.id][key];closeSheet();render()}
+  catch(e){$("serr").textContent="消せませんでした。("+e.message+")"}
+};
+
+/* ---- 読み込み(15秒ごと+画面に戻ったとき) ---- */
+let fails=0;
+async function load(){
+  if(!DB){$("msg").textContent="データベースが未設定です(準備中)。";return}
+  try{const r=await fetch(DB+"/"+ROOT+".json",{cache:"no-store"});if(!r.ok)throw new Error("HTTP "+r.status);
+    const d=await r.json();results=d&&typeof d==="object"?d:{};fails=0;$("msg").textContent="";
+    if(!cur)render();
+  }catch(e){if(++fails>=2)$("msg").textContent="最新の結果を取得できませんでした。電波を確認してください(自動で再試行します)。"}
+}
+render();load();
+setInterval(()=>{if(!document.hidden)load()},15000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
+</script>
+</body>
+</html>

@@ -32,6 +32,9 @@ var YoyuLogic = (function () {
   function blank(date) { return { date: date, cells: {}, meta: {}, at: 0 }; }
   function str(x, n) { return String(x == null ? '' : x).replace(/[\r\n\t]+/g, ' ').trim().slice(0, n); }
   function ckey(b, p) { return b + '|' + p; }
+  var SEP = '・';
+  /* 原因の文字列を1つずつに分ける（以前の1つだけの記録もそのまま読める） */
+  function split(k) { return String(k == null ? '' : k).split(SEP).map(function (x) { return x.trim(); }).filter(Boolean); }
   function dow(date) { return '日月火水木金土'.charAt(new Date(date + 'T00:00:00Z').getUTCDay()); }
   /* 色を1つでも入れた人＝その日の出勤者 */
   function attend(rec, person) { return BLOCKS.some(function (b) { return !!rec.cells[ckey(b.id, person)]; }); }
@@ -46,8 +49,10 @@ var YoyuLogic = (function () {
       if (!c) delete rec.cells[ckey(p.block, p.person)];
       else {
         /* 原因は赤（必ず）と黄（できれば）に付けられる。トラブル・他は一言そえる */
-        var k = c !== 'g' && CAUSES.indexOf(p.cause) >= 0 ? p.cause : '', cell = { c: c, k: k };
-        if (NOTE_CAUSES.indexOf(k) >= 0 && p.note) cell.n = str(p.note, 40);
+        /* 原因は複数選べる。「・」でつないで1つの文字列に保存（選択肢の並び順にそろえる） */
+        var want = c !== 'g' ? split(p.cause) : [];
+        var k = CAUSES.filter(function (x) { return want.indexOf(x) >= 0; }).join(SEP), cell = { c: c, k: k };
+        if (split(k).some(function (x) { return NOTE_CAUSES.indexOf(x) >= 0; }) && p.note) cell.n = str(p.note, 40);
         rec.cells[ckey(p.block, p.person)] = cell;
       }
     } else if (p.action === 'meta') {
@@ -89,5 +94,5 @@ var YoyuLogic = (function () {
     return r;
   }
   return { PEOPLE: PEOPLE, BLOCKS: BLOCKS, COLORS: COLORS, CAUSES: CAUSES, NOTE_CAUSES: NOTE_CAUSES, TEIJI: TEIJI, DONE: DONE, EFF: EFF, META: META, validDate: validDate, blank: blank,
-    ckey: ckey, dow: dow, weekStart: weekStart, attend: attend, apply: apply, header: header, flatten: flatten };
+    ckey: ckey, SEP: SEP, split: split, dow: dow, weekStart: weekStart, attend: attend, apply: apply, header: header, flatten: flatten };
 })();

@@ -182,8 +182,10 @@ function render(recs){
   recs.forEach(function(r){var w=L.dow(r.date);dowc[w]=dowc[w]||zero();
     L.BLOCKS.forEach(function(b){L.PEOPLE.forEach(function(p){var c=r.cells[L.ckey(b.id,p)];if(!c)return;
       tot[c.c]++;blk[b.id][c.c]++;per[p][c.c]++;dowc[w][c.c]++;
-      if(c.c==='r'){var k=c.k||'（原因未記入）';cause[k]=(cause[k]||0)+1}
-      if(c.c==='y'&&c.k)ycause[c.k]=(ycause[c.k]||0)+1;
+      /* 原因は複数のことがある：それぞれ1件ずつ数える */
+      var ks=L.split(c.k);
+      if(c.c==='r'){(ks.length?ks:['（原因未記入）']).forEach(function(k){cause[k]=(cause[k]||0)+1})}
+      if(c.c==='y')ks.forEach(function(k){ycause[k]=(ycause[k]||0)+1});
       if(c.n)notes.push([md(r.date)+' '+b.label+' '+p,c.c,c.k,c.n])})})});
   var n=tot.g+tot.y+tot.r;
   var mt=[],pm=[],am=[];recs.forEach(function(r){var a=mins(r.meta.mtStart),b=mins(r.meta.pmEnd),c=mins(r.meta.amEnd);if(a!=null)mt.push([r.date,a]);if(b!=null)pm.push([r.date,b]);if(c!=null)am.push([r.date,c])});
@@ -263,6 +265,7 @@ function render(recs){
   var ck=Object.keys(cause).sort(function(a,b){return cause[b]-cause[a]});
   if(!ck.length)cc.appendChild(el('div','','赤はありません。'));
   ck.forEach(function(k){var r=el('div','row');r.appendChild(el('span','',k));var w=el('div'),h=el('div','hbar');h.style.width=(cause[k]*100/cause[ck[0]])+'%';w.appendChild(h);r.appendChild(w);r.appendChild(el('span','v',cause[k]+'件'));cc.appendChild(r)});
+  if(ck.length)cc.appendChild(el('div','lg','原因を複数選んだ赤は、それぞれの原因に1件ずつ数えています。'));
   g.appendChild(cc);O.appendChild(g);
 
   /* ⑥ 一覧（紙の表と同じ並び） */
@@ -271,14 +274,14 @@ function render(recs){
   days.forEach(function(d){hr.appendChild(el('th','',md(d)+' '+L.dow(d)))});tb.appendChild(hr);
   L.PEOPLE.forEach(function(p){var tr=el('tr');tr.appendChild(el('td','nm',p));
     days.forEach(function(d){var td=el('td'),r=by[d];
-      if(r&&L.attend(r,p))L.BLOCKS.forEach(function(b){var c=r.cells[L.ckey(b.id,p)],s=el('span','sq '+(c?c.c:'n'),c&&c.k?c.k.charAt(0):'');s.title=b.label+(c?' '+L.COLORS[c.c]+(c.k?'（'+c.k+(c.n?'：'+c.n:'')+'）':''):' 未記入');td.appendChild(s)});
+      if(r&&L.attend(r,p))L.BLOCKS.forEach(function(b){var c=r.cells[L.ckey(b.id,p)],ks=c?L.split(c.k):[],s=el('span','sq '+(c?c.c:'n'),ks.length?ks[0].charAt(0)+(ks.length>1?'+':''):'');s.title=b.label+(c?' '+L.COLORS[c.c]+(c.k?'（'+c.k+(c.n?'：'+c.n:'')+'）':''):' 未記入');td.appendChild(s)});
       else td.appendChild(el('span','','·'));
       tr.appendChild(td)});
     tb.appendChild(tr)});
   [['amEnd','午前終了'],['pmEnd','午後終了'],['mtStart','MT開始'],['lastOut','最終退勤'],['visits','診察件数'],['walkin','予約外'],['calls','電話件数'],['urgent','緊急枠'],['ope','オペ数'],['nurseN','看護 人数'],['recN','受付 人数'],['blockN','ブロック'],['blockUsed','うち当日使用']].forEach(function(m){var tr=el('tr');tr.appendChild(el('td','nm',m[1]));
     days.forEach(function(d){var v=by[d]&&by[d].meta[m[0]]||'',lt=(m[0]==='mtStart'||m[0]==='lastOut'||m[0]==='pmEnd')&&mins(v)>L.TEIJI,td=el('td',lt?'late':'',v);tr.appendChild(td)});tb.appendChild(tr)});
   tw.appendChild(tb);c6.appendChild(tw);
-  c6.appendChild(el('div','lg','四角は左から 午前・昼・午後。赤の中の文字は原因の頭文字（緊＝緊急枠、エ＝エマージェンシー、予＝予約外、飛＝飛び込み、オ＝オペ延長、検＝検査、ト＝トラブル、電＝電話、他。人＝人手不足・押＝押しは以前の記録）。「·」は休み（未記入）。黄にも原因があれば頭文字が入ります。19:00（定時）を過ぎた時刻は赤字。'));
+  c6.appendChild(el('div','lg','四角は左から 午前・昼・午後。赤の中の文字は原因の頭文字（緊＝緊急枠、エ＝エマージェンシー、予＝予約外、飛＝飛び込み、オ＝オペ延長、検＝検査、ト＝トラブル、電＝電話、他。人＝人手不足・押＝押しは以前の記録）。原因が2つ以上なら頭文字のあとに「+」が付き、ふれると全部出ます。「·」は休み（未記入）。黄にも原因があれば頭文字が入ります。19:00（定時）を過ぎた時刻は赤字。'));
   O.appendChild(c6);
 
   /* ⑦ メモ */

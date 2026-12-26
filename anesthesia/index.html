@@ -199,7 +199,7 @@ var S={sp:"",wt:"",wu:"kg",tab:"rec",pre:[],
   la:{lido:{ml:"",pct:null},bupi:{ml:"",pct:null}},
   rev:{dexMl:null},
   pt:{date:(function(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);})(),no:"",name:"",proc:"",vet:"",mgr:"",asa:"",asaE:false,pain:"",bcs:"",bcsScale:9,memo:""},
-  criList:[], prt:{fl:true,la:true,rev:true}, ref:null, ps:null};
+  criList:[], prt:{fl:true,la:true,rev:true}, ref:null, ps:null, cp:null};   /* cp＝過去の麻酔からコピーした元（日付・体重など） */
 /* 前回入れた動物種と体重を次に開いたときも表示（院長指定 2026-11-23） */
 (function(){ try{ var L=JSON.parse(localStorage.getItem("anes_last")||"null"); if(L&&L.sp){ S.sp=L.sp; S.wt=L.wt||""; S.wu=L.wu||"kg"; } }catch(e){} })();
 function saveLast(){ try{ localStorage.setItem("anes_last",JSON.stringify({sp:S.sp,wt:S.wt,wu:S.wu})); }catch(e){} }
@@ -397,6 +397,7 @@ function recHandoff(){
   var d=buildHandoff(); if(!d){ toast("動物種と体重を入れてください"); return; }
   if(S.ref&&S.ref.id) d.ordId=S.ref.id;
   if(S.ref&&S.ref.prepId) d.prepId=S.ref.prepId;
+  d.snap=JSON.parse(snapshot());   /* 次回の麻酔でコピーできるよう、麻酔記録と一緒に永久保存する */
   try{ var im=prepImage(); if(im) localStorage.setItem("anrec_prep_handoff",im); }catch(e){}
   lsSet("anrec_handoff",d);
   location.href="../anes-record/?from=calc";
@@ -406,6 +407,7 @@ function ordConfirm(go){
   var P=S.pt, miss=[];
   if(!sp()) miss.push("動物種"); if(kg()==null) miss.push("当日の体重"); if(!P.no&&!P.name) miss.push("カルテNoか名前"); if(P.no&&!noOk(P.no)) miss.push("カルテNoの形（飼い主番号-患者番号、例：12345-1）"); if(P.name&&!nameOk(P.name)) miss.push("名前の形（カタカナ「名字 動物名」）"); if(!P.vet) miss.push("担当医"); if(!S.pre.length&&!S.criList.length) miss.push("薬");
   if(miss.length){ toast("未入力："+miss.join("・")); return; }
+  if(S.cp&&S.cp.wt!=null&&Math.abs(kg()-S.cp.wt)<1e-9&&!confirm("体重が前回の麻酔（"+S.cp.date+"）と同じ "+fnum(kg())+" kg のままです。当日量った体重で間違いありませんか？")) return;
   var today=addDays(0); if(P.date!==today){ if(!confirm("麻酔予定日が今日（"+today+"）ではありません。今日の日付にして確定しますか？")) return; P.date=today; }
   var hd=buildHandoff();
   uploadPrep(prepImage()).then(function(pid){ if(pid) hd.prepId=pid; return ordApi({action:"save",id:(S.ref&&S.ref.id)||"",date:P.date,no:P.no,name:P.name,sp:S.sp,proc:P.proc,vet:P.vet,data:snapshot(hd)}).then(function(j){
@@ -425,7 +427,7 @@ function renderHeader(){
   var label=SRC.loading?"用量表を読込中…":SRC.kind==="sheet"?"用量表：最新（"+SRC.at+"）":SRC.kind==="cache"?"用量表：前回分（"+SRC.at+"）":"用量表：内蔵の下書き";
   s.appendChild(h("div",{text:label})); s.appendChild(h("button",{text:"再読込",onclick:loadSheet}));
   var pt=document.getElementById("pt"); pt.innerHTML="";
-  var sel=h("select",{"aria-label":"動物種",onchange:function(e){S.sp=e.target.value; var o=sp(); S.wt=""; S.wu=o&&o.small?"g":"kg"; S.pre=[]; S.cri.key=""; S.mix={items:[],V:null,Rk:S.mix.Rk}; S.fl.rk=""; S.rev.dexMl=null; S.criList=[]; S.pt={date:S.pt.date,no:"",name:"",proc:"",vet:S.pt.vet,mgr:S.pt.mgr,asa:"",asaE:false,pain:"",bcs:"",bcsScale:S.pt.bcsScale,memo:""}; S.la={lido:{ml:"",pct:null},bupi:{ml:"",pct:null}}; S.ref=null; S.ps=null; saveLast(); render();}});
+  var sel=h("select",{"aria-label":"動物種",onchange:function(e){S.sp=e.target.value; var o=sp(); S.wt=""; S.wu=o&&o.small?"g":"kg"; S.pre=[]; S.cri.key=""; S.mix={items:[],V:null,Rk:S.mix.Rk}; S.fl.rk=""; S.rev.dexMl=null; S.criList=[]; S.pt={date:S.pt.date,no:"",name:"",proc:"",vet:S.pt.vet,mgr:S.pt.mgr,asa:"",asaE:false,pain:"",bcs:"",bcsScale:S.pt.bcsScale,memo:""}; S.la={lido:{ml:"",pct:null},bupi:{ml:"",pct:null}}; S.ref=null; S.ps=null; S.cp=null; saveLast(); render();}});
   sel.appendChild(h("option",{value:"",text:"動物種を選ぶ"}));
   var groups={}; SPECIES.forEach(function(x){ (groups[x.grp]=groups[x.grp]||[]).push(x); });
   Object.keys(groups).forEach(function(g){ var og=h("optgroup",{label:g}); groups[g].forEach(function(x){ og.appendChild(h("option",{value:x.l,text:x.l,selected:S.sp===x.l})); }); sel.appendChild(og); });
@@ -447,6 +449,9 @@ function renderNote(){
   if(S.ref&&S.ref.wtRef&&S.ref.prefill&&Math.abs(w-S.ref.wtRef)<1e-9) n.appendChild(h("div",{class:"alert amber",text:"予約時の体重（"+fnum(S.ref.wtRef)+" kg）を表示しています。当日量った体重が違えば入れ直してください"}));
   else if(S.ref&&S.ref.wtRef){ var dv=(w-S.ref.wtRef)/S.ref.wtRef;
     n.appendChild(h("div",{class:Math.abs(dv)>=0.1?"alert red":"note",text:(Math.abs(dv)>=0.1?"⚠ ":"")+"予約時の体重 "+fnum(S.ref.wtRef)+" kg から "+(dv>=0?"+":"")+Math.round(dv*100)+"%"+(Math.abs(dv)>=0.1?"。10%以上違います。指示の量でよいか獣医師に確認してください":"")})); }
+  else if(S.cp&&S.cp.wt){ var dc=(w-S.cp.wt)/S.cp.wt, big=Math.abs(dc)>=0.1;
+    if(Math.abs(w-S.cp.wt)<1e-9) n.appendChild(h("div",{class:"alert amber",text:"前回（"+S.cp.date.replace(/-/g,"/")+"）の体重 "+fnum(S.cp.wt)+" kg のままです。当日量った体重に入れ直してください"}));
+    else n.appendChild(h("div",{class:big?"alert red":"note",text:(big?"⚠ ":"")+"前回の体重 "+fnum(S.cp.wt)+" kg から "+(dc>=0?"+":"")+Math.round(dc*100)+"%"+(big?"。10%以上違います。前回と同じ用量でよいか獣医師に確認してください":"")})); }
   if(w>o.max*1.5) n.appendChild(h("div",{class:"alert red",text:"⚠ "+o.l+"にしては重すぎます。kg と g を確認してください"}));
   else if(w<o.max/400) n.appendChild(h("div",{class:"alert red",text:"⚠ "+o.l+"にしては軽すぎます。kg と g を確認してください"}));
 }
@@ -489,7 +494,7 @@ function presetBy(n){ n=PRESET_ALIAS[n]||n; for(var i=0;i<PRESETS.length;i++) if
 function psRow(x){ return rowsFor(function(r){return r.ing===x.ing&&(!x.cat||r.cat===x.cat)&&(!x.route||r.route===x.route);})[0]
   ||rowsFor(function(r){return r.ing===x.ing&&(!x.cat||r.cat===x.cat);})[0]||null; }
 function applyPreset(P){
-  if(S.sp!==P.sp){ S.sp=P.sp; S.wt=""; S.wu="kg"; S.cri.key=""; S.mix={items:[],V:null,Rk:S.mix.Rk}; S.fl.rk=""; S.criList=[]; S.ref=null; }
+  if(S.sp!==P.sp){ S.sp=P.sp; S.wt=""; S.wu="kg"; S.cri.key=""; S.mix={items:[],V:null,Rk:S.mix.Rk}; S.fl.rk=""; S.criList=[]; S.ref=null; S.cp=null; }
   S.rev.dexMl=null; S.pre=[]; var miss=[];
   P.items.forEach(function(x){ var r=psRow(x);
     if(!r||r.u!==x.u){ miss.push(x.ing); return; }
@@ -1474,29 +1479,44 @@ function ordLoadList(){
     .catch(function(){ ORD.loading=false; ORD.err="通信できませんでした。電波を確認して「更新」してください"; if(S.tab==="rec") renderMain(); });
 }
 function snapshot(hd){
-  return JSON.stringify({v:1,sp:S.sp,wu:S.wu,wtRef:kg(),pt:S.pt,pre:S.pre,criList:S.criList,fl:S.fl,la:S.la,rev:S.rev,prt:S.prt,ps:S.ps,handoff:hd||null});
+  /* 用量の単位も一緒に残す（あとで用量表の単位が変わったとき、数字だけ引き継いで量を間違えないように） */
+  function wu(it,k){ var y={}, r=rowById(it[k]); for(var a in it) y[a]=it[a]; if(r) y.u=r.u; return y; }
+  return JSON.stringify({v:1,sp:S.sp,wu:S.wu,wtRef:kg(),pt:S.pt,pre:S.pre.map(function(it){return wu(it,"id");}),
+    criList:S.criList.map(function(c){ if(!c.mix) return wu(c,"key"); var y={}; for(var a in c) y[a]=c[a]; y.mix=c.mix.map(function(it){return wu(it,"key");}); return y; }),
+    fl:S.fl,la:S.la,rev:S.rev,prt:S.prt,ps:S.ps,cp:S.cp?{date:S.cp.date,wt:S.cp.wt}:null,handoff:hd||null});
 }
 /* 保存後に用量表の区分・経路が変わっても、同じ成分の行に付け替える */
-function fixId(id,fixed){
-  if(rowById(id)) return id;
+function fixId(id,fixed,u){
+  function unitOk(r){ if(!u||r.u===u) return true; fixed.push(r.ing+"（用量の単位が "+u+" から "+r.u+" に変わったため外しました）"); return false; }
+  var r0=rowById(id); if(r0) return unitOk(r0)?id:null;
   var a=id.split("|"), o=sp(); if(!o) return null;
   var c=rowsFor(function(r){return r.ing===a[0]&&r.cat===a[2];})[0]||rowsFor(function(r){return r.ing===a[0];})[0];
+  if(c&&!unitOk(c)) return null;
   fixed.push(a[0]+(c?"（"+c.cat+"・"+c.route+"に付け替え）":"（見つからないため外しました）"));
   return c?rid(c):null;
 }
-function restore(row){
+function restore(row,from){   /* from＝過去の麻酔からのコピー（新しい指示として開く。元の記録は変えない） */
   var x; try{ x=JSON.parse(row.data); }catch(e){ toast("データが壊れています"); return; }
   S.sp=x.sp; S.wu=x.wu||"kg"; S.wt=x.wtRef!=null?(S.wu==="g"?fnum(x.wtRef*1000):fnum(x.wtRef)):""; S.pt=x.pt; S.prt=x.prt||S.prt; S.la=x.la||S.la; S.rev=x.rev||{dexMl:null}; S.ps=x.ps&&presetBy(x.ps.name)?x.ps:null;
   S.fl=x.fl||S.fl; S.cri.key=""; S.mix={items:[],V:null,Rk:S.mix.Rk};
   var fixed=[];
-  S.pre=(x.pre||[]).map(function(it){ var id=fixId(it.id,fixed); if(!id) return null; it.id=id; return it; }).filter(Boolean);
+  S.pre=(x.pre||[]).map(function(it){ var id=fixId(it.id,fixed,it.u); if(!id) return null; it.id=id; return it; }).filter(Boolean);
   S.criList=(x.criList||[]).map(function(c){
-    if(c.mix){ c.mix=c.mix.map(function(it){ var id=fixId(it.key,fixed); if(!id) return null; it.key=id; return it; }).filter(Boolean); return c.mix.length?c:null; }
-    var id=fixId(c.key,fixed); if(!id) return null; c.key=id; return c; }).filter(Boolean);
+    if(c.mix){ c.mix=c.mix.map(function(it){ var id=fixId(it.key,fixed,it.u); if(!id) return null; it.key=id; return it; }).filter(Boolean); return c.mix.length?c:null; }
+    var id=fixId(c.key,fixed,c.u); if(!id) return null; c.key=id; return c; }).filter(Boolean);
   if(S.fl.rk){ var fr=fixId(S.fl.rk,[]); S.fl.rk=fr||""; }
-  S.ref={id:row.id,date:row.date,wtRef:x.wtRef,status:row.status,fixed:fixed,prefill:true};
+  if(from){
+    PAST.rows=null; PAST.err="";   /* 一覧を閉じて、コピーした内容を見やすくする */
+    var P0={date:addDays(0),no:"",name:"",proc:"",vet:"",mgr:"",asa:"",asaE:false,pain:"",bcs:"",bcsScale:9,memo:""}; for(var k in x.pt||{}) P0[k]=x.pt[k];
+    P0.date=addDays(0); if(from.no) P0.no=normNo(from.no); if(from.name) P0.name=normName(from.name); S.pt=P0;
+    S.rev={dexMl:null};   /* 前回の実投与量（mL）は使わず、今回のデクスの量から計算し直す */
+    S.ref=null; S.cp={date:from.date,wt:kg(),fixed:fixed,la:tnum(S.la.lido.ml)!=null||tnum(S.la.bupi.ml)!=null,karte:from.karte||"",pdf:from.pdf||"",noPlan:!!from.noPlan};
+  } else {
+    S.cp=x.cp||null;
+    S.ref={id:row.id,date:row.date,wtRef:x.wtRef,status:row.status,fixed:fixed,prefill:true};
+  }
   S.tab="rec"; render(); window.scrollTo(0,0);
-  toast("呼び出しました。体重は予約時の値です。違えば入れ直してください");
+  toast(from?(from.noPlan?"症例情報だけコピーしました。薬は前回の記録を見て入れてください":"前回の麻酔をコピーしました。当日の体重に直してください"):"呼び出しました。体重は予約時の値です。違えば入れ直してください");
   setTimeout(function(){ var w=document.querySelector('[data-k="wt"]'); if(w) w.focus(); },50);
 }
 function ordOpen(id){ ordApi({action:"get",id:id}).then(function(j){ if(j.ok) restore(j.row); else toast(j.err||"呼び出せませんでした"); }).catch(function(){ toast("通信できませんでした"); }); }
@@ -1564,6 +1584,78 @@ function ordersCard(){
   return c;
 }
 
+/* ===== 過去の麻酔を検索してコピー（院長指定 2026-12-26） =====
+   探す先：麻酔記録サーバーの永久保存（archived。指示の中身は plan）＋ 予約指示サーバーに残っている直近5日分 */
+var PAST={q:"",rows:null,loading:false,err:"",seq:0};
+function pkey(v){ v=String(v||""); try{ v=v.normalize("NFKC"); }catch(e){} return normName(v).replace(/　/g,"").toLowerCase(); }
+function pastHit(x,q){
+  var n=normNo(q).replace(/-+$/,"");
+  if(/^[0-9０-９\s　ー－‐‑‒–—―−ｰ-]+$/.test(q)){ var no=normNo(x.no); return !!n&&(no===n||(n.indexOf("-")<0&&no.indexOf(n+"-")===0)); }
+  var t=pkey((x.owner||"")+(x.name||""));
+  return String(q).split(/[\s　]+/).filter(Boolean).every(function(w){ return t.indexOf(pkey(w))>=0; });
+}
+function recApi(p){ p.k=ordKey();
+  return fetch(REC_API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(p)}).then(function(r){return r.json();}); }
+function pastSearch(){
+  var q=PAST.q.trim(); if(!q){ toast("カルテNoか名前を入れてください"); return; }
+  var my=++PAST.seq, errs=[]; PAST.loading=true; PAST.err=""; PAST.rows=null; renderMain();
+  function bad(where){ return function(j){ errs.push(where+"："+(j&&j.err==="auth"?"院内キーが違います":j&&j.err||"通信できませんでした")); return []; }; }
+  var a=recApi({action:"archived",days:36500}).then(function(j){ return j.ok?j.rows||[]:bad("保存済みの記録")(j); }).catch(function(){ return bad("保存済みの記録")(); });
+  var b=ordApi({action:"list"}).then(function(j){ return j.ok?j.rows||[]:bad("直近の指示")(j); }).catch(function(){ return bad("直近の指示")(); });
+  Promise.all([a,b]).then(function(r){
+    if(my!==PAST.seq) return;
+    var t=addDays(0), arc=r[0].filter(function(x){return pastHit(x,q);}).map(function(x){ var y={}; for(var k in x) y[k]=x[k]; y.kind="arc"; return y; });
+    function same(x,o){ return x.date===o.date&&x.sp===o.sp&&(x.no&&o.no?normNo(x.no)===normNo(o.no):pkey(x.name)===pkey(o.name)); }
+    r[1].filter(function(o){ return o.date<=t&&pastHit(o,q)&&!(S.ref&&S.ref.id===o.id); }).forEach(function(o){
+      var m=arc.filter(function(x){return same(x,o);});
+      if(!m.length) arc.push({kind:"ord",id:o.id,date:o.date,no:o.no,name:o.name,sp:o.sp,proc:o.proc,vet:o.vet,status:o.status});
+      else if(m.length===1&&!m[0].plan) m[0].ordId=m[0].ordId?"dup":o.id;   /* 同じ日の指示が1つだけのときに限り、その中身を使う */
+    });
+    arc.sort(function(x,y){ return x.date<y.date?1:x.date>y.date?-1:0; });
+    PAST.rows=arc; PAST.loading=false; PAST.err=errs.join("／"); if(S.tab==="rec") renderMain();
+  });
+}
+function pastFull(x){ return x.kind==="ord"||!!x.plan||(!!x.ordId&&x.ordId!=="dup"); }
+function pastCopy(x){
+  if((S.pre.length||S.criList.length)&&!confirm("いま画面にある内容は消え、"+x.date.replace(/-/g,"/")+" の麻酔のコピーに置き換わります。よろしいですか？")) return;
+  if(!pastFull(x)){ /* 指示の中身が残っていない古い記録：症例情報だけ写し、前回のカルテ文を横に出す */
+    if(!spObj(x.sp)){ toast("動物種「"+x.sp+"」が見つかりません"); return; }
+    var m=/ ([0-9.]+)(kg|g)(?: |$)/.exec(String(x.karte||"").split("\n")[0]), w=m?+m[1]*(m[2]==="g"?0.001:1):null;
+    restore({data:JSON.stringify({sp:x.sp,wu:m?m[2]:spObj(x.sp).small?"g":"kg",wtRef:w,pt:{proc:x.proc||"",vet:VETS.indexOf(x.vet)>=0?x.vet:""},fl:{route:"iv",fluid:"乳酸リンゲル",rate:"",rk:"",hrs:"1",sites:1},la:{lido:{ml:"",pct:null},bupi:{ml:"",pct:null}}})},
+      {date:x.date,no:x.no,name:x.name,karte:x.karte,pdf:x.pdf,noPlan:true}); return; }
+  var req=x.kind==="ord"||!x.plan?ordApi({action:"get",id:x.ordId||x.id}).then(function(j){ return j.ok?j.row.data:Promise.reject(j.err); })
+    :recApi({action:"plan",id:x.id}).then(function(j){ return j.ok?j.data:Promise.reject(j.err); });
+  toast("読み込んでいます…");
+  req.then(function(d){ restore({data:d},{date:x.date,no:x.no,name:x.name,karte:x.karte,pdf:x.pdf}); })
+    .catch(function(e){ toast(typeof e==="string"?"コピーできませんでした："+e:"コピーできませんでした。通信を確認してください"); });
+}
+function pastCard(){
+  if(ANES_API&&(!ordKey()||ORD.auth)) return null;   /* 院内キーの入力は「手術の予約指示」のカードで行う */
+  var c=h("div",{class:"card",id:"past",style:"border-color:var(--mint)"},h("h2",{text:"過去の麻酔をコピーして新しく作る"}));
+  var inp=h("input",{type:"text",class:"tin",placeholder:"カルテNo（12345-1）か 名前（イムラ モカ）","aria-label":"過去の麻酔を検索",value:PAST.q,"data-k":"past_q",autocomplete:"off",autocapitalize:"off",
+    oninput:function(e){PAST.q=e.target.value;},onkeydown:function(e){ if(e.key==="Enter"&&!e.isComposing&&e.keyCode!==229) pastSearch(); }});
+  c.appendChild(h("div",{class:"row"},h("div",{class:"grow"},inp),h("button",{class:"btn",text:PAST.loading?"検索中…":"検索",disabled:PAST.loading,onclick:pastSearch})));
+  if(PAST.err) c.appendChild(h("div",{class:"alert red",text:"一部を検索できませんでした（"+PAST.err+"）"}));
+  if(PAST.rows){
+    if(!PAST.rows.length) c.appendChild(h("div",{class:"note",text:PAST.err?"見つかった麻酔はありません":"該当する麻酔はありません。名前が漢字で登録された古い記録は、カルテNoで探してください"}));
+    PAST.rows.slice(0,50).forEach(function(x){ var full=pastFull(x);
+      c.appendChild(h("div",{class:"row",style:"padding:8px 0;border-top:1px solid var(--line)"},
+        h("div",{class:"grow"},h("b",null,x.date.replace(/-/g,"/")+"　"+(x.name||"（名前なし）")+"　"),h("span",null,x.sp+(x.proc?"・"+x.proc:"")),
+          h("div",{class:"note",text:"カルテNo "+(x.no||"—")+"／担当 "+(x.vet||"—")+(x.kind==="ord"?"／指示のみ（麻酔記録の保存なし）":"")+(full?"":"／薬の指示データなし")}),
+          /^https:/.test(x.pdf||"")?h("a",{href:x.pdf,target:"_blank",rel:"noopener",style:"font-size:12px",text:"麻酔記録PDF"}):null),
+        h("button",{class:"btn"+(full?"":" ghost"),style:"padding:6px 12px",text:full?"コピー":"症例情報だけコピー",onclick:function(){ pastCopy(x); }}))); });
+    if(PAST.rows.length>50) c.appendChild(h("div",{class:"note",text:"新しい50件を表示しています"}));
+    c.appendChild(h("button",{class:"btn ghost",style:"margin-top:8px;padding:6px 12px",text:"検索結果を閉じる",onclick:function(){PAST.rows=null;PAST.err="";PAST.q="";renderMain();}}));
+  }
+  if(S.cp&&!S.ref){ var b=h("div",{style:"margin-top:10px;padding-top:8px;border-top:2px solid var(--line)"});
+    b.appendChild(h("div",{class:"alert amber",text:S.cp.date.replace(/-/g,"/")+" の麻酔から"+(S.cp.noPlan?"症例情報だけをコピーしました。薬は入っていません。下の前回の記録を見て、各タブで入れてください":"コピーした新しい指示です（まだ保存していません）。体重・薬・麻酔予定日・ASAなどを今回の内容に直し、上の「予約保存」か下の「当日の内容で確定する」をしてください")}));
+    if(S.cp.la) b.appendChild(h("div",{class:"alert amber",text:"局所麻酔は前回の量（mL）のままです。体重が変わっても自動では変わらないので確認してください"}));
+    if(S.cp.fixed&&S.cp.fixed.length) b.appendChild(h("div",{class:"alert red",text:"⚠ 用量表が前回から変わったため、前回と違う点があります："+S.cp.fixed.join("、")}));
+    if(S.cp.karte){ var dt=h("details",S.cp.noPlan?{open:true}:null,h("summary",{class:"note",text:"前回の麻酔記録（カルテ文）を見る"}),h("pre",{class:"copy",text:S.cp.karte})); b.appendChild(dt); }
+    c.appendChild(b); }
+  return c;
+}
+
 /* ===== 描画 ===== */
 function renderMain(){
   var ae=document.activeElement, fk=ae&&ae.getAttribute&&ae.getAttribute("data-k"), pos=null;
@@ -1572,7 +1664,7 @@ function renderMain(){
   var parts;
   if(S.tab==="tb") parts=renderTb();
   else if(S.tab==="ps") parts=renderPs();
-  else if(S.tab==="rec"){ var np0=needPatient(); parts=[ordersCard()].concat(np0?[np0]:renderRec()); }
+  else if(S.tab==="rec"){ var np0=needPatient(); parts=[ordersCard(),pastCard()].concat(np0?[np0]:renderRec()); }
   else{ var np=needPatient(); if(np) parts=[np];
     else parts=({pre:renderPre,cri:renderCri,ino:function(){return renderIno(kg());},fl:renderFl,la:renderLa,em:renderEm,rev:renderRev,rec:renderRec})[S.tab](); }
   parts.forEach(function(x){ if(x) app.appendChild(x); });

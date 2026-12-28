@@ -35,6 +35,7 @@ function handle_(p) {
     if (p.action === 'prep') return out_(prepPut_(p.id, p.img));
     if (p.action === 'prepget') return out_(prepGet_(p.id));
     if (p.action === 'archived') return out_({ ok: true, rows: archived_(Number(p.days) || 90) });
+    if (p.action === 'plan') return out_(plan_(p.id));
     return out_({ ok: false, err: 'action' });
   } catch (err) {
     return out_({ ok: false, err: String(err && err.message || err) });
@@ -151,7 +152,7 @@ function archive_(p) {
       pdfUrl = file.getUrl();
     }
     var now = Utilities.formatDate(new Date(), 'Asia/Tokyo', 'yyyy/MM/dd HH:mm');
-    var order = ['症例', 'バイタル', '投与・イベント'];
+    var order = ['症例', 'バイタル', '投与・イベント', '指示データ'];
     order.forEach(function (name, si) {
       var t = data[name]; if (!t) return;
       var sh = ss.getSheetByName(name);
@@ -194,12 +195,22 @@ function archived_(days) {
   var v = sh.getDataRange().getValues(), head = v[0].map(String);
   function col(n) { return head.indexOf(n); }
   var c = { id: col('記録ID'), date: col('日付'), no: col('カルテNo'), owner: col('飼い主名'), name: col('動物名'), sp: col('動物種'), proc: col('術式・処置'), vet: col('担当医'), karte: col('カルテ転記文'), pdf: col('PDF'), saved: col('保存日時') };
+  var has = {}, ps = db_().getSheetByName(PLAN_SHEET);
+  if (ps && ps.getLastRow() > 1) ps.getRange(2, 1, ps.getLastRow() - 1, 1).getValues().forEach(function (r) { has[String(r[0])] = true; });
   var lim = new Date(Date.now() - days * 864e5), tz = 'Asia/Tokyo';
   function ds(x) { return x instanceof Date ? Utilities.formatDate(x, tz, 'yyyy-MM-dd') : String(x || ''); }
   return v.slice(1).filter(function (r) { return r[c.id]; }).map(function (r) {
-    var o = {}; Object.keys(c).forEach(function (k) { o[k] = c[k] >= 0 ? (k === 'date' ? ds(r[c[k]]) : String(r[c[k]] == null ? '' : r[c[k]])) : ''; }); return o;
+    var o = {}; Object.keys(c).forEach(function (k) { o[k] = c[k] >= 0 ? (k === 'date' ? ds(r[c[k]]) : String(r[c[k]] == null ? '' : r[c[k]])) : ''; }); o.plan = !!has[o.id]; return o;
   }).filter(function (o) { var d = new Date(o.date); return isNaN(d) || d >= lim; })
     .sort(function (a, b) { return (b.date + b.saved) < (a.date + a.saved) ? -1 : 1; });
+}
+
+/* 麻酔薬計算の指示の中身（薬・用量・CRI・輸液など）。麻酔薬計算の「過去の麻酔をコピー」が読む */
+var PLAN_SHEET = '指示データ';
+function plan_(id) {
+  var sh = db_().getSheetByName(PLAN_SHEET), row = sh ? findRow_(sh, id) : 0;
+  if (!row) return { ok: false, err: '指示データが見つかりません' };
+  return { ok: true, data: String(sh.getRange(row, 4).getValue()) };
 }
 
 /* 列が増えたとき、既存の行がずれないよう同じ位置に空の列を差し込む */

@@ -572,7 +572,7 @@ function viewIn(){
       h("div",null,h("label",{class:"f",text:"検査日"}),inp("date","","date")),
       h("div",null,h("label",{class:"f",text:"カルテ番号"}),inp("no","例：6166-1")),
       h("div",null,h("label",{class:"f",text:"体重（kg）"}),inp("bw","例：5.2","text","decimal"))),
-    h("label",{class:"f",text:"動物名（飼い主名＋スペース＋ペット名）"}), inp("name","例：ナガネ ポックル"),
+    h("label",{class:"f",text:"動物名（飼い主名＋スペース＋ペット名）"}), inp("name","例：イムラ ロク"),
     h("label",{class:"f",text:"動物種"}), seg(SPECIES.map(function(s){ return [s.k,s.l]; }), p.sp, function(k){ if(k){ p.sp=k; persist(); render(true); } }, true),
     !hasRef()?h("p",{class:"hint",text:"この動物種は信頼できる基準値がほぼないため、判定はせず数値だけを報告用紙に載せます。"}):null,
     h("label",{class:"f",text:"担当獣医師"}), seg(VETS, p.vet, function(k){ p.vet=k; lsSet("echo_vet",k); persist(); render(true); }, true));

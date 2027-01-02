@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<script src="../gate.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>カルテ文（SO・AP）｜ポックル</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f7f8;color:#1f2a2e;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Meiryo UI","Noto Sans JP",sans-serif;font-size:15px}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #f0a93b;outline-offset:1px}
+.top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px;background:#fff;border-bottom:1px solid #e3e8ea}
+.top h1{font-size:17px;margin:0 auto 0 0;color:#1f8670}
+.b{background:#fff;border:1px solid #1f8670;color:#1f8670;border-radius:10px;padding:9px 14px}
+.b.main{background:#1f8670;color:#fff;font-weight:700}
+.b.gray{border-color:#c9d2d6;color:#4b5a60}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:16px;max-width:1280px;margin:0 auto;padding:14px 16px 40px}
+.sec{background:#fff;border:1px solid #e3e8ea;border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.sec h2{font-size:15px;margin:0 0 8px;color:#1f8670}
+.row{display:flex;gap:8px;align-items:flex-start;margin:7px 0}
+.row>.l{flex:0 0 62px;font-size:13px;color:#5d6c72;padding-top:9px}
+.ch{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.c{background:#fff;border:1px solid #c9d2d6;border-radius:999px;padding:7px 13px;min-height:38px}
+.c.on{background:#1f8670;border-color:#1f8670;color:#fff}
+.c.no{background:#e4eaec;border-color:#8b9aa0;color:#35444a}
+.c.bad{background:#b3382c;border-color:#b3382c;color:#fff}
+.v{display:flex;align-items:center;gap:4px;font-size:13px;color:#5d6c72}
+.v input{width:66px;padding:7px;border:1px solid #c9d2d6;border-radius:8px;font-size:15px;color:#1f2a2e}
+.memo,.det{width:100%;padding:9px;border:1px solid #c9d2d6;border-radius:8px;margin-top:6px}
+.hint{font-size:12.5px;color:#5d6c72;margin:4px 0 0}
+.right{position:sticky;top:10px;align-self:start}
+.box{background:#fff;border:1px solid #c9d2d6;border-radius:14px;padding:10px 12px;margin-bottom:12px}
+.box.done{border-color:#1f8670}
+.box textarea{width:100%;height:24vh;min-height:130px;border:1px solid #e3e8ea;border-radius:8px;padding:9px;line-height:1.6;resize:vertical;margin-top:8px}
+.cp{width:100%;background:#1f8670;border:0;color:#fff;border-radius:10px;padding:13px;font-size:17px;font-weight:700}
+.cp.ok{background:#dff0eb;color:#17634f}
+.cp:disabled{background:#e4eaec;color:#6b7a80;cursor:default}
+.ed{display:none;font-size:12.5px;color:#4b5a60;margin-top:6px}
+.ed button,.mv{background:none;border:0;color:#1f8670;text-decoration:underline;padding:4px;font-size:12.5px}
+#st{min-height:40px;border-radius:10px;padding:9px 12px;font-size:14px;background:#e9eef0;margin-bottom:12px}
+#st.warn{background:#fdebd0;color:#6a4300}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}.right{position:static}}
+/* 最前面の小窓 */
+.mini{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:6px;padding:8px;background:#f5f7f8}
+.mini .b,.mini .cp{padding:11px 4px;font-size:14px;width:100%;border-radius:9px}
+.mini .s{grid-column:1/4;font-size:12.5px;color:#35444a;min-height:18px}
+.mini .s.warn{color:#8a3b00;font-weight:700}
+</style></head><body>
+<div class="top">
+  <h1>カルテ文（SO・AP）β</h1>
+  <button class="b main" id="imp">📋 Claudeの文を取り込む</button>
+  <button class="b" id="pip">小窓で最前面に出す</button>
+  <button class="b gray" id="undo" disabled>↩ 元に戻す</button>
+  <button class="b gray" id="clr">次の患者（全部消す）</button>
+</div>
+<div class="wrap">
+  <div id="form"></div>
+  <div class="right">
+    <div id="st" role="status"></div>
+    <div class="box" id="bSO"><button class="cp" id="cSO">SOをコピー</button>
+      <textarea id="tSO" aria-label="SOの文" placeholder="ここにSOの文が出ます（直接なおせます）"></textarea>
+      <button class="mv" id="mv">カーソルの行から下をAPへ移す</button>
+      <div class="ed" id="eSO">手直し・取り込みした文です。<button data-re="SO">ボタンの内容で作り直す</button></div></div>
+    <div class="box" id="bAP"><button class="cp" id="cAP">APをコピー</button>
+      <textarea id="tAP" aria-label="APの文" placeholder="ここにAPの文が出ます（直接なおせます）"></textarea>
+      <div class="ed" id="eAP">手直し・取り込みした文です。<button data-re="AP">ボタンの内容で作り直す</button></div></div>
+    <button class="b" id="ask" style="width:100%">Claudeに整えてもらう文をコピー</button>
+    <p class="hint">今の内容に「SOとAPに分けて書いて」という指示を付けてコピーします。Claudeに貼り、返ってきた文をコピーして「取り込む」を押してください。飼い主名・電話番号は入れないでください。</p>
+  </div>
+</div>
+<script src="logic.js"></script>
+<script>
+(function(){
+var K=window.KARTE,$=function(i){return document.getElementById(i);};
+/* 入力内容は画面の中だけ。保存も送信もしない（閉じる・再読み込みで消える） */
+function blank(){return{f:{c:'',s:{},t:{},v:{},r:{},d:{},m:{}},SO:'',AP:'',eSO:false,eAP:false,kSO:false,kAP:false};}
+var S=blank(),hist=[],mini=null;
+function h(t,a,x){var e=document.createElement(t);for(var k in a||{}){if(k==='on')e.onclick=a[k];else e.setAttribute(k,a[k]);}if(x!=null)e.textContent=x;return e;}
+function snap(){hist.push(JSON.stringify(S));if(hist.length>20)hist.shift();}
+function say(t,w){$('st').textContent=t;$('st').className=w?'warn':'';if(mini){mini.s.textContent=t;mini.s.className='s'+(w?' warn':'');}}
+
+function regen(){
+  var o=K.build(S.f);
+  ['SO','AP'].forEach(function(k){if(!S['e'+k]&&S[k]!==o[k]){S[k]=o[k];S['k'+k]=false;}});
+  out();
+}
+function out(){
+  ['SO','AP'].forEach(function(k){
+    if($('t'+k).value!==S[k])$('t'+k).value=S[k];
+    $('e'+k).style.display=S['e'+k]?'block':'none';
+    $('b'+k).className='box'+(S['k'+k]?' done':'');
+    var bs=[$('c'+k)];if(mini)bs.push(mini[k]);
+    bs.forEach(function(b){b.disabled=!S[k].trim();b.className='cp'+(S['k'+k]?' ok':'');b.textContent=(S['k'+k]?'✓ ':'')+k+(S['k'+k]?' コピー済み':'をコピー');});
+  });
+  $('undo').disabled=!hist.length;
+}
+function touched(){
+  regen();
+  if(S.eSO||S.eAP)say('手直し・取り込みした文は、そのまま残しています。ボタンの内容にするときは「作り直す」を押してください。',true);
+}
+
+/* コピー：押した窓（本体・小窓）のクリップボードを使う */
+function put(t,win){
+  win=win||window;
+  function old(){var d=win.document,a=d.createElement('textarea');a.value=t;a.style.cssText='position:fixed;left:-999px';d.body.appendChild(a);a.select();var ok=d.execCommand('copy');a.remove();return ok?Promise.resolve():Promise.reject();}
+  try{return win.navigator.clipboard.writeText(t).catch(old);}catch(e){return old();}
+}
+function copy(k,win){
+  var t=S[k].trim();if(!t)return Promise.resolve();
+  return put(t,win).then(function(){
+    if(S[k].trim()!==t)return;
+    S['k'+k]=true;out();var o=k==='SO'?'AP':'SO';
+    say(k+'をコピーしました。アーミックスの'+k+'欄に貼ってください（Ctrl+V）。'+(S[o].trim()&&!S['k'+o]?'次は'+o+'です。':''));
+  },function(){say(k+'をコピーできませんでした。もう一度押してください。',true);});
+}
+function take(text,win){
+  if(!text||!text.trim()){say('クリップボードに文がありません。Claudeの文をコピーしてから押してください。',true);return;}
+  if((S.SO.trim()&&text.trim()===S.SO.trim())||(S.AP.trim()&&text.trim()===S.AP.trim())){say('いまコピーしたカルテ文がそのまま入っています。Claudeの文をコピーしてから押してください。',true);return;}
+  var r=K.split(text);snap();S=blank();S.SO=r.SO;S.AP=r.AP;S.eSO=S.eAP=true;draw();out();
+  if(!r.ok){say('APの始まりが見つかりませんでした。SOの枠でAPの最初の行を押して、「カーソルの行から下をAPへ移す」を押してください。',true);return;}
+  var n=new Date(),tm=n.getHours()+':'+('0'+n.getMinutes()).slice(-2);
+  copy('SO',win).then(function(){if(S.kSO)say(tm+' 取り込み。SOはもうコピー済みです。SO欄に貼ってから「APをコピー」を押してください。');});
+}
+function imp(win){
+  win=win||window;
+  var c=win.navigator.clipboard;
+  if(!c||!c.readText){say('この画面で Ctrl+V を押すと取り込めます。',true);return;}
+  c.readText().then(function(t){take(t,win);},function(){say('クリップボードを読めませんでした。ブラウザの許可を「許可」にするか、この画面で Ctrl+V を押してください。',true);});
+}
+document.addEventListener('paste',function(e){
+  if(/^(INPUT|TEXTAREA)$/.test(e.target.tagName))return;
+  e.preventDefault();take(e.clipboardData.getData('text/plain'));
+});
+
+/* 入力欄 */
+function draw(){
+  var F=S.f,root=$('form'),c=K.CASES[F.c];root.textContent='';
+  function sec(t,hint){var d=h('section',{class:'sec'});d.appendChild(h('h2',{},t));if(hint)d.appendChild(h('p',{class:'hint'},hint));root.appendChild(d);return d;}
+  function row(d,l){var r=h('div',{class:'row'}),w=h('div',{class:'ch'});r.appendChild(h('div',{class:'l'},l));r.appendChild(w);d.appendChild(r);return w;}
+  function one(d,l,key,os){var w=row(d,l);os.forEach(function(o){var b=h('button',{class:'c'+(F.s[key]===o?' on':''),'aria-pressed':F.s[key]===o},o);b.onclick=function(){F.s[key]=F.s[key]===o?'':o;draw();touched();};w.appendChild(b);});}
+  function tri(d,l,key,os){var w=row(d,l);os.forEach(function(o){var id=key+o,v=F.t[id]||0;var b=h('button',{class:'c'+(v===1?' on':v===2?' no':'')},o+(v===1?' あり':v===2?' なし':''));b.onclick=function(){F.t[id]=(v+1)%3;draw();touched();};w.appendChild(b);});}
+  function many(d,l,key,os){var w=row(d,l);os.forEach(function(o){var id=key+o;var b=h('button',{class:'c'+(F.t[id]?' on':''),'aria-pressed':!!F.t[id]},o);b.onclick=function(){F.t[id]=F.t[id]?0:1;draw();touched();};w.appendChild(b);});}
+  function memo(d,k,ph){var i=h('input',{class:'memo',placeholder:ph,'aria-label':k+'の追記'});i.value=F.m[k]||'';i.oninput=function(){F.m[k]=i.value;touched();};d.appendChild(i);}
+  var d=sec('1. 主訴をえらぶ');var w=h('div',{class:'ch'});d.appendChild(w);
+  Object.keys(K.CASES).forEach(function(n){var b=h('button',{class:'c'+(F.c===n?' on':''),'aria-pressed':F.c===n},n);b.onclick=function(){F.c=F.c===n?'':n;draw();touched();};w.appendChild(b);});
+  if(!c){d.appendChild(h('p',{class:'hint'},'えらぶと、症状・検査・治療のボタンが出ます。Claudeの文を使うときは、上の「取り込む」だけで大丈夫です。'));return;}
+  d=sec('S：飼い主さんの話','症状は 1回押す＝あり、2回＝なし、3回＝消す。押していないものは文に出ません。');
+  one(d,'いつから','いつから',K.SINCE);tri(d,'症状','S',c.S);
+  K.LIFE.forEach(function(x){one(d,x[0],x[0],x[1]);});memo(d,'S','追記（Windowsキー＋H で音声入力もできます）');
+  d=sec('O：診察・検査','体の部位は 1回押す＝異常なし、2回＝異常あり、3回＝消す。');
+  w=row(d,'測定');K.VITALS.forEach(function(x){var l=h('label',{class:'v'},x[0]),i=h('input',{inputmode:'decimal','aria-label':x[0]});i.value=F.v[x[0]]||'';i.oninput=function(){F.v[x[0]]=i.value;touched();};l.appendChild(i);l.appendChild(document.createTextNode(x[1]));w.appendChild(l);});
+  w=row(d,'身体検査');var bad=[];K.BODY.forEach(function(x){var v=F.r[x]||0;if(v===2)bad.push(x);var b=h('button',{class:'c'+(v===1?' on':v===2?' bad':'')},x+(v===1?' 異常なし':v===2?' 異常あり':''));b.onclick=function(){F.r[x]=(v+1)%3;draw();touched();};w.appendChild(b);});
+  bad.forEach(function(x){var i=h('input',{class:'det',placeholder:x+'の異常の内容','aria-label':x+'の異常の内容'});i.value=F.d[x]||'';i.oninput=function(){F.d[x]=i.value;touched();};d.appendChild(i);});
+  tri(d,'所見','O',c.O);memo(d,'O','追記（検査の数値など）');
+  d=sec('A：評価');many(d,'病名','A',c.A);one(d,'確からしさ','確度',K.SURE);memo(d,'A','追記');
+  d=sec('P：治療・予定');many(d,'検査','PX',c.X);many(d,'治療','PT',c.P);one(d,'再診','再診',K.NEXT);many(d,'説明','PI',K.INFO);memo(d,'P','追記（薬の名前・用量など）');
+}
+
+['SO','AP'].forEach(function(k){
+  $('t'+k).oninput=function(){S[k]=this.value;S['e'+k]=true;S['k'+k]=false;out();};
+  $('c'+k).onclick=function(){copy(k);};
+});
+document.querySelectorAll('[data-re]').forEach(function(b){b.onclick=function(){snap();S['e'+b.dataset.re]=false;regen();say(b.dataset.re+'をボタンの内容で作り直しました。');};});
+$('mv').onclick=function(){
+  var t=$('tSO'),i=S.SO.lastIndexOf('\n',t.selectionStart-1)+1,x=S.SO.slice(i).trim();
+  if(!x){say('SOの枠の中で、APにしたい最初の行を押してから使ってください。',true);return;}
+  snap();S.SO=S.SO.slice(0,i).trim();S.AP=(x+(S.AP.trim()?'\n'+S.AP.trim():''));S.eSO=S.eAP=true;S.kSO=S.kAP=false;out();say('APへ移しました。「SOをコピー」から順に押してください。');
+};
+$('imp').onclick=function(){imp();};
+$('clr').onclick=function(){snap();S=blank();draw();out();say('消しました。次の患者を入力できます。');window.scrollTo(0,0);};
+$('undo').onclick=function(){if(!hist.length)return;S=JSON.parse(hist.pop());draw();out();say('1つ前に戻しました。');};
+$('ask').onclick=function(){
+  if(!(S.SO+S.AP).trim()){say('先にボタンやメモで内容を入れてください。',true);return;}
+  put(K.ask(S.SO,S.AP)).then(function(){say('Claudeに貼る文をコピーしました。返ってきた文をコピーして「Claudeの文を取り込む」を押してください。');},function(){say('コピーできませんでした。もう一度押してください。',true);});
+};
+$('pip').onclick=function(){
+  if(!window.documentPictureInPicture){say('小窓は、パソコンのChromeかEdgeで使えます。',true);return;}
+  documentPictureInPicture.requestWindow({width:430,height:100}).then(function(w){
+    w.document.title='カルテ文';w.document.head.appendChild(document.querySelector('style').cloneNode(true));
+    var m=w.document.createElement('div');m.className='mini';
+    function b(c,t,f){var e=w.document.createElement('button');e.className=c;e.textContent=t;e.onclick=f;m.appendChild(e);return e;}
+    b('b main','📋 取り込む',function(){imp(w);});
+    mini={SO:b('cp','',function(){copy('SO',w);}),AP:b('cp','',function(){copy('AP',w);})};
+    mini.s=w.document.createElement('div');mini.s.className='s';m.appendChild(mini.s);
+    w.document.body.appendChild(m);w.addEventListener('pagehide',function(){mini=null;});
+    out();say('Claudeの文をコピーして「取り込む」を押してください。');
+  },function(){say('小窓を出せませんでした。もう一度押してください。',true);});
+};
+draw();out();say('Claudeの文をコピーして「取り込む」を押すか、左のボタンで文を作ってください。');
+})();
+</script></body></html>

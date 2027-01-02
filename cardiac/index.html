@@ -594,7 +594,7 @@ function viewPt(){
       h("label",{class:"f",text:"検査日"}), inp("date","","date",null,S.cur),
       h("label",{class:"f",text:"カルテ番号"}), inp("no","例：6166-1"),
       histBox,
-      h("label",{class:"f",text:"動物名（飼い主名＋スペース＋ペット名をカタカナで）"}), inp("name","例：ナガネ ポックル"),
+      h("label",{class:"f",text:"動物名（飼い主名＋スペース＋ペット名をカタカナで）"}), inp("name","例：イムラ ロク"),
       h("label",{class:"f",text:"動物種"}),
       seg(SPECIES.map(function(s){ return [s.k,s.l]; }), p.sp, function(k){ p.sp=k||p.sp; persist(); render(); }),
       spOf(p.sp).ref==="none"?h("p",{class:"hint",text:"この動物種は信頼できる基準値がほぼないため、報告書の基準欄は「参考値なし」になり、前回との比較だけを出します。"}):null,

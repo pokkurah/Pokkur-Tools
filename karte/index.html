@@ -39,6 +39,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .ed{display:none;font-size:12.5px;color:#4b5a60;margin-top:6px}
 .ed button,.mv{background:none;border:0;color:#1f8670;text-decoration:underline;padding:4px;font-size:12.5px}
 #st{min-height:40px;border-radius:10px;padding:9px 12px;font-size:14px;background:#e9eef0;margin-bottom:12px}
+#q{display:none;background:#fdebd0;color:#4d3100;border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:14px;white-space:pre-wrap;line-height:1.6}
+#q b{display:block}
 #st.warn{background:#fdebd0;color:#6a4300}
 @media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}.right{position:static}}
 /* 最前面の小窓 */
@@ -58,6 +60,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
   <div id="form"></div>
   <div class="right">
     <div id="st" role="status"></div>
+    <div id="q"><b>確認事項（コピーには入りません）</b><span></span></div>
     <div class="box" id="bSO"><button class="cp" id="cSO">SOをコピー</button>
       <textarea id="tSO" aria-label="SOの文" placeholder="ここにSOの文が出ます（直接なおせます）"></textarea>
       <button class="mv" id="mv">カーソルの行から下をAPへ移す</button>
@@ -74,7 +77,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 (function(){
 var K=window.KARTE,$=function(i){return document.getElementById(i);};
 /* 入力内容は画面の中だけ。保存も送信もしない（閉じる・再読み込みで消える） */
-function blank(){return{f:{c:'',s:{},t:{},v:{},r:{},d:{},m:{}},SO:'',AP:'',eSO:false,eAP:false,kSO:false,kAP:false};}
+function blank(){return{f:{c:'',s:{},t:{},v:{},r:{},d:{},m:{}},SO:'',AP:'',q:'',eSO:false,eAP:false,kSO:false,kAP:false};}
 var S=blank(),hist=[],mini=null;
 function h(t,a,x){var e=document.createElement(t);for(var k in a||{}){if(k==='on')e.onclick=a[k];else e.setAttribute(k,a[k]);}if(x!=null)e.textContent=x;return e;}
 function snap(){hist.push(JSON.stringify(S));if(hist.length>20)hist.shift();}
@@ -93,6 +96,7 @@ function out(){
     var bs=[$('c'+k)];if(mini)bs.push(mini[k]);
     bs.forEach(function(b){b.disabled=!S[k].trim();b.className='cp'+(S['k'+k]?' ok':'');b.textContent=(S['k'+k]?'✓ ':'')+k+(S['k'+k]?' コピー済み':'をコピー');});
   });
+  $('q').style.display=S.q?'block':'none';$('q').lastChild.textContent=S.q;
   $('undo').disabled=!hist.length;
 }
 function touched(){
@@ -110,17 +114,17 @@ function copy(k,win){
   var t=S[k].trim();if(!t)return Promise.resolve();
   return put(t,win).then(function(){
     if(S[k].trim()!==t)return;
-    S['k'+k]=true;out();var o=k==='SO'?'AP':'SO';
-    say(k+'をコピーしました。アーミックスの'+k+'欄に貼ってください（Ctrl+V）。'+(S[o].trim()&&!S['k'+o]?'次は'+o+'です。':''));
+    S['k'+k]=true;out();var y=S[k].split('要確認').length-1,o=k==='SO'?'AP':'SO';
+    say(k+'をコピーしました。アーミックスの'+k+'欄に貼ってください（Ctrl+V）。'+(S[o].trim()&&!S['k'+o]?'次は'+o+'です。':'')+(y?'【要確認】が'+y+'か所残っています。':''),!!y);
   },function(){say(k+'をコピーできませんでした。もう一度押してください。',true);});
 }
 function take(text,win){
   if(!text||!text.trim()){say('クリップボードに文がありません。Claudeの文をコピーしてから押してください。',true);return;}
   if((S.SO.trim()&&text.trim()===S.SO.trim())||(S.AP.trim()&&text.trim()===S.AP.trim())){say('いまコピーしたカルテ文がそのまま入っています。Claudeの文をコピーしてから押してください。',true);return;}
-  var r=K.split(text);snap();S=blank();S.SO=r.SO;S.AP=r.AP;S.eSO=S.eAP=true;draw();out();
+  var r=K.split(text);snap();S=blank();S.SO=r.SO;S.AP=r.AP;S.q=r.q;S.eSO=S.eAP=true;draw();out();
   if(!r.ok){say('APの始まりが見つかりませんでした。SOの枠でAPの最初の行を押して、「カーソルの行から下をAPへ移す」を押してください。',true);return;}
   var n=new Date(),tm=n.getHours()+':'+('0'+n.getMinutes()).slice(-2);
-  copy('SO',win).then(function(){if(S.kSO)say(tm+' 取り込み。SOはもうコピー済みです。SO欄に貼ってから「APをコピー」を押してください。');});
+  copy('SO',win).then(function(){if(!S.kSO)return;var y=(S.SO+S.AP).split('要確認').length-1;say(tm+' 取り込み。SOはもうコピー済みです。SO欄に貼ってから「APをコピー」を押してください。'+(y?'文に【要確認】が'+y+'か所あります。':'')+(S.q?'確認事項があります。':''),!!(y||S.q));});
 }
 function imp(win){
   win=win||window;

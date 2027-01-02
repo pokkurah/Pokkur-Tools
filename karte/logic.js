@@ -57,10 +57,22 @@ K.split=function(text){
   var L=text.replace(/\r\n?/g,'\n').split('\n').filter(function(l){return!/^\s*(```.*|-{3,}|\*{3,}|_{3,})\s*$/.test(l);})
     .map(function(l){return l.replace(/^\s*#{1,6}\s+/,'').replace(/\*\*(.+?)\*\*/g,'$1').replace(/__(.+?)__/g,'$1').replace(/^(\s*)[-*]\s+/,'$1・').replace(/\s+$/,'');});
   while(L.length&&!L[0])L.shift();
+  /* 「確認事項」は医師が見るためのもの。カルテ文に混ぜず、別に返す（次のSOAPの見出しが来たら戻る） */
+  var q=[],body=[],inq=false;
+  L.forEach(function(l){
+    var x=/^[■●◆▼□○・\s]*[【\[［(（<＜]?\s*(?:※\s*)?(?:要)?確認(?:事項|が必要な(?:点|項目)|したい(?:点|こと)|点)\s*(?:[（(][^）)]*[）)])?\s*[】\]］)）>＞]?\s*(?:[:：]\s*(.*))?$/.exec(l);
+    if(x){inq=true;if(x[1])q.push(x[1]);return;}
+    var hd=inq&&head(l);if(hd&&!/^\s*・/.test(l))inq=false;
+    (inq?q:body).push(l);
+  });
+  L=body;q=q.join('\n').trim();
   var H=L.map(head);
   /* 前置き（「以下がカルテ文です。」など）だけは落とす */
   if(H.some(Boolean)&&!H[0]&&/^(以下|はい|承知|了解|カルテ文?を)/.test(L[0])&&/[。：:！!]$/.test(L[0])&&L[0].length<60){L.shift();H.shift();}
-  function at(f){for(var i=0;i<H.length;i++)if(H[i]&&f(H[i]))return i;return-1;}
+  function at(f){   /* 箇条書きの中の「・A：」より、行頭の見出しを優先 */
+    for(var n=0;n<2;n++)for(var i=0;i<H.length;i++)if(H[i]&&f(H[i])&&(n||!/^\s*・/.test(L[i])))return i;
+    return-1;
+  }
   var i=at(function(x){return x.k==='AP';});
   if(i<0)i=at(function(x){return x.k==='A';});
   if(i<0)i=at(function(x){return x.k==='P'&&!/^\d/.test(x.rest);});   /* 「P: 120」は脈拍 */
@@ -68,9 +80,9 @@ K.split=function(text){
     var r=[];for(var j=a;j<b;j++){var x=H[j];if(x&&(x.k==='SO'||x.k==='AP')){if(x.rest)r.push(x.rest);}else r.push(L[j]);}
     return r.join('\n').replace(/\n{3,}/g,'\n\n').trim();
   }
-  if(i<0)return{ok:false,SO:out(0,L.length),AP:''};
+  if(i<0)return{ok:false,SO:out(0,L.length),AP:'',q:q};
   var so=out(0,i),ap=out(i,L.length);
-  return{ok:!!(so&&ap),SO:so,AP:ap};
+  return{ok:!!(so&&ap),SO:so,AP:ap,q:q};
 };
 K.ask=function(so,ap){
   return'次のメモを、動物病院のカルテ文に整えてください。\n'+
